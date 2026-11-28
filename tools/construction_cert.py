@@ -39,6 +39,10 @@ proof the checker follows):
   roux-1     Martirosyan and Colbourn 2005, Corollary 2.2: CA(t, h, v), CA(t-1, h, v) and CA(t-2, h, v^2),
              each a counted VERIFIED row of the table rebuilt from the frame's recipe and matched by its
              array_sha256, give a CA(N_A + (v-1) N_C + N_E; t, 2h, v); assembled streamed
+  weightclass-1
+             the binary array of every k-vector whose weight lies in a set W (Johnson and Entringer 1989,
+             Torres-Jimenez et al. 2015 and others); strength t holds exactly when every a = 0..t has a
+             weight w in W with a <= w <= a + k - t, by the symmetry under column permutations
 
 An ingredient is given inline ("rows"), as a file beside the certificate ("file" and its "sha256"),
 both checked exhaustively here, or by the array_sha256 of a counted VERIFIED row of the table
@@ -90,11 +94,14 @@ ARRAY_KINDS = ("fuse-1", "derive-1", "product-1", "bush-1")
 SMS_KINDS = ("sms51-1", "sms65-1")
 # the reference id (table/references.csv) of the theorem of each construction, for builds_on
 # (derive-1 has none: deriving a strength t-1 array is folklore with no single source in
-# references.csv, so the submitter's builds_on is kept as given and nothing is added)
+# references.csv, so the submitter's builds_on is kept as given and nothing is added; weightclass-1
+# has none either: weight classes are used by Johnson and Entringer 1989, Torres-Jimenez et al. 2015
+# and others, and which paper a given weight set comes from is the submitter's builds_on)
 REFERENCE = {"powercz-1": "power-cz2012", "powercz-2": "power-cz2012", "fuse-1": "fuse-ckrs2010",
              "derive-1": None, "product-1": "product-cmmssy2006", "sms51-1": "mobius-sms2025",
              "sms65-1": "mobius-sms2025", "sm-xplication-1": "lfsr-sm2025", "product-ctj-1": "pca-ct2013",
-             "roux-1": "recur-mc2005", "bush-1": "oa-bush1952", "cyclo-1": "cyclotomy-c2010"}
+             "roux-1": "recur-mc2005", "bush-1": "oa-bush1952", "cyclo-1": "cyclotomy-c2010",
+             "weightclass-1": None}
 REPO_TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "table")
 # the exhaustive check of an inline or file ingredient here costs about C(k, t) * N entry reads in
 # Python; above this an ingredient must be entered in the table first and named by its hash
@@ -350,6 +357,8 @@ def load_certificate(path, table_dir=None):
         return load_roux(cert, raw, path, table_dir)
     if isinstance(cert, dict) and cert.get("construction") == CYCLO_KIND:
         return load_cyclo(cert, raw, path, table_dir)
+    if isinstance(cert, dict) and cert.get("construction") == WC_KIND:
+        return load_weightclass(cert, raw, path, table_dir)
     cz2 = isinstance(cert, dict) and cert.get("construction") == "powercz-2"
     only_keys(cert, ("format", "construction", "t", "v", "e", "field", "family", "ingredients",
                      "expected", "notes") + (("enumerate_weights",) if cz2 else ()), "certificate")
@@ -3120,6 +3129,101 @@ def assemble_cyclo(c, write=None):
 
 
 # ---------------------------------------------------------------------------
+# weightclass-1: the binary array of all k-vectors whose weight lies in a set W, checked exactly by
+# its symmetry under every permutation of the columns
+# ---------------------------------------------------------------------------
+
+WC_KIND = "weightclass-1"
+WC_MAX_ROWS = 50000000
+
+
+def load_weightclass(cert, raw, path, table_dir):
+    """weightclass-1: v = 2, k columns, the rows are every binary k-vector of weight w for w in
+    "weights", in that order, and within one weight in the order of itertools.combinations(range(k), w)
+    on the positions of the ones"""
+    only_keys(cert, ("format", "construction", "t", "v", "k", "weights", "expected", "notes"), "certificate")
+    if cert.get("format") != FORMAT:
+        raise CertError("format must be %r" % FORMAT)
+    t = need_int(cert, "t", 1, 64)
+    v = need_int(cert, "v", 2, 2)
+    k = need_int(cert, "k", 1, 64)
+    W = cert.get("weights")
+    if not (isinstance(W, list) and W and all(is_int(w) for w in W)):
+        raise CertError("weights must be a nonempty list of integers")
+    if "notes" in cert and not isinstance(cert["notes"], str):
+        raise CertError("notes must be a string")
+    c = {"kind": WC_KIND, "t": t, "v": v, "kk": k, "weights": list(W),
+         "cert_sha256": hashlib.sha256(raw).hexdigest(), "ingredients": {}}
+    parse_expected(cert, c)
+    return c
+
+
+def check_wc_params(c):
+    t, k, W = c["t"], c["kk"], c["weights"]
+    out = []
+    if not t <= k:
+        out.append("t = %d is larger than k = %d" % (t, k))
+    bad = [w for w in W if not 0 <= w <= k]
+    if bad:
+        out.append("weight %d is not in 0..%d" % (bad[0], k))
+    if len(set(W)) != len(W):
+        out.append("the weights %s repeat a weight" % (W,))
+    if not out:
+        n = sum(math.comb(k, w) for w in W)
+        if n > WC_MAX_ROWS:
+            out.append("the array would have %d rows, above the limit %d of this checker" % (n, WC_MAX_ROWS))
+    return out
+
+
+def check_wc_coverage(c):
+    """a permutation of the columns maps the set of weight-w vectors onto itself, so every t-set of
+    columns has the coverage of columns 0..t-1, and a tuple there depends only on its number a of ones
+    up to that symmetry; it occurs iff some weight w in W puts the other w - a ones in the k - t other
+    columns: 0 <= w - a <= k - t (CONSTRUCTION_CERT.md, weightclass-1)"""
+    if check_wc_params(c):
+        return ["the parameters are not valid (see wc_params)"]
+    t, k, W = c["t"], c["kk"], c["weights"]
+    miss = [a for a in range(t + 1) if not any(0 <= w - a <= k - t for w in W)]
+    if miss:
+        a = miss[0]
+        return ["no weight of %s covers a t-tuple with %d ones (it needs a weight in %d..%d)"
+                % (W, a, a, a + k - t)]
+    return []
+
+
+WC_CHECKS = [("wc_params", check_wc_params), ("wc_coverage", check_wc_coverage)]
+
+
+def weightclass_rows(c):
+    k = c["kk"]
+    for w in c["weights"]:
+        for S in itertools.combinations(range(k), w):
+            row = [0] * k
+            for i in S:
+                row[i] = 1
+            yield row
+
+
+def assemble_weightclass(c, write=None):
+    if check_wc_params(c):
+        raise ValueError("the parameters are not valid (see wc_params)")
+    hsh = hashlib.sha256(); N = 0; symbols = set()
+    fout = open(write, "w") if write else None
+    try:
+        for row in weightclass_rows(c):
+            line = " ".join(map(str, row)) + "\n"
+            hsh.update(line.encode("ascii"))
+            if fout:
+                fout.write(line)
+            symbols.update(row)
+            N += 1
+    finally:
+        if fout:
+            fout.close()
+    c["N"], c["k"], c["sha256"], c["symbols"] = N, c["kk"], hsh.hexdigest(), symbols
+
+
+# ---------------------------------------------------------------------------
 # driver
 # ---------------------------------------------------------------------------
 
@@ -3158,6 +3262,10 @@ def run(path, write=None, log=None, table_dir=None):
         checks, post, build = CYCLO_CHECKS, POST_CHECKS + KIND_POST_CHECKS, assemble_cyclo
         say("certificate %s: %s, t = %d, v = %d, p = %d, g = %d, %s form, %d columns of %d"
             % (path, kind, c["t"], c["v"], c["p"], c["g"], c["form"], c["exp_k"], c["cols"]))
+    elif kind == WC_KIND:
+        checks, post, build = WC_CHECKS, POST_CHECKS + KIND_POST_CHECKS, assemble_weightclass
+        say("certificate %s: %s, t = %d, v = 2, k = %d, weights %s"
+            % (path, kind, c["t"], c["kk"], ", ".join(map(str, c["weights"]))))
     elif kind == ROUX_KIND:
         checks, post, build = ROUX_CHECKS, POST_CHECKS + KIND_POST_CHECKS, assemble_roux
         say("certificate %s: %s, t = %d, v = %d, h = %d, ingredients %s"

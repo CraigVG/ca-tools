@@ -1,15 +1,16 @@
 # Construction certificates
 
 A construction certificate proves a covering array by its recipe instead of by checking every
-t-set of the array. Nine constructions are known to the checker, each with its theorem stated
-and proved below. They are Power CZ (`powercz-1`, Colbourn and Zhou 2012), Power CZ with relabelled
+t-set of the array. Thirteen constructions are known to the checker, each with its theorem stated
+and proved below. They include Power CZ (`powercz-1`, Colbourn and Zhou 2012), Power CZ with relabelled
 blocks and constant tuples proved by enumeration (`powercz-2`, since 2026-11-03), fusing one symbol
 (`fuse-1`, Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010, Lemma 3.1), the derived array of
 a lower strength (`derive-1`), the direct product of two strength-2 arrays (`product-1`), and the
 two strength-4 constructions of Shokri, Moura and Stevens from truncated Moebius planes (`sms51-1`
 and `sms65-1`, since 2026-11-10), the strength-3 x-plications of Shokri and Moura
 (`sm-xplication-1`, since 2026-11-10), and the product of Colbourn and Torres-Jimenez that saves one
-row for each constant row of either ingredient (`product-ctj-1`, since 2026-11-11). Since
+row for each constant row of either ingredient (`product-ctj-1`, since 2026-11-11); later sections add
+`roux-1`, `bush-1`, `cyclo-1` and the binary weight-class arrays (`weightclass-1`, since 2026-11-28). Since
 2026-11-02 a certificate is also a submission route (`constructions.csv`, section "The submission
 route" below), and an ingredient may be an array of the table named by its hash (section
 "Ingredients from the table").
@@ -1373,6 +1374,48 @@ of its columns, the first k among them. (When v + 1 is above K - t + 1 the full 
 certificate's verdict equals ca_verify on the full array (both kinds of outcome occur), and the rebuilt
 array hashes as an independent build; a non-primitive g, v not dividing p - 1, p not prime and k too large
 are rejected.
+
+## weightclass-1: binary weight-class arrays, checked exactly by their symmetry (since 2026-11-28)
+
+The rows of a weight-class array are every binary vector of length k whose weight (number of ones) lies in
+a set W. Johnson and Entringer 1989 use the weights in one residue class mod 3 at k = t + 2, which gives
+CAN(t, t + 2, 2) = floor(2^(t+2)/3); Torres-Jimenez, Izquierdo-Marquez, Gonzalez-Gomez and Avila-George 2015
+(MICAI, LNAI 9413), Eq. 1, use W = {(k - t + 1) j + (floor(t/2) mod (k - t + 1)) : j >= 0}. This kind takes
+any W; which paper a weight set comes from is said in the submission's builds_on, and the checker adds no
+reference of its own (REFERENCE is None for this kind, as for derive-1).
+
+### Format
+
+    {"format": "construction-cert-1", "construction": "weightclass-1", "t": 10, "v": 2, "k": 29,
+     "weights": [5, 25], "expected": {"N": 142506, "k": 29, "array_sha256": "..."}}
+
+v is 2. The rows are, for each w of `weights` in the order given, the vectors of weight w in the order of
+Python's itertools.combinations(range(k), w) on the positions of the ones (the first row of weight w has
+its ones in columns 0..w-1). N is the sum of C(k, w) over W.
+
+### The checks
+
+`wc_params` (t <= k, every weight in 0..k, no weight repeated, N at most 5 x 10^7), `wc_coverage` (below),
+then symbols, N, k, sha256 and the alphabet as for every kind.
+
+### Why it is a covering array
+
+A permutation of the columns maps a vector of weight w to a vector of weight w, so it maps the rows of the
+array onto themselves. A t-set of columns and its image are therefore covered together, and every t-set is
+covered as the columns 0..t-1 are. A t-tuple x on those columns with a ones is the start of a row of weight
+w exactly when the other k - t columns can hold w - a ones, that is 0 <= w - a <= k - t. So the array has
+strength t if and only if, for every a = 0..t, some w in W has a <= w <= a + k - t. `wc_coverage` checks
+this condition for each a; it is necessary as well as sufficient, so a failure names a tuple that is
+missing (any t-tuple with a ones, on any t columns).
+
+### Tests
+
+`tools/tests_construction/test_weightclass.py`: for k = 2..9, 40 sets W of one to three weights each (in
+random order) and every t = 1..k, the certificate's verdict equals an exhaustive check of the whole array
+(both outcomes occur often) and the rebuilt array hashes as an independent build; the Johnson-Entringer
+arrays for t = 2..8 have floor(2^(t+2)/3) rows and are accepted; CA(142506; 10, 29, 2) with W = {5, 25}
+is accepted; a repeated weight, a weight above k and t above k are rejected by `wc_params`, and a wrong
+expected hash by `sha256` alone.
 
 ## The submission route
 
