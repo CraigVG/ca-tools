@@ -330,7 +330,7 @@ row that reached the step's N, the rows of one snapshot entered on one day count
 on a derived line the row of the Colbourn-rule value it improves on), entered, and the date it was
 generated (the latest entry date in `ca_table.csv`, so an unchanged table gives the same file), and
 first_reached (on a row line the counted row with the earliest priority date of section 9 among the rows that
-reach the step's N at a width k' >= k, ties going to the earlier entry; empty on a derived line). The five columns CAs
+reach the step's N at a width k' >= k, ties going to the earlier entry; empty on a derived line), and since 2026-11-28 lb, lb_rule and lb_reference (the proven lower bound at the step, the rule that proves it and its reference ids, as in `table/lower_bounds.csv`). The five columns CAs
 reads (t, v, k, N, construction) keep their names and meaning here too. It is generated, never edited
 by hand (`tools/build_frame.py`; after every merge to main, `tools/consistency.py` in table-page.yml
 compares it with a fresh build),

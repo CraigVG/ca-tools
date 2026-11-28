@@ -100,6 +100,11 @@ every counted row at k' >= k). The columns (CONVENTIONS.md, section 7):
                       (as for tier)
   generated           the latest entry date in ca_table.csv when the file was built (so a rebuild
                       of an unchanged table gives the same bytes)
+  lb                  the proven lower bound on N at (t, k, v), from tools/lower_bounds.py (the same
+                      value as table/lower_bounds.csv); N = lb means the step is optimal
+  lb_rule             the rule that proves it: R0 v^t, R2 fixing a symbol, R3 Kleitman-Spencer and
+                      Katona, R5 a published value, and the others of tools/lower_bounds.py (THEOREMS)
+  lb_reference        the reference ids (table/references.csv) behind the bound, separated by ';'
 
 Ids. Every row of ca_table.csv has one, t<t>-v<v>-k<k>-<n>, where n counts the rows at that point
 (t, v, k) in file order, starting at 1. As the table is append-only, an id never changes.
@@ -148,7 +153,7 @@ from ca_table import counted  # noqa: E402  (the one definition of the counted r
 
 FRAME_HEADER = ["t", "v", "k", "N", "basis", "tier", "id", "constant_rows", "constant_rows_basis",
                 "get", "get_ref", "construction", "family", "constructions_all", "ids_all", "prev_id",
-                "entered", "generated", "first_reached"]
+                "entered", "generated", "first_reached", "lb", "lb_rule", "lb_reference"]
 GET_VALUES = ("file", "deposit", "url", "cas", "certificate", "construction", "none")
 BASIS_VALUES = ("row", "derived")
 CR_BASIS_VALUES = ("exact", "lower_bound", "inherited")
@@ -673,6 +678,11 @@ def build(table_dir):
     pats = lexicon.load()[1]
     for ln in lines:                                  # the family of the line's construction (section 8)
         ln[fam_col] = lexicon.family(ln[con_col], pats) or ""
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 200000))
+    import lower_bounds                               # the proven lower bound at the step (lb, lb_rule, lb_reference)
+    for ln in lines:
+        b, rule, ref, _ = lower_bounds.lower_bound(int(ln[0]), int(ln[2]), int(ln[1]))
+        ln += [str(b), rule, ref]
     return lines, stats, ctx
 
 
