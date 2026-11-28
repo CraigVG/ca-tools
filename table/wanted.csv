@@ -14289,6 +14289,7 @@ t,v,k,best_N,smallest_array_N,proven_floor,status
 10,2,26,80730,,2304,no_array
 10,2,27,98280,,2304,no_array
 10,2,28,118755,,2304,no_array
+10,2,29,142506,,2304,no_array
 10,2,30,169911,,2304,no_array
 10,2,31,201376,,2304,no_array
 10,2,32,237336,,2304,no_array
