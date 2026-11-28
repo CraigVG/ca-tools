@@ -405,7 +405,7 @@ jobs:
           python3 tools/check_submission.py --selftest --table-dir table > /dev/null
       - name: Commit what changed
         run: |
-          git add docs/index.html docs/derived.html table/wanted.csv table/lower_bounds.csv table/README.md table/ca_table.rda table/ca_table.csv table/MANIFEST.csv table/arrays table/derived.csv table/ca_frame.csv table/ca_table.csv.gz table/certificates table/EXTERNAL.csv table/constructions table/priority.csv
+          git add docs/index.html docs/derived.html table/wanted.csv table/lower_bounds.csv table/README.md table/ca_table.rda table/ca_table.csv table/MANIFEST.csv table/arrays table/derived.csv table/ca_frame.csv table/source_changes.csv table/ca_table.csv.gz table/certificates table/EXTERNAL.csv table/constructions table/priority.csv
           git add submissions/*/NOT_APPLIED.md 2>/dev/null || true
           while read -r s; do [ -n "$s" ] && git add "submissions/$s/upgrade.csv"; done < queued.txt
           if git diff --cached --quiet; then
