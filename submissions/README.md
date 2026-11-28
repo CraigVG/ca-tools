@@ -476,8 +476,9 @@ strength-4 constructions `sms51-1` and `sms65-1` of Shokri, Moura and
 Stevens, the strength-3 x-plications `sm-xplication-1` of Shokri and
 Moura, and `product-ctj-1`, the product of Colbourn and Torres-Jimenez
 2013 that saves one row for each constant row of either ingredient; since
-then also `roux-1`, `bush-1`, `cyclo-1` and `weightclass-1`, the binary
-arrays of every vector whose weight lies in a set W), the
+then also `roux-1`, `bush-1`, `cyclo-1`, `weightclass-1`, the binary
+arrays of every vector whose weight lies in a set W, and `zerosum-1`, the
+orthogonal array OA(v^t; t, t+1, v) of every t-tuple and its sum mod v), the
 theorems and their proofs are in
 `../tools/CONSTRUCTION_CERT.md`.
 `powercz-2` is Power CZ for binary arrays with a column relabelling per
@@ -499,7 +500,7 @@ VERIFIED row of the table whose array is stored in `../table/arrays/`
 `builds_on` may not be empty. The reference of the construction's theorem
 (`power-cz2012` for both Power CZ kinds, `fuse-ckrs2010` for fusing, none for the derived array, which has no single source,
 `product-cmmssy2006` for the product, `mobius-sms2025` for both sms kinds, `lfsr-sm2025` for
-`sm-xplication-1`, `pca-ct2013` for `product-ctj-1`; none for `weightclass-1`, whose weight set may come from
+`sm-xplication-1`, `pca-ct2013` for `product-ctj-1`, `oa-hss1999` for `zerosum-1`; none for `weightclass-1`, whose weight set may come from
 more than one paper, so name the one yours comes from) is added when it is missing. For
 example, an array that fuses one symbol of an array of the table is
 

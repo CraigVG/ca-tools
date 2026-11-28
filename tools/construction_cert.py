@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """construction_cert - check a construction certificate and rebuild the array it proves.
 
-A construction certificate records the recipe of a covering array instead of the array. Thirteen
+A construction certificate records the recipe of a covering array instead of the array. Fourteen
 constructions are known (tools/CONSTRUCTION_CERT.md states each theorem, its hypotheses and the
 proof the checker follows):
 
@@ -43,6 +43,7 @@ proof the checker follows):
              the binary array of every k-vector whose weight lies in a set W (Johnson and Entringer 1989,
              Torres-Jimenez et al. 2015 and others); strength t holds exactly when every a = 0..t has a
              weight w in W with a <= w <= a + k - t, by the symmetry under column permutations
+  zerosum-1  the orthogonal array OA(v^t; t, t+1, v) of index one: every t-tuple followed by its sum mod v
 
 An ingredient is given inline ("rows"), as a file beside the certificate ("file" and its "sha256"),
 both checked exhaustively here, or by the array_sha256 of a counted VERIFIED row of the table
@@ -101,7 +102,7 @@ REFERENCE = {"powercz-1": "power-cz2012", "powercz-2": "power-cz2012", "fuse-1":
              "derive-1": None, "product-1": "product-cmmssy2006", "sms51-1": "mobius-sms2025",
              "sms65-1": "mobius-sms2025", "sm-xplication-1": "lfsr-sm2025", "product-ctj-1": "pca-ct2013",
              "roux-1": "recur-mc2005", "bush-1": "oa-bush1952", "cyclo-1": "cyclotomy-c2010",
-             "weightclass-1": None}
+             "weightclass-1": None, "zerosum-1": "oa-hss1999"}
 REPO_TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "table")
 # the exhaustive check of an inline or file ingredient here costs about C(k, t) * N entry reads in
 # Python; above this an ingredient must be entered in the table first and named by its hash
@@ -359,6 +360,8 @@ def load_certificate(path, table_dir=None):
         return load_cyclo(cert, raw, path, table_dir)
     if isinstance(cert, dict) and cert.get("construction") == WC_KIND:
         return load_weightclass(cert, raw, path, table_dir)
+    if isinstance(cert, dict) and cert.get("construction") == ZS_KIND:
+        return load_zerosum(cert, raw, path, table_dir)
     cz2 = isinstance(cert, dict) and cert.get("construction") == "powercz-2"
     only_keys(cert, ("format", "construction", "t", "v", "e", "field", "family", "ingredients",
                      "expected", "notes") + (("enumerate_weights",) if cz2 else ()), "certificate")
@@ -3224,6 +3227,74 @@ def assemble_weightclass(c, write=None):
 
 
 # ---------------------------------------------------------------------------
+# zerosum-1: the orthogonal array OA(v^t; t, t+1, v) of index one, every t-tuple followed by its sum mod v
+# ---------------------------------------------------------------------------
+
+ZS_KIND = "zerosum-1"
+ZS_MAX_ROWS = 400000000
+
+
+def load_zerosum(cert, raw, path, table_dir):
+    """zerosum-1: the v^t rows are the t-tuples over 0..v-1 in lexicographic order (itertools.product),
+    each followed by the sum of its entries mod v; k = t + 1"""
+    only_keys(cert, ("format", "construction", "t", "v", "expected", "notes"), "certificate")
+    if cert.get("format") != FORMAT:
+        raise CertError("format must be %r" % FORMAT)
+    t = need_int(cert, "t", 1, 64)
+    v = need_int(cert, "v", 2, 1000)
+    if "notes" in cert and not isinstance(cert["notes"], str):
+        raise CertError("notes must be a string")
+    c = {"kind": ZS_KIND, "t": t, "v": v, "cert_sha256": hashlib.sha256(raw).hexdigest(), "ingredients": {}}
+    parse_expected(cert, c)
+    return c
+
+
+def check_zs_params(c):
+    n = c["v"] ** c["t"]
+    if n > ZS_MAX_ROWS:
+        return ["the array would have %d rows, above the limit %d of this checker" % (n, ZS_MAX_ROWS)]
+    return []
+
+
+def check_zs_coverage(c):
+    """columns 0..t-1 hold every t-tuple once; a t-set that leaves out column j < t holds the last column,
+    the sum s, and x_j = s - (the other entries) mod v is fixed by them, so the rows map one to one onto
+    the t-tuples of that set too: an orthogonal array of index one for every v >= 2 (CONSTRUCTION_CERT.md)"""
+    return check_zs_params(c)
+
+
+ZS_CHECKS = [("zs_params", check_zs_params), ("zs_coverage", check_zs_coverage)]
+
+
+def zerosum_blocks(c):
+    """the array as text, one block per prefix of t - 1 entries (v lines each)"""
+    t, v = c["t"], c["v"]
+    tails = [["%d %d\n" % (d, (s + d) % v) for d in range(v)] for s in range(v)]
+    if t == 1:
+        yield "".join(tails[0])
+        return
+    for pre in itertools.product(range(v), repeat=t - 1):
+        ps = " ".join(map(str, pre)) + " "
+        yield ps + ps.join(tails[sum(pre) % v])
+
+
+def assemble_zerosum(c, write=None):
+    if check_zs_params(c):
+        raise ValueError("the parameters are not valid (see zs_params)")
+    hsh = hashlib.sha256()
+    fout = open(write, "w") if write else None
+    try:
+        for b in zerosum_blocks(c):
+            hsh.update(b.encode("ascii"))
+            if fout:
+                fout.write(b)
+    finally:
+        if fout:
+            fout.close()
+    c["N"], c["k"], c["sha256"], c["symbols"] = c["v"] ** c["t"], c["t"] + 1, hsh.hexdigest(), set(range(c["v"]))
+
+
+# ---------------------------------------------------------------------------
 # driver
 # ---------------------------------------------------------------------------
 
@@ -3266,6 +3337,9 @@ def run(path, write=None, log=None, table_dir=None):
         checks, post, build = WC_CHECKS, POST_CHECKS + KIND_POST_CHECKS, assemble_weightclass
         say("certificate %s: %s, t = %d, v = 2, k = %d, weights %s"
             % (path, kind, c["t"], c["kk"], ", ".join(map(str, c["weights"]))))
+    elif kind == ZS_KIND:
+        checks, post, build = ZS_CHECKS, POST_CHECKS + KIND_POST_CHECKS, assemble_zerosum
+        say("certificate %s: %s, t = %d, v = %d, k = t + 1" % (path, kind, c["t"], c["v"]))
     elif kind == ROUX_KIND:
         checks, post, build = ROUX_CHECKS, POST_CHECKS + KIND_POST_CHECKS, assemble_roux
         say("certificate %s: %s, t = %d, v = %d, h = %d, ingredients %s"

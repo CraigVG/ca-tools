@@ -1,7 +1,7 @@
 # Construction certificates
 
 A construction certificate proves a covering array by its recipe instead of by checking every
-t-set of the array. Thirteen constructions are known to the checker, each with its theorem stated
+t-set of the array. Fourteen constructions are known to the checker, each with its theorem stated
 and proved below. They include Power CZ (`powercz-1`, Colbourn and Zhou 2012), Power CZ with relabelled
 blocks and constant tuples proved by enumeration (`powercz-2`, since 2026-11-03), fusing one symbol
 (`fuse-1`, Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010, Lemma 3.1), the derived array of
@@ -10,7 +10,8 @@ two strength-4 constructions of Shokri, Moura and Stevens from truncated Moebius
 and `sms65-1`, since 2026-11-10), the strength-3 x-plications of Shokri and Moura
 (`sm-xplication-1`, since 2026-11-10), and the product of Colbourn and Torres-Jimenez that saves one
 row for each constant row of either ingredient (`product-ctj-1`, since 2026-11-11); later sections add
-`roux-1`, `bush-1`, `cyclo-1` and the binary weight-class arrays (`weightclass-1`, since 2026-11-28). Since
+`roux-1`, `bush-1`, `cyclo-1` and the binary weight-class arrays (`weightclass-1`, since 2026-11-28) and the zero-sum orthogonal
+arrays (`zerosum-1`, since 2026-11-28). Since
 2026-11-02 a certificate is also a submission route (`constructions.csv`, section "The submission
 route" below), and an ingredient may be an array of the table named by its hash (section
 "Ingredients from the table").
@@ -1416,6 +1417,40 @@ random order) and every t = 1..k, the certificate's verdict equals an exhaustive
 arrays for t = 2..8 have floor(2^(t+2)/3) rows and are accepted; CA(142506; 10, 29, 2) with W = {5, 25}
 is accepted; a repeated weight, a weight above k and t above k are rejected by `wc_params`, and a wrong
 expected hash by `sha256` alone.
+
+## zerosum-1: the orthogonal array OA(v^t; t, t+1, v) of index one (since 2026-11-28)
+
+For every v >= 2 and t >= 1, the v^t rows (x_1, ..., x_t, x_1 + ... + x_t mod v) form an orthogonal array of
+strength t and index one with t + 1 columns (Hedayat, Sloane and Stufken 1999; the zero-sum array). The
+array is optimal, N = v^t. It needs no field, so it gives the size at k = t + 1 for every v, prime power or
+not.
+
+### Format
+
+    {"format": "construction-cert-1", "construction": "zerosum-1", "t": 6, "v": 15,
+     "expected": {"N": 11390625, "k": 7, "array_sha256": "..."}}
+
+The rows are the t-tuples over 0..v-1 in lexicographic order (Python's itertools.product(range(v),
+repeat=t)), each followed by the sum of its entries mod v. The checker adds `oa-hss1999` to builds_on.
+
+### The checks
+
+`zs_params` (v^t at most 4 x 10^8), `zs_coverage`, then symbols, N, k, sha256 and the alphabet as for
+every kind.
+
+### Why it is a covering array
+
+Columns 1..t hold each t-tuple exactly once. A t-set of columns that leaves out column j <= t holds the
+other t - 1 entries and the sum s; then x_j = s - (the sum of the others) mod v is fixed by them, so the
+map from rows to the t-tuples on that set is one to one, and with v^t rows it is onto. So every t-set of
+columns holds every t-tuple exactly once. Nothing about v is used, and `zs_coverage` has nothing to compute
+beyond the parameters.
+
+### Tests
+
+`tools/tests_construction/test_zerosum.py`: for t = 1..4 and v = 2..7 the certificate is valid, the rebuilt
+array passes an exhaustive check and hashes as an independent build; a wrong expected hash is rejected by
+`sha256` alone and a size above the limit by `zs_params`.
 
 ## The submission route
 

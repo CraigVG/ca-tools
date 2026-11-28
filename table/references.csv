@@ -87,3 +87,8 @@ lb-it2019,,"I. Izquierdo-Marquez and J. Torres-Jimenez, New covering array numbe
 lb-hk2025,,"I. Hiess and L. Kampel, Determining covering array numbers via balanced covering arrays, Discrete Math. 350 (2027) 115553, arXiv:2510.17596",10.1016/j.disc.2026.115553
 lb-khks2023,,"L. Kampel, I. Hiess, I. S. Kotsireas and D. E. Simos, Balanced covering arrays: a classification of covering arrays and packing arrays via exact methods, J. Combin. Des. 31 (2023) 205-261, data https://srd.sba-research.org/data/balca",10.1002/jcd.21876
 direct-tiga2015,,"J. Torres-Jimenez, I. Izquierdo-Marquez, A. Gonzalez-Gomez and H. Avila-George, A branch and bound algorithm to derive a direct construction for binary covering arrays, in: G. Sidorov and S. N. Galicia-Haro (eds.), MICAI 2015, Part I, LNAI 9413, Springer, 2015, pp. 1-20",10.1007/978-3-319-27060-9_13
+mols-p1959,,"E. T. Parker, Orthogonal Latin squares, Proc. Natl. Acad. Sci. USA 45 (1959) 859-862",10.1073/pnas.45.6.859
+mols-jdm1961,"johnson.{0,5}dulmage|orthomorphisms of groups","D. M. Johnson, A. L. Dulmage and N. S. Mendelsohn, Orthomorphisms of groups and orthogonal Latin squares. I, Canad. J. Math. 13 (1961) 356-372",10.4153/CJM-1961-031-7
+mols-t2012,todorov,"D. T. Todorov, Four mutually orthogonal Latin squares of order 14, J. Combin. Des. 20 (2012) 363-367",10.1002/jcd.21298
+mols-a2015,five mols of orders 18,"R. J. R. Abel, Existence of five MOLS of orders 18 and 60, J. Combin. Des. 23 (2015) 135-139",10.1002/jcd.21384
+mols-acd2007,quasi.difference matri,"R. J. R. Abel, C. J. Colbourn and J. H. Dinitz, Mutually orthogonal Latin squares (MOLS), in: C. J. Colbourn and J. H. Dinitz (eds.), Handbook of Combinatorial Designs, 2nd ed., Chapman and Hall/CRC, 2007, pp. 160-193",10.1201/9781420010541
