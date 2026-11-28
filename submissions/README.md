@@ -5,10 +5,10 @@ provenance table in `table/`. You open a pull request, the repository
 checks your arrays itself and reports on the pull request, and when
 it is merged the table gains the rows that record them, with your
 credit. A maintainer reviews and merges the pull request, but nobody
-has to check the arrays by hand for them to enter. The current table is
-published as a web page from `docs/index.html` (GitHub Pages, served
-from the `docs/` folder of `main` and regenerated on every push to
-`main`).
+has to check the arrays by hand for them to enter. The table is
+published at https://coveringarraytools.org, built by
+`tools/build_site.py` and deployed by `.github/workflows/site.yml`
+after every change to `main`.
 
 ## What the table covers
 

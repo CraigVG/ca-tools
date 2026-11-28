@@ -97,8 +97,10 @@ Every new row records the published work its construction builds on
 names of the people who found them. The
 format and the rules are in
 submissions/README.md. tools/check_submission.py is the check (also
-runnable locally), tools/render_table.py builds the table page
-docs/index.html, which GitHub Pages serves. Both are standard library
+runnable locally), tools/build_site.py builds the site,
+https://coveringarraytools.org, which .github/workflows/site.yml
+deploys after every change to main (tools/render_table.py still writes
+the single-page table docs/index.html). All are standard library
 Python. Every claim names its construction, every array on file has
 its constant rows counted (tools/constant_rows.c, the computation of
 cafast::maxconstant_c), and the table at
