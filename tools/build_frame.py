@@ -153,7 +153,8 @@ from ca_table import counted  # noqa: E402  (the one definition of the counted r
 
 FRAME_HEADER = ["t", "v", "k", "N", "basis", "tier", "id", "constant_rows", "constant_rows_basis",
                 "get", "get_ref", "construction", "family", "constructions_all", "ids_all", "prev_id",
-                "entered", "generated", "first_reached", "lb", "lb_rule", "lb_reference"]
+                "entered", "generated", "first_reached", "lb", "lb_rule", "lb_reference",
+                "earliest_known_source"]
 GET_VALUES = ("file", "deposit", "url", "cas", "certificate", "construction", "none")
 BASIS_VALUES = ("row", "derived")
 CR_BASIS_VALUES = ("exact", "lower_bound", "inherited")
@@ -226,6 +227,7 @@ class Context:
                 self.pos.append(i)
         self.generated = max((r.get("entered") or "" for r in self.rows), default="")
         self.prio = priority.row_dates(self.rows, table_dir)
+        self.coarse = coarse_dates(table_dir)
 
     def cert_of(self, r):
         for c in self.certs:
@@ -644,7 +646,7 @@ def build(table_dir):
                               works[0], "", ALL_SEP.join(works),
                               ";".join("+".join(ctx.ids[j] for j in working_rows(i, w)) for i, w in origins),
                               ctx.ids[prev[1]] if prev else "", max(r.get("entered") or "" for r in head),
-                              ctx.generated, ""])
+                              ctx.generated, "", ""])
                 continue
             tied = sorted((i for i in rtv if int(rows[i]["k"]) == k and int(rows[i]["N"]) == n), key=hkey)
             named = rows[tied[0]]
@@ -664,14 +666,15 @@ def build(table_dir):
             before = [(int(rows[i]["N"]), i) for i in rtv
                       if int(rows[i]["k"]) >= k and ctx.pos[i] < ctx.pos[first]]
             prev = best_row(before)
-            reach = min((i for i in rtv if int(rows[i]["k"]) >= k and int(rows[i]["N"]) <= n),
-                        key=lambda i: (ctx.prio[i], ctx.pos[i], i))
+            cand = [i for i in rtv if int(rows[i]["k"]) >= k and int(rows[i]["N"]) <= n]
+            reach = min(cand, key=lambda i: (ctx.prio[i], ctx.pos[i], i))
+            eks = earliest_sources(ctx, rows, cand, reach)
             if prev:
                 stats["row_with_prev"] += 1
             lines.append([str(t), str(v), str(k), str(n), "row", named["tier"], ctx.ids[tied[0]], crn, crb, get, ref,
                           construction_of(named), "", ALL_SEP.join(frame_label(rows[i], ctx.ids[i]) for i in tied),
                           ";".join(ctx.ids[i] for i in tied), ctx.ids[prev[1]] if prev else "",
-                          named.get("entered") or "", ctx.generated, ctx.ids[reach]])
+                          named.get("entered") or "", ctx.generated, ctx.ids[reach], eks])
             stats["get_" + get] += 1
         stats["colbourn_steps"] += len(colb_steps)
     fam_col, con_col = FRAME_HEADER.index("family"), FRAME_HEADER.index("construction")
@@ -682,8 +685,84 @@ def build(table_dir):
     import lower_bounds                               # the proven lower bound at the step (lb, lb_rule, lb_reference)
     for ln in lines:
         b, rule, ref, _ = lower_bounds.lower_bound(int(ln[0]), int(ln[2]), int(ln[1]))
-        ln += [str(b), rule, ref]
+        ln[-1:-1] = [str(b), rule, ref]
     return lines, stats, ctx
+
+
+def coarse_dates(table_dir):
+    """{date: 'Y' or 'M'} for the paper dates of priority.csv known only to the year or the month (their
+    evidence says so; the date is the last day of that year or month, CONVENTIONS section 9)"""
+    out = {}
+    for d in priority.read(table_dir):
+        ev = (d.get("evidence") or "").lower()
+        if d["basis"] != "paper":
+            continue
+        if "year only" in ev:
+            out[d["date"]] = "Y"
+        elif "month only" in ev and out.get(d["date"]) != "Y":
+            out[d["date"]] = "M"
+    return out
+
+
+def same_period(a, b, coarse):
+    """True when dates a and b cannot be put in order: one is known only to the year (or month) and the
+    other falls in that year (or month)"""
+    if not a or not b or a == b:
+        return a == b
+    ga, gb = coarse.get(a), coarse.get(b)
+    if "Y" in (ga, gb):
+        return a[:4] == b[:4]
+    if "M" in (ga, gb):
+        return a[:7] == b[:7]
+    return False
+
+
+def earliest_sources(ctx, rows, cand, reach):
+    """the earliest known source of a step: the first-reached row and every other reaching row whose date
+    cannot be put in order against it, one per source (snapshot and date), earliest first"""
+    d0 = ctx.prio[reach]
+    out, seen = [reach], {((rows[reach].get("snapshot_id") or ""), d0)}
+    for i in sorted(cand, key=lambda i: (ctx.prio[i], ctx.pos[i], i)):
+        if i == reach:
+            continue
+        key = ((rows[i].get("snapshot_id") or ""), ctx.prio[i])
+        if key in seen or not same_period(ctx.prio[i], d0, ctx.coarse):
+            continue
+        seen.add(key)
+        out.append(i)
+    return ";".join(ctx.ids[i] for i in out)
+
+
+LOG_HEADER = ["date", "t", "v", "k", "N", "old", "new", "cause"]
+
+
+def log_source_changes(table_dir, fpath, lines, date):
+    """append to table/source_changes.csv one line per step (same t, v, k and N) whose earliest known
+    source differs from the frame being replaced: the date (the table's latest entry date), the step, the
+    old and new sources (row ids, ';' between sources that cannot be ordered) and the cause (the new ids)"""
+    if not os.path.exists(fpath):
+        return 0
+    with open(fpath, newline="", encoding="utf-8") as f:
+        old = {(d["t"], d["v"], d["k"], d["N"]): (d.get("earliest_known_source") or d.get("first_reached") or "")
+               for d in csv.DictReader(f)}
+    ek, fr = FRAME_HEADER.index("earliest_known_source"), FRAME_HEADER.index("first_reached")
+    out = []
+    for ln in lines:
+        new = ln[ek] or ln[fr]
+        key = (ln[0], ln[1], ln[2], ln[3])
+        if key in old and old[key] and new and old[key] != new:
+            cause = ";".join(x for x in new.split(";") if x not in old[key].split(";"))
+            out.append([date, ln[0], ln[1], ln[2], ln[3], old[key], new, cause])
+    if not out:
+        return 0
+    lpath = os.path.join(table_dir, "source_changes.csv")
+    exists = os.path.exists(lpath)
+    with open(lpath, "a", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if not exists:
+            w.writerow(LOG_HEADER)
+        w.writerows(out)
+    return len(out)
 
 
 def frame_text(lines):
@@ -732,8 +811,11 @@ def main(argv=None):
         if not bad:
             print("%s and %s are current (%d lines)" % (fpath, gpath, len(lines)))
         return 1 if bad else 0
+    n_log = log_source_changes(table_dir, fpath, lines, ctx.generated)
     with open(fpath, "w", encoding="utf-8", newline="") as f:
         f.write(text)
+    if n_log:
+        print("source_changes.csv: %d lines added" % n_log)
     gz = gz_bytes(raw)
     with open(gpath, "wb") as f:
         f.write(gz)

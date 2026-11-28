@@ -419,6 +419,9 @@ the frame file only.
   a deposit's date, or the date a pull request here was opened. A source known only by its year is
   sorted at the end of that year, so it is never placed before a source it may follow; when it meets a
   dated source of the same year at the same size, both are named.
+- The frame column earliest_known_source holds the sources of a step that cannot be put in order, and
+  every change of a step's earliest known source at the same N is appended to
+  `table/source_changes.csv` (date, step, old, new, cause) by `tools/build_frame.py`.
 - An array that only equals a value already in the table is not an improvement and does not take the
   headline from a CITED row. It is still listed and credited.
 - Credit is recorded today in the notes column, starting "credit: ". It moves, as roles are needed,

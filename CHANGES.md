@@ -4,6 +4,17 @@ This file announces changes to the files that programs read (`table/ca_table.csv
 named in `table/CONVENTIONS.md`, section 5): new columns and new values of a closed list, each at
 least 30 days before its first use.
 
+## 2026-11-28: new column earliest_known_source in table/ca_frame.csv, and table/source_changes.csv
+
+- `table/ca_frame.csv` gains `earliest_known_source` at the end: the earliest known source of the step
+  (CONVENTIONS section 9), as row ids separated by `;` when two sources cannot be put in order (a
+  source known only by its year or month beside a dated source of that year or month). Its first id
+  is always the id in `first_reached`, which keeps its name and meaning; added at once because it
+  repeats that column except where sources tie. Empty on a derived line.
+- `table/source_changes.csv` (date, t, v, k, N, old, new, cause) is appended by
+  `tools/build_frame.py` whenever a rebuild changes the earliest known source of a step at the same
+  N, so no change of credit is silent. Seeded with the changes of 2026-11-28.
+
 ## 2026-11-28: new columns lb, lb_rule and lb_reference in table/ca_frame.csv
 
 - `table/ca_frame.csv` gains three columns, added at the end: `lb` (an integer, the proven lower
