@@ -1,0 +1,2 @@
+t,v,k,N,file,source_detail,construction,builds_on,credit,notes
+10,2,29,142506,CA_142506_10_29_2.txt,"Built in ca-tools 2026-11-28: all binary 29-vectors of weight 5 or 25, in lexicographic order within each weight (python3: itertools.combinations(range(29), w) for w in (5, 25)); Eq. 1 of Torres-Jimenez, Izquierdo-Marquez, Gonzalez-Gomez and Avila-George 2015 at t = 10, k = 29","Weight-class array of Eq. 1 of Torres-Jimenez, Izquierdo-Marquez, Gonzalez-Gomez and Avila-George 2015 (weights 5 and 25)",direct-tiga2015,Christopher Smolen,
