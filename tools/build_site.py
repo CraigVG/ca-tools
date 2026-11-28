@@ -922,7 +922,7 @@ var h='<div class=szh><div><p class=crumb><a href="'+R+'t'+t+'/v'+v+'/">t='+t+' 
 +'<p>'+tag+' The smallest known covering array of strength '+t+' on '+F(k)+' columns with '+v+' symbols has '+F(x.N)+' rows.</p></div></div>'
 +'<div class=szg><dl class=szd><dt>best known size</dt><dd>'+F(x.N)+' rows, for every k from '+F(x.k_from)+' to '+F(x.k_to)+'</dd>'
 +'<dt>lower bound</dt><dd>'+(fl[0]!=null?(fl[1]?'':'at least ')+F(fl[0])+(gap!=null?', gap '+F(gap):''):'not on record')+'</dd>'
-+'<dt>first reached by</dt><dd>'+E(x.first_reached_by||'')+'</dd><dt>construction</dt><dd>'+E(x.construction||'')+(bo?'<br><span class=mute>builds on</span> '+bo:'')+'</dd>'
++'<dt>earliest known source</dt><dd>'+E(x.first_reached_by||'')+'</dd><dt>construction</dt><dd>'+E(x.construction||'')+(bo?'<br><span class=mute>builds on</span> '+bo:'')+'</dd>'
 +'<dt>array</dt><dd>'+arr+(x.array_by?'<br><span class=mute>'+E(x.array_by)+'</span>':'')+'</dd></dl>'
 +'<div><h2>Neighbouring sizes</h2><div class=nb id=nb></div><p class=mute style="font-size:.85rem;margin-top:14px"><a href="'+R+'t'+t+'/v'+v+'/#k'+x.k_to+'">See this size in the table</a></p></div></div>';
 var cut=h.indexOf('<div class=szg>');document.getElementById('szhead').innerHTML=h.slice(0,cut);out.innerHTML=h.slice(cut);
@@ -967,7 +967,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         snap = row.get("snapshot_id") or ""
         if "the size" in notes or snap in PUBLISHED_SNAPSHOTS or snap.startswith(("doi:", "arXiv:")):
             return ""
-        return "first reached here, %s; no earlier published source known" % ((row.get("entered") or "")[:4] or "date not recorded")
+        return "first public here, %s; no earlier source known" % ((row.get("entered") or "")[:4] or "date not recorded")
 
     lb_slug = lambda name: "rule-" + "-".join(re.sub(r"[^a-z0-9]+", " ", name.lower()).split())
     rule_grp = {r: (i + 1, name) for i, (name, _, rs) in enumerate(LBG) for r in rs}
@@ -1044,14 +1044,14 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                            gpt, status, rbh,
                            con_h, ('<span class=sub>builds on %s</span>' % bo) if bo else "", arr))
         body = ('<div class=pageh><div class=in><div><p class=crumb><a href="%s">Table</a> / t=%d v=%d</p><h1>t=%d v=%d</h1>'
-                '<p>Strength %d covering arrays on %d symbols. The smallest known number of rows N for every k up to %s, with the proven lower bound beside it. The small letter beside a lower bound names the rule that proves it, listed on the lower bounds page.</p><p class=mute style="font-size:.88rem">First reached follows the published record as far as we know it, and some dates are uncertain. Corrections are welcome by <a href="%s/issues">issue</a> or email.</p>%s</div>'
+                '<p>Strength %d covering arrays on %d symbols. The smallest known number of rows N for every k up to %s, with the proven lower bound beside it. The small letter beside a lower bound names the rule that proves it, listed on the lower bounds page.</p><p class=mute style="font-size:.88rem">The earliest known source is the earliest public record of each size the table knows of: a paper, a preprint, a table or a submission here. An earlier one may exist. Corrections are welcome by <a href="%s/issues">issue</a> or email.</p>%s</div>'
                 '<div class=btns><a href="%s">JSON</a><a href="%s">CSV</a><a class=d href="https://doi.org/%s">Cite</a></div></div></div>'
                 '<div class=stats><div><b class=num>%d</b><span>sizes</span></div><div><b class=num>%d</b><span>verified</span></div>'
                 '<div><b class=num>%d</b><span>optimal</span></div><div><b class=num>%d</b><span><a href="%s">new since the first release</a></span></div>'
                 '<div><b class=num>%s</b><span>last change</span></div></div>'
                 '<main class=wrapw><div class=chips role=group aria-label="Show"><span class=l>Show</span><button type=button data-f=all aria-pressed=true>All sizes</button><button type=button data-f=arr aria-pressed=false>With an array on file</button><button type=button data-f=ver aria-pressed=false>Verified</button><button type=button data-f=opt aria-pressed=false>Optimal</button><span class=mute id=fn aria-live=polite></span></div>'
                 '<table class=lg><thead><tr><th class=n>k</th><th class=n>best N</th><th class=n>lower bound</th><th class=n>gap</th><th>status</th>'
-                '<th>first reached by</th><th>construction</th><th>array</th></tr></thead><tbody>%s</tbody></table></main>') % (
+                '<th>earliest known source</th><th>construction</th><th>array</th></tr></thead><tbody>%s</tbody></table></main>') % (
             h(""), t, v, t, v, t, v, format(c["kmax"], ","), REPO_URL, rule_p(t, v, c, h), h("t%d/v%d.json" % (t, v)), h("t%d/v%d.csv" % (t, v)), DOI,
             len(c["rungs"]), c["nver"], c["nopt"], c["nnew"], h("learn/") + "#new-since-the-first-release", c["last"], "".join(trs))
         cld = json.dumps({"@context": "https://schema.org", "@type": "Dataset",
@@ -1139,7 +1139,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
             pc = next(p for p in rung["pieces"] if p[0] <= k <= p[1])
             rb, rrefs = pc[3]
             fh = fr_here(pc[2])
-            fr_dd += "<dt>size first reached by</dt><dd>%s%s</dd>" % ((E(rb) if rb else " ".join('<span class=rbi><a href="%s">%s</a>%s</span>' % (h(ref_path(i)), E(R.ref_label(i)), "," if j < len(rrefs) - 1 else "") for j, i in enumerate(rrefs))), ('<span class=sub>%s</span>' % fh if fh else ""))
+            fr_dd += "<dt>earliest known source of the size</dt><dd>%s%s</dd>" % ((E(rb) if rb else " ".join('<span class=rbi><a href="%s">%s</a>%s</span>' % (h(ref_path(i)), E(R.ref_label(i)), "," if j < len(rrefs) - 1 else "") for j, i in enumerate(rrefs))), ('<span class=sub>%s</span>' % fh if fh else ""))
         body = ('<main class=wrapw><div class=arr><section><p class=crumb><a href="%s">Table</a> / <a href="%s">t=%d v=%d</a> / k = %s</p>'
                 '<h1 style="font-size:2rem;margin:0 0 4px">%s %s</h1><p class=mute style="margin:0 0 20px">An array of %s rows and %s columns on %d symbols in which every %d columns show all %s combinations.</p>'
                 '<dl>%s%s<dt>entered</dt><dd>%s</dd><dt>construction</dt><dd>%s</dd><dt>lower bound</dt><dd>%s</dd>'
@@ -1320,7 +1320,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
     def summary(p):
         return ", ".join(s for s in [plural(p["ver"], "array built", "arrays built") if p["ver"] else "",
                                      plural(p["kept"], "array from their collection", "arrays from their collection") if p["kept"] else "", plural(p["cit"], "credited size") if p["cit"] else "",
-                                     plural(len(p["held"]), "best known size first reached", "best known sizes first reached") if p["held"] else "",
+                                     plural(len(p["held"]), "best known size first shown", "best known sizes first shown") if p["held"] else "",
                                      plural(p["used"], "entry uses their work", "entries use their work") if p["used"] and not (p["ver"] or p["cit"] or p["papers"]) else "",
                                      plural(len(p["papers"]), "paper") if p["papers"] else "", plural(len(p["floors"]), "lower bound") if p["floors"] else ""] if s)
 
@@ -1342,7 +1342,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
             'Built from the table\'s own credits and its library.</p>'
             '<p class=mute style="font-size:.9rem">How the counts are made, from each entry\'s credit. Arrays built: verified arrays whose credit names the person as builder, and two collections whose arrays carry no credit: the binary arrays of Torres-Jimenez and the CA Extender arrays of Torres-Jimenez, Acevedo-Juarez and Avila-George, both kept in the CAs package. Arrays from their collection: arrays the table took from a collection the person keeps (Aaron Dwyer\'s CA_Database), credited to their builders. '
             'Credited sizes: entries whose credit names their construction, method or result. Entries that use their work: their array or method was an ingredient or a tool. '
-            'Best known sizes first reached: the people the credit of the first row to reach the size names for the size; when it names no one for the size, its builder; when it names no builder, the authors of its method or result. An entry with no credit counts for the authors of the papers it builds on, as on the table pages, and otherwise for the collections above.</p></div></div></div>'
+            'Best known sizes first shown: the people the credit of the first row to reach the size names for the size; when it names no one for the size, its builder; when it names no builder, the authors of its method or result. An entry with no credit counts for the authors of the papers it builds on, as on the table pages, and otherwise for the collections above.</p></div></div></div>'
             '<main class=wrapw><div class=pf><label for=pq class=vh>Find a contributor by name</label><input id=pq type=search placeholder="Find a name" autocomplete=off></div>'
             '<div class=az role=group aria-label="Show surnames starting with">%s</div><p class=pn id=pn aria-live=polite>%s</p>'
             '<div class=pp id=pp>%s</div></main>') % (az, plural(len(cards), "contributor"), "".join(cards))
@@ -1356,14 +1356,14 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
 
     for p in ppl:
         h = lambda q: site.href(2, q)
-        st = [(p["ver"], "array built", "arrays built"), (p["kept"], "array from their collection", "arrays from their collection"), (p["cit"], "credited size", "credited sizes"), (p["used"], "entry uses their work", "entries use their work"), (len(p["held"]), "best known size first reached", "best known sizes first reached"),
+        st = [(p["ver"], "array built", "arrays built"), (p["kept"], "array from their collection", "arrays from their collection"), (p["cit"], "credited size", "credited sizes"), (p["used"], "entry uses their work", "entries use their work"), (len(p["held"]), "best known size first shown", "best known sizes first shown"),
               (len(p["papers"]), "paper in the library", "papers in the library"), (p["built"], "entry builds on their papers", "entries build on their papers"),
               (len(p["floors"]), "lower bound from their papers", "lower bounds from their papers")]
         stats = "".join('<div><b class=num>%s</b><span>%s</span></div>' % (format(n, ","), one if n == 1 else many) for n, one, many in st if n)
         held = collections.Counter((x["row"]["t"], x["row"]["v"]) for x in p["held"])
         left = ""
         if held:
-            left += '<h2>Best known sizes first reached</h2><ul class=cnt>%s</ul>' % "".join(
+            left += '<h2>Best known sizes first shown</h2><ul class=cnt>%s</ul>' % "".join(
                 '<li><a href="%s">t=%d v=%d</a><span class=num>%s</span></li>' % (h(cell_path(t, v)), t, v, plural(n, "size")) for (t, v), n in sorted(held.items()))
         if p["rows"]:
             rs = sorted(p["rows"], key=lambda r: (r["entered"], r["t"], r["v"], r["k"]), reverse=True)
@@ -1406,7 +1406,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
              '<section><h2>Licence and citation</h2><p>The data compiled here is <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and the code is MIT, except r/cafast and r/countkernel, which follow code of the CAs package closely and are GPL (&gt;= 3). Data from other sources keeps its own terms, and each row names its source. '
              'Cite the table with <a href="https://doi.org/%s">doi:%s</a>, and cite the authors of the rows you use.</p></section>'
              '<section><h2>Contact</h2><p><a href="mailto:%s">%s</a> for corrections, missing papers or anything else. A problem with a row can also be raised as a <a href="%s/issues">GitHub issue</a>. The site counts page views, downloads and searches with <a href="https://www.goatcounter.com/">GoatCounter</a>, which sets no cookies and keeps nothing about who you are.</p></section>'
-             '<section><h2>Credit</h2><p>Arrays come from many builders and papers. Each size names who first reached it and who built the array on file, which are not always the same, and <a href="%s">Contributors</a> gathers everyone named, with what each contributed.</p></section>'
+             '<section><h2>Credit</h2><p>Arrays come from many builders and papers. Each size names its earliest known source and who built the array on file, which are not always the same, and <a href="%s">Contributors</a> gathers everyone named, with what each contributed.</p></section>'
              '</div></main>') % (datetime.date.fromisoformat(SNAPSHOT_DATE).strftime("%-d %B %Y"), site.href(1, "changelog/"), DOI, DOI, CONTACT, CONTACT, REPO_URL, site.href(1, "contributors/"))
     site.page("about/index.html", "About Covering Array Tools", "Who keeps the covering array table, how arrays are checked, how it changes, and how to cite it.", about, "About")
 
@@ -1489,7 +1489,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         m["fcells"] = collections.Counter((x["row"]["t"], x["row"]["v"]) for x in m["first"])
 
     def mline(m):
-        return ", ".join(s for s in [plural(len(m["first"]), "size first reached", "sizes first reached") if m["first"] else "",
+        return ", ".join(s for s in [plural(len(m["first"]), "size first shown", "sizes first shown") if m["first"] else "",
                                      plural(len(m["head"]), "best known size", "best known sizes") if m["head"] else "",
                                      plural(m["ver"], "array on file", "arrays on file") if m["ver"] else ""] if s) or plural(m["rows"], "entry", "entries")
 
@@ -1507,11 +1507,11 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         gp = "methods/%s/" % GSLUG[kid]
         tiles.append('<a class=mopt href="%s"><b>%s</b><p>%s</p><div class=ft><span class=ct>%s</span><span class=go>Open &rarr;</span></div></a>' % (
             site.href(1, gp), E(kname), E(kdesc), plural(len(ms), "method", "methods")))
-        grows = "".join('<tr><td><a href="%s">%s</a><span>%s</span></td><td class=n data-l="first reached">%s</td><td class=n data-l="best known">%s</td><td class=n data-l="arrays">%s</td></tr>' % (
+        grows = "".join('<tr><td><a href="%s">%s</a><span>%s</span></td><td class=n data-l="first shown">%s</td><td class=n data-l="best known">%s</td><td class=n data-l="arrays">%s</td></tr>' % (
             site.href(2, m["path"]), E(m["title"]), E(m["f"]["meaning"]), format(len(m["first"]), ","), format(len(m["head"]), ","), format(m["ver"], ","))
             for m in ms)
         gbody = ('<div class=pageh><div class=in><div><p class=crumb><a href="%s">Methods</a> / %s</p><h1>%s</h1><p>%s %s.</p></div></div></div>'
-                 '<main class=wrapw><div class=gmw><table class=gm><thead><tr><th>method</th><th class=n>sizes first reached</th><th class=n>best known sizes</th><th class=n>arrays on file</th></tr></thead><tbody>%s</tbody></table></div></main>') % (
+                 '<main class=wrapw><div class=gmw><table class=gm><thead><tr><th>method</th><th class=n>sizes first shown</th><th class=n>best known sizes</th><th class=n>arrays on file</th></tr></thead><tbody>%s</tbody></table></div></main>') % (
             site.href(2, "methods/"), E(kname), E(kname), E(kdesc), plural(len(ms), "method", "methods"), grows)
         site.page(gp + "index.html", "%s: covering array methods" % kname, "%s %s." % (kdesc, plural(len(ms), "method", "methods")), gbody, "Methods")
     body = ('<div class=pageh><div class=in><div><h1>Methods</h1><p>Every way the sizes in the table were made. Choose a kind of method to see each one, the papers it rests on and where it gives a best known size.</p></div></div></div>'
@@ -1524,7 +1524,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
     for m in mlist:
         h = lambda q: site.href(2, q)
         kname = next(n for k, n, _ in KIND if k == m["f"]["kind"])
-        st = [(len(m["first"]), "size first reached", "sizes first reached"), (len(m["head"]), "best known size", "best known sizes"),
+        st = [(len(m["first"]), "size first shown", "sizes first shown"), (len(m["head"]), "best known size", "best known sizes"),
               (m["ver"], "array on file", "arrays on file"), (m["opt"], "optimal size", "optimal sizes"), (len(m["cells"] | m["fcells"]), "cell", "cells")]
         stats = "".join('<div><b class=num>%s</b><span>%s</span></div>' % (format(n, ","), one if n == 1 else many) for n, one, many in st if n)
         refs = "".join('<li><a href="%s">%s</a><span>%s</span></li>' % (h(ref_path(i)), E(R.ref_label(i)), plural(n, "entry builds", "entries build") + " on it")
@@ -1540,7 +1540,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         pbody = ('<div class=pageh><div class=in><div><p class=crumb><a href="%s">Methods</a> / %s</p><h1>%s</h1><p>%s</p>%s</div></div></div>'
                  '<div class=stats>%s</div><main class=wrapw><div class=two3><div><h2>Where it gives a best known size</h2>%s</div><div>%s</div></div></main>') % (
             h("methods/"), kcrumb, E(m["title"]), E(m["f"]["meaning"]), cas, stats,
-            ('<table class=mt><thead><tr><th>cell</th><th class=n>sizes first reached</th><th class=n>best known sizes</th></tr></thead><tbody>%s</tbody></table>' % trs) if trs else '<p class=mute>No best known size in the table uses it at present.</p>',
+            ('<table class=mt><thead><tr><th>cell</th><th class=n>sizes first shown</th><th class=n>best known sizes</th></tr></thead><tbody>%s</tbody></table>' % trs) if trs else '<p class=mute>No best known size in the table uses it at present.</p>',
             ('<h2>Papers it rests on</h2><ul class=pap>%s</ul>' % refs) if refs else '<h2>Papers it rests on</h2><p class=mute>No paper is linked to these entries yet.</p>')
         site.page(m["path"] + "index.html", "%s: covering array method" % m["title"], "%s. %s" % (m["title"], m["f"]["meaning"]), pbody, "Methods")
 
@@ -1632,7 +1632,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
           ("k, columns", "How many factors, settings or parameters the array covers."), ("N, rows", "How many rows, or tests, the array uses. Smaller is better."),
           ("Size", "A stretch of k where the smallest known N stays the same. Each cell of the table is a staircase of sizes, one per row of its table."),
           ("Lower bound", "A proven bound on N: no array can have fewer rows. Sometimes called the floor."),
-          ("First reached by", "Who first reached that size, from the earliest entry, paper or table that reaches it. Rows from Colbourn's tables name the papers they build on, or Colbourn's tables with his label when they name none. When an earlier entry reached the same N over part of a size's range of k, each part is named with its own range. Where an array submitted here is the first entry to reach a size, it is marked \"first reached here\" with its year: no earlier published source is known to the table, which does not mean none exists. Corrections are welcome. A size from Colbourn's tables whose label names no paper is marked \"as of Colbourn's 2024 table\": its original source is not recorded yet."),
+          ("Earliest known source", "The earliest public record of the size the table knows of: the paper, preprint, table or submission that first showed it, dated by when it first appeared in public (a paper's online or print date, an arXiv paper's first version, a deposit, a pull request here). It is the best source known, not a ruling on priority; an earlier one may exist, and corrections are welcome. Rows from Colbourn's tables name the papers they build on, or Colbourn's tables with his label when they name none. When an earlier entry reached the same N over part of a size's range of k, each part is named with its own range. An array submitted here that is the earliest known source of its size is marked \"first public here\" with its year. A size from Colbourn's tables whose label names no paper is marked \"as of Colbourn's 2024 table\": its original source is not recorded yet."),
           ("Array", "The array file kept for that size and who built it. It can be a later array of the same size: the builder of the file is not always the first to reach the size."),
           ("Verified", "An explicit array of that size was checked here exactly: every set of t columns, or, for a construction certificate, every step of the recipe that builds it. The size says where the array is: a file to download, a public deposit, or the family or construction certificate that builds it. Six verified best known sizes rest on arrays checked in August 2026 whose files are no longer stored, because their only public source is the CAs package; their rows keep the size, the hash and the check."),
           ("Cited", "The size is traceable to a dated table or a publication. No array for it has been checked here yet."),

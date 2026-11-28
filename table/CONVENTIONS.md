@@ -406,10 +406,19 @@ the frame file only.
   records for the paper, online or print. When only a month or a year is given, the last day of that
   month or year is used, so a date may be later than the paper's first appearance but never earlier. An
   arXiv paper has one date, that of the version its rows cite, named in the evidence.
-- First reached is the credit for being first to an N at a point. It goes to the row with the earliest
-  priority date among those that reach it (the frame column first_reached), whatever the headline. An
-  array that replaces another at the same N, for example one with more constant rows or one built by its
-  submitter, can take the headline and is credited for building it. It never takes first reached.
+- First reached, shown on the site as "earliest known source", is the earliest public record of an N at
+  a point that the table knows of (the frame column first_reached keeps its name). It follows the
+  practice of the established tables of bounds (Colbourn's tables, the tables of bounds on codes, the
+  Handbook of Combinatorial Designs): each value names a source, the best one known, not a ruling on
+  priority, and it is corrected when an earlier source is shown. It goes to the row with the earliest
+  priority date among those that reach it, whatever the headline. An array that replaces another at the
+  same N, for example one with more constant rows or one built by its submitter, can take the headline
+  and is credited for building it. It never takes first reached.
+- One dating rule (2026-11-28): a source is dated by its first public appearance, that is a paper's
+  online or print date, whichever is earlier, an arXiv paper's first version that contains the size,
+  a deposit's date, or the date a pull request here was opened. A source known only by its year is
+  sorted at the end of that year, so it is never placed before a source it may follow; when it meets a
+  dated source of the same year at the same size, both are named.
 - An array that only equals a value already in the table is not an improvement and does not take the
   headline from a CITED row. It is still listed and credited.
 - Credit is recorded today in the notes column, starting "credit: ". It moves, as roles are needed,

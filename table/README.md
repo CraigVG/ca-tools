@@ -643,7 +643,8 @@ otherwise empty.
 prev_id names rows only. generated is the latest entry date in `ca_table.csv`, so
 rebuilding an unchanged table gives the same file.
 
-first_reached (since 2026-11-15) is the credit for being first to the step's N. On a
+first_reached (since 2026-11-15) is the earliest known source of the step's N (shown on the
+site as "earliest known source"; the best source known, not a ruling on priority). On a
 row line it names the counted row with the earliest priority date (`priority.csv`,
 `CONVENTIONS.md` section 9) among the rows that reach N or less at k' >= k, ties
 going to the earlier entry. It can differ from id, the named row, for example when
