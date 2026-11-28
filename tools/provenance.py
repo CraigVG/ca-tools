@@ -75,7 +75,16 @@ def construction_problem(construction):
     if not (construction or "").strip() or UNKNOWN.match(construction):
         return ("construction must name the construction or search that produced the array; "
                 "\"unknown\" is not accepted (since 2026-11-04)")
+    if TOOL_ONLY.search(construction) and not NAMED.search(construction):
+        return ("construction names only the program or package that ran it (%r); name the construction "
+                "itself, for example the CAs label's method (since 2026-11-28)" % construction)
     return None
+
+
+TOOL_ONLY = re.compile(r"^\s*(the\s+)?(construction\s+)?(function|program|script|code|tool|engine|package)\b|"
+                       r"\b(function|functions) of the R package\b|^\s*(built|made|generated) (with|by|in) ", re.I)
+NAMED = re.compile(r"construction of |orthogonal array|hash family|cyclotom|paley|bose|bush|starter|product|"
+                   r"fus(e|ing)|anneal|tabu|search|derive|power|roux|doubling|extension|augment", re.I)
 
 
 def tj_codes():

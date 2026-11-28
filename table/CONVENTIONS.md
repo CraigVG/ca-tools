@@ -419,6 +419,22 @@ the frame file only.
 
 - Corrections of any kind are welcome by issue or email.
 
+- Rules set by the audit of 2026-11-28 (each replaces a practice that gave wrong credit):
+  - A value a paper quotes from another work enters as a CITED row of the original work, with the
+    quoting paper named in source_detail as where it was read (`tools/add_je_cited.py`). It is not
+    left out.
+  - A printed value that disagrees with the paper's own construction enters at the value the
+    construction gives, with the misprint named in source_detail, when the paper gives the array by
+    that construction. It is not left out.
+  - When the first row to reach a size is an array whose own credit gives the size to a published
+    work ("the size" in its credit), the work gets a CITED row for that size
+    (`tools/add_cited_from_credit.py`), so first reached goes to the work by its date.
+  - An arXiv paper is dated by the earliest version that contains the size, not by the version its
+    rows cite.
+  - The page marks sizes that rest only on Colbourn's 2024 date ("as of Colbourn's 2024 table") and
+    arrays first reached here ("first reached here, YEAR; no earlier published source known"), so a
+    missing earlier source reads as a correction to make, not as a claim.
+
 ## 10. A machine view for programs and AI [api/v1 planned]
 
 - What exists today is the website coveringarraytools.org, generated from this repository by
