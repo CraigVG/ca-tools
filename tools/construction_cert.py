@@ -2974,7 +2974,8 @@ def load_cyclo(cert, raw, path, table_dir):
     """cyclo-1: p prime, v | p - 1, g a primitive root mod p, cls(x) = the exponent of x in base g, mod v.
     plain: rows and columns GF(p), entry cls(c - r), diag on c = r: p x p. shifted: for s in Z_v the
     plain array plus s (mod v) and a last column s: v p x (p + 1). The array is the first k columns."""
-    only_keys(cert, ("format", "construction", "t", "v", "p", "g", "form", "diag", "expected", "notes"), "certificate")
+    only_keys(cert, ("format", "construction", "t", "v", "p", "g", "form", "diag", "constant_rows", "expected", "notes"),
+              "certificate")
     if cert.get("format") != FORMAT:
         raise CertError("format must be %r" % FORMAT)
     t = need_int(cert, "t", 3, 32)
@@ -2985,7 +2986,10 @@ def load_cyclo(cert, raw, path, table_dir):
     if form not in ("plain", "shifted"):
         raise CertError("form must be 'plain' or 'shifted'")
     diag = need_int(cert, "diag", 0, v - 1) if "diag" in cert else 0
-    c = {"kind": CYCLO_KIND, "t": t, "v": v, "p": p, "g": g, "form": form, "diag": diag,
+    const = cert.get("constant_rows", [])
+    if not (isinstance(const, list) and all(is_int(x) and 0 <= x < v for x in const) and len(set(const)) == len(const)):
+        raise CertError("constant_rows must be a list of distinct symbols 0..%d" % (v - 1))
+    c = {"kind": CYCLO_KIND, "t": t, "v": v, "p": p, "g": g, "form": form, "diag": diag, "const": list(const),
          "cols": p + (form == "shifted"), "cert_sha256": hashlib.sha256(raw).hexdigest(), "ingredients": {}}
     parse_expected(cert, c)
     return c
@@ -3011,6 +3015,8 @@ def cyclo_rows(c, order=None):
     for s in (range(v) if c["form"] == "shifted" else (0,)):
         for r in range(p):
             yield [s if col == p else ((diag if col == r else cls[(col - r) % p]) + s) % v for col in cols]
+    for s in c.get("const", ()):
+        yield [s] * len(cols)
 
 
 def cyclo_order(c):
@@ -3331,8 +3337,9 @@ def run(path, write=None, log=None, table_dir=None):
                          for n, i in c["ingredients"].items())))
     elif kind == CYCLO_KIND:
         checks, post, build = CYCLO_CHECKS, POST_CHECKS + KIND_POST_CHECKS, assemble_cyclo
-        say("certificate %s: %s, t = %d, v = %d, p = %d, g = %d, %s form, %d columns of %d"
-            % (path, kind, c["t"], c["v"], c["p"], c["g"], c["form"], c["exp_k"], c["cols"]))
+        say("certificate %s: %s, t = %d, v = %d, p = %d, g = %d, %s form, %d columns of %d%s"
+            % (path, kind, c["t"], c["v"], c["p"], c["g"], c["form"], c["exp_k"], c["cols"],
+               ", constant rows of %s" % c["const"] if c["const"] else ""))
     elif kind == WC_KIND:
         checks, post, build = WC_CHECKS, POST_CHECKS + KIND_POST_CHECKS, assemble_weightclass
         say("certificate %s: %s, t = %d, v = 2, k = %d, weights %s"

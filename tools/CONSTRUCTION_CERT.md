@@ -1345,7 +1345,9 @@ that computation exactly, using the array's own symmetry to check one column set
 p prime, v divides p - 1, g a primitive root mod p, cls(x) the exponent of x to base g, mod v (x nonzero),
 `diag` (default 0) a symbol. `plain`: rows r and columns c are 0..p-1, entry cls(c - r), and `diag` when
 c = r; p x p. `shifted`: for each s in 0..v-1 the plain rows with s added mod v, and a last column s;
-vp x (p + 1). The array is the first k columns.
+vp x (p + 1). The array is the first k columns. `constant_rows` (default none, since 2026-11-28) lists distinct symbols;
+a constant row of each is added after the others, as in Colbourn's arrays with v - 1 or v constant rows
+(N = p + v - 1, or vp + v).
 
 ### The checks
 
@@ -1358,7 +1360,8 @@ alphabet as for every kind.
 Let H be the powers of h = g^v (the subgroup of index v). For a in H and b in GF(p), the map x -> ax + b on
 the columns of GF(p) (the last column fixed), with the same map on the row index r (s fixed), maps the array
 onto itself: c - r becomes a(c - r), and cls(a y) = cls(y) by `cyclo_symmetry`; c = r is kept; the last
-column depends on s only. A column t-set and its image are covered together, since the map permutes rows.
+column depends on s only; a constant row is mapped onto itself. A column t-set and its image are covered
+together, since the map permutes rows.
 Every t-set S (t >= 3) has two distinct field columns s1, s2. With a in H chosen so that a(s2 - s1) is one
 of R = {1, g, ..., g^(v-1)} (possible since s2 - s1 = g^e, and a = g^(vj) gives g^(e + vj), whose exponent
 can be made e mod v), the map x -> a(x - s1) sends S to a set containing 0 and an element of R. So it is
@@ -1374,7 +1377,9 @@ of its columns, the first k among them. (When v + 1 is above K - t + 1 the full 
 `tools/tests_construction/test_cyclo.py`: for primes up to 110, v = 2, 3, 4, both forms, t = 3 and 4, the
 certificate's verdict equals ca_verify on the full array (both kinds of outcome occur), and the rebuilt
 array hashes as an independent build; a non-primitive g, v not dividing p - 1, p not prime and k too large
-are rejected.
+are rejected. With constant rows (v = 2, 3, primes up to 80, plain with v - 1 or v constant rows and
+shifted with v), the verdict equals ca_verify on the whole array, including arrays that cover only because
+of the constant rows.
 
 ## weightclass-1: binary weight-class arrays, checked exactly by their symmetry (since 2026-11-28)
 

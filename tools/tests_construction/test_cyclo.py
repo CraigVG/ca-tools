@@ -2,7 +2,8 @@
 """cyclo-1: for primes up to 110, v = 2, 3, 4, the plain and shifted forms and t = 3, 4, the certificate's
 coverage verdict equals ca_verify on the whole array (both outcomes occur), and the rebuilt array hashes as an
 independent build of the first k columns; a g that is not a primitive root, v not dividing p - 1, p not prime
-and k above the number of columns are rejected by cyclo_params."""
+and k above the number of columns are rejected by cyclo_params; with constant rows appended the verdict
+still equals ca_verify on the whole array."""
 import hashlib, json, os, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "tools"))
@@ -67,6 +68,42 @@ def main():
               % (n, seen[True], seen[False], "PASS" if fails == 0 else "FAIL"))
         ok = seen[True] > 20 and seen[False] > 20
         print("both outcomes occur often: %s" % ("PASS" if ok else "FAIL")); fails += not ok
+        # constant rows appended (Colbourn's arrays with v - 1 or v constant rows): the verdict still equals
+        # ca_verify on the whole array, and constant rows change some verdicts from not covering to covering
+        cseen = {True: 0, False: 0}; cn = 0; turned = 0
+        for p in [q for q in range(11, 80) if cc.is_prime(q)]:
+            for v in (2, 3):
+                if (p - 1) % v:
+                    continue
+                g = proot(p)
+                for form, const in (("plain", list(range(1, v))), ("plain", list(range(v))), ("shifted", list(range(v)))):
+                    A = build(p, v, form, g); K = len(A[0])
+                    for t in (3, 4):
+                        k = K - 1
+                        B = A + [[s] * K for s in const]
+                        with open(full, "w") as f:
+                            f.write("".join(" ".join(map(str, r)) + "\n" for r in B))
+                        whole = subprocess.run([exe, full, str(t), str(v), "2"], capture_output=True,
+                                               text=True).stdout.strip().splitlines()[-1].startswith("VERIFIED")
+                        json.dump({"format": cc.FORMAT, "construction": "cyclo-1", "t": t, "v": v, "p": p, "g": g,
+                                   "form": form, "constant_rows": const,
+                                   "expected": {"N": len(B), "k": k, "array_sha256": "0" * 64}}, open(cert, "w"))
+                        r = cc.run(cert, None)
+                        cov = not any(f[0] == "cyclo_coverage" for f in r["failures"])
+                        sha = hashlib.sha256("".join(" ".join(map(str, row[:k])) + "\n" for row in B).encode()).hexdigest()
+                        okc = cov == whole and r["sha256"] == sha and r["N"] == len(B)
+                        cseen[whole] += 1; cn += 1
+                        with open(full, "w") as f:
+                            f.write("".join(" ".join(map(str, r)) + "\n" for r in A))
+                        turned += whole and not subprocess.run([exe, full, str(t), str(v), "2"], capture_output=True,
+                                                               text=True).stdout.strip().splitlines()[-1].startswith("VERIFIED")
+                        if not okc:
+                            fails += 1
+                            print("FAIL constant rows %s, p %d v %d %s t %d: whole %s, certificate %s" % (const, p, v, form, t, whole, cov))
+        ok = cseen[True] > 5 and cseen[False] > 5 and turned > 0
+        print("%d arrays with constant rows: the certificate agrees with ca_verify (%d covering, %d not; %d covering "
+              "only with the constant rows): %s" % (cn, cseen[True], cseen[False], turned, "PASS" if ok and not fails else "FAIL"))
+        fails += not ok
         base = {"format": cc.FORMAT, "construction": "cyclo-1", "t": 3, "v": 3, "p": 31, "g": 3, "form": "plain",
                 "expected": {"N": 31, "k": 29, "array_sha256": "0" * 64}}
         for name, mod in (("a g that is not a primitive root", {"g": 4}), ("v not dividing p - 1", {"v": 4}),
