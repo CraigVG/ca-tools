@@ -71,6 +71,7 @@ table.lg th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color
 table.lg td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}table.lg td.n,table.lg th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.lg td.big{font-weight:800;font-size:1rem}table.lg td.a{white-space:nowrap}table.lg td.rb{min-width:9em}table.lg tr[hidden]{display:none}table.lg a.ck{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}table.lg a.ck{display:inline-block;padding:4px 0}table.lg td.rb .rbi{display:inline-block;padding:4px 0}table.lg td.a a{display:inline-block;padding:4px 0}table.lg tr.closed td{background:#eef6f0}table.lg tr:target td{background:#fff6d6}
 .sub{display:block;color:var(--mute);font-size:.78rem}
+table.lg td.a .sub{white-space:normal;min-width:10em;max-width:16em}
 .lbr{font-size:.7em;margin-left:2px}.lbr a{color:var(--mute);text-decoration:none}.lbr a:hover{text-decoration:underline}.lbn{display:inline-block;min-width:1.4em;font-size:.8em;color:var(--mute)}
 .lib{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px}
 .pg{background:#fff;aspect-ratio:1/1.3;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.07);padding:26px 22px 18px;display:flex;flex-direction:column;font-family:@SERIF@;text-decoration:none;color:inherit}
@@ -952,8 +953,19 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
            ("Strength 2 above v squared", "Strength 2 arrays on v &ge; 4 symbols need at least v<sup>2</sup>+3 rows once k is past v+1.", ["R12"]),
            ("No orthogonal array of index one", "When no perfect array exists at a size, the lower bound rises above it.", ["R13", "R14", "R15"]),
            ("Binary strength 3 stretches", "Extra rows forced at the ends of stretches of binary strength 3.", ["R6"])]
+    PUBLISHED_SNAPSHOTS = {"wagner-colbourn-simos-2022-cphfs"}
+
     def fr_here(row):
-        if row is None or row.get("tier") == "CITED":
+        """The 'first reached here' note: only for an array submitted here whose credit names no
+        earlier work for the size. Not for collection rows (NIST S4, Dwyer S5, CAs data S6), rows
+        whose credit gives the size to a paper, or submissions of published data."""
+        if row is not None and row.get("source_id") == "S1" and not (row.get("builds_on") or "").strip():
+            return "as of Colbourn's 2024 table; the original source of this size is not recorded"
+        if row is None or row.get("tier") == "CITED" or row.get("source_id") in ("S4", "S5", "S6"):
+            return ""
+        notes = row.get("notes") or ""
+        snap = row.get("snapshot_id") or ""
+        if "the size" in notes or snap in PUBLISHED_SNAPSHOTS or snap.startswith(("doi:", "arXiv:")):
             return ""
         return "first reached here, %s; no earlier published source known" % ((row.get("entered") or "")[:4] or "date not recorded")
 
@@ -995,7 +1007,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
             also = sorted((int(m["k"]), m["sha256"]) for m in arrays if int(m["t"]) == t and int(m["v"]) == v and int(m["N"]) == x["N"]
                           and x["k0"] <= int(m["k"]) <= x["k1"] and m["sha256"] != x["sha"] and m["sha256"] in array_path)
             if also:
-                arr += '<span class=sub>also on file: %s</span>' % ", ".join('<a href="%s">%s</a>' % (h(array_path[s2]), ca(x["N"], t, k2, v)) for k2, s2 in also)
+                arr += '<span class="sub also">also on file: %s</span>' % ", ".join('<a href="%s">%s</a>' % (h(array_path[s2]), ca(x["N"], t, k2, v)) for k2, s2 in also)
             kr = format(x["k1"], ",") if x["k0"] == x["k1"] else "%s to %s" % (format(x["k0"], ","), format(x["k1"], ","))
             con = x["construction"]
             key = h("learn/") + "#colbourn-labels"
@@ -1390,7 +1402,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
              'An array whose file is in the pull request and is too large for the exact check in the time the public check has enters as screened, checked on random column windows, and counts only once its exact check passes. '
              'Arrays kept in public deposits and covering perfect hash family certificates are checked exactly after the merge, in parts that together cover every set of columns once when they are large; one too large even for that enters as screened. A size marked cited is traceable to a dated table or a publication, with no array checked here yet.</p></section>'
              '<section><h2>How it changes</h2><p>Anyone can submit an array, a published size or a correction to a credit. The checks run in public on GitHub, and the site rebuilds itself after every change. '
-             'The literature is checked every month, starting November 2026. Each submission is listed on <a href="%s">Updates</a>.</p></section>'
+             'The literature is to be checked every month, from December 2026. Each submission is listed on <a href="%s">Updates</a>.</p></section>'
              '<section><h2>Licence and citation</h2><p>The data compiled here is <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and the code is MIT, except r/cafast and r/countkernel, which follow code of the CAs package closely and are GPL (&gt;= 3). Data from other sources keeps its own terms, and each row names its source. '
              'Cite the table with <a href="https://doi.org/%s">doi:%s</a>, and cite the authors of the rows you use.</p></section>'
              '<section><h2>Contact</h2><p><a href="mailto:%s">%s</a> for corrections, missing papers or anything else. A problem with a row can also be raised as a <a href="%s/issues">GitHub issue</a>. The site counts page views, downloads and searches with <a href="https://www.goatcounter.com/">GoatCounter</a>, which sets no cookies and keeps nothing about who you are.</p></section>'
@@ -1620,7 +1632,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
           ("k, columns", "How many factors, settings or parameters the array covers."), ("N, rows", "How many rows, or tests, the array uses. Smaller is better."),
           ("Size", "A stretch of k where the smallest known N stays the same. Each cell of the table is a staircase of sizes, one per row of its table."),
           ("Lower bound", "A proven bound on N: no array can have fewer rows. Sometimes called the floor."),
-          ("First reached by", "Who first reached that size, from the earliest entry, paper or table that reaches it. Rows from Colbourn's tables name the papers they build on, or Colbourn's tables with his label when they name none. When an earlier entry reached the same N over part of a size's range of k, each part is named with its own range. Where an array submitted here is the first entry to reach a size, it is marked \"first reached here\" with its year: no earlier published source is known to the table, which does not mean none exists. Corrections are welcome."),
+          ("First reached by", "Who first reached that size, from the earliest entry, paper or table that reaches it. Rows from Colbourn's tables name the papers they build on, or Colbourn's tables with his label when they name none. When an earlier entry reached the same N over part of a size's range of k, each part is named with its own range. Where an array submitted here is the first entry to reach a size, it is marked \"first reached here\" with its year: no earlier published source is known to the table, which does not mean none exists. Corrections are welcome. A size from Colbourn's tables whose label names no paper is marked \"as of Colbourn's 2024 table\": its original source is not recorded yet."),
           ("Array", "The array file kept for that size and who built it. It can be a later array of the same size: the builder of the file is not always the first to reach the size."),
           ("Verified", "An explicit array of that size was checked here exactly: every set of t columns, or, for a construction certificate, every step of the recipe that builds it. The size says where the array is: a file to download, a public deposit, or the family or construction certificate that builds it. Six verified best known sizes rest on arrays checked in August 2026 whose files are no longer stored, because their only public source is the CAs package; their rows keep the size, the hash and the check."),
           ("Cited", "The size is traceable to a dated table or a publication. No array for it has been checked here yet."),
