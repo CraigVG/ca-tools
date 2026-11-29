@@ -796,8 +796,10 @@ def check_claim(cl, ctx, deadline):
             if any(ch in (raw.get(fld) or "") for ch in "\r\n"):
                 raise ClaimError("claims.csv field %s contains a line break" % fld)
         if "builds_on" in raw:
-            norm, errs, warns, links = builds_on.check(raw["builds_on"], raw["construction"],
-                                                       ctx["references"])
+            norm, errs, warns, links = builds_on.check(
+                raw["builds_on"], raw["construction"], ctx["references"], rows=ctx.get("table_rows"),
+                text=" ".join(raw.get(f) or "" for f in ("construction", "source_detail", "notes")),
+                me=(raw.get("N"), raw.get("t"), raw.get("k"), raw.get("v")))
             if errs:
                 sug = builds_on.suggest(raw["construction"], ctx["references"])
                 raise ClaimError("builds_on: %s%s" % ("; ".join(errs),
@@ -1401,7 +1403,13 @@ def credit_section(sub, slug, ctx, online=True, claims=()):
                 credits.append(r.get("credit", ""))
                 ids, links = [], []
                 if r.get("builds_on"):
-                    ids, links, _ = builds_on.parse(r["builds_on"], refs)
+                    # as entered: with the ids the check adds (builds_on.check), so a flag never asks for
+                    # an id that is already being added
+                    norm = builds_on.check(
+                        r["builds_on"], r.get("construction", ""), refs, rows=ctx["table_rows"],
+                        text=" ".join(r.get(f) or "" for f in ("construction", "source_detail", "notes")),
+                        me=(r.get("N"), r.get("t"), r.get("k"), r.get("v")))[0]
+                    ids, links, _ = builds_on.parse(norm, refs)
                 flags = ck.claim_flags(r, ids, links)
                 if flags:
                     what = r.get("file") or r.get("location") or ""

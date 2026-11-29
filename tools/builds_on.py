@@ -91,15 +91,59 @@ def citation(rid, refs):
     return r["reference"]
 
 
-def check(value, construction, refs):
-    """For a submitted claim: (normalized value, errors, warnings, new_links)."""
+CA_RE = re.compile(r"\bCA\(\s*(\d+)\s*;\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)")
+DOI_RE = re.compile(r"10\.\d{4,9}/[^\s,;()\"<>]+", re.I)
+
+
+def from_start(text, refs, rows, me=None):
+    """The ids a named starting array carries: for every CA(N; t, k, v) in text that is a row of the table
+    (other than the claim itself, me = (N, t, k, v)), the ids its row builds on and the reference whose DOI
+    its source names (its deposit or paper). Sources (SOURCE_IDS) are left out."""
+    if not rows:
+        return []
+    by_doi = {}
+    for rid, r in refs.items():
+        if r.get("doi"):
+            by_doi[r["doi"].lower().rstrip(".")] = rid
+    out = []
+    for m in CA_RE.finditer(text or ""):
+        key = tuple(int(x) for x in m.groups())
+        if me and key == tuple(int(x) for x in me):
+            continue
+        N, t, k, v = key
+        for r in rows:
+            try:
+                if (int(r["N"]), int(r["t"]), int(r["k"]), int(r["v"])) != (N, t, k, v):
+                    continue
+            except (KeyError, ValueError):
+                continue
+            for x in (r.get("builds_on") or "").split(";"):
+                x = x.strip()
+                if x in refs and x not in SOURCE_IDS and x not in out:
+                    out.append(x)
+            src = (r.get("source_detail") or "") + " " + (r.get("snapshot_id") or "")
+            for d in DOI_RE.findall(src):
+                rid = by_doi.get(d.lower().rstrip("."))
+                if rid and rid not in SOURCE_IDS and rid not in out:
+                    out.append(rid)
+    return out
+
+
+def check(value, construction, refs, rows=None, text=None, me=None):
+    """For a submitted claim: (normalized value, errors, warnings, new_links). The known methods the
+    construction text names, and what a starting array named in the text carries (from_start, when the
+    table rows are given), are added to builds_on (since 2026-11-28), each addition reported."""
     ids, links, errors = parse(value, refs)
     warnings = []
-    missing = [s for s in suggest(construction, refs) if s not in ids]
-    if missing:
-        warnings.append("the construction text matches %s, not listed in builds_on; "
-                        "add %s if the construction uses %s"
-                        % (", ".join(missing), "it" if len(missing) == 1 else "them",
-                           "it" if len(missing) == 1 else "them"))
+    named = [s for s in suggest(construction, refs) if s not in ids]
+    if named:
+        ids += named
+        warnings.append("added %s: the construction text names %s"
+                        % (", ".join(named), "this method" if len(named) == 1 else "these methods"))
+    start = [s for s in from_start(text if text is not None else construction, refs, rows, me) if s not in ids]
+    if start:
+        ids += start
+        warnings.append("added %s: carried by the starting array the submission names (its methods and source)"
+                        % ", ".join(start))
     norm = ";".join(ids + ["new " + l for l in links])
     return norm, errors, warnings, links

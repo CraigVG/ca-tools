@@ -157,7 +157,7 @@ def stream_hash(exe, fam, t, v, affine, tmp, pairs=None, n=None):
     return res["rows"], res["sha"]
 
 
-def claim_builds_on(raw, refs):
+def claim_builds_on(raw, refs, rows=None):
     """builds_on for a certificate claim: as given (checked), or, for the
     header without the field, the CPHF origin plus the ids the construction
     text matches. Every array here is a CPHF expansion, so cphf-smc2006 is
@@ -166,7 +166,10 @@ def claim_builds_on(raw, refs):
         given = raw["builds_on"]
         if "cphf-smc2006" not in given.split(";"):
             given = "cphf-smc2006;" + given if given.strip() else given
-        norm, errs, warns, links = bo.check(given, raw["construction"], refs)
+        norm, errs, warns, links = bo.check(
+            given, raw["construction"], refs, rows=rows,
+            text=" ".join(raw.get(f) or "" for f in ("construction", "source_detail", "notes")),
+            me=(raw.get("N"), raw.get("t"), raw.get("k"), raw.get("v")))
         if errs:
             raise CertError("builds_on: " + "; ".join(errs))
     else:
@@ -243,7 +246,7 @@ def prepare(raw, sub, exe, ctx, tmp):
                  provenance.credit_problem(raw.get("credit"))):
         if prob:
             raise CertError(prob)
-    c["builds_on"], c["builds_on_warnings"] = claim_builds_on(raw, ctx["refs"])
+    c["builds_on"], c["builds_on_warnings"] = claim_builds_on(raw, ctx["refs"], ctx.get("table_rows"))
     for fld in ("file", "source_detail", "construction", "credit"):
         if not (raw.get(fld) or "").strip():
             raise CertError("certificates.csv field %s is empty" % fld)

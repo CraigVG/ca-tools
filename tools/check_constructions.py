@@ -170,7 +170,10 @@ def check_claim(cl, ctx, tmp):
         if ref and ref not in given.split(";"):
             given = ccert.REFERENCE[kind] + ";" + given
             cl["notes_out"].append("builds_on: %s added (the theorem of %s)" % (ccert.REFERENCE[kind], kind))
-        norm, errs, warns, links = bo.check(given, raw["construction"], ctx["refs"])
+        norm, errs, warns, links = bo.check(
+            given, raw["construction"], ctx["refs"], rows=ctx.get("rows"),
+            text=" ".join(raw.get(f) or "" for f in ("construction", "source_detail", "notes")),
+            me=(raw.get("N"), raw.get("t"), raw.get("k"), raw.get("v")))
         if errs:
             raise ConError("builds_on: " + "; ".join(errs))
         cl["builds_on"] = norm

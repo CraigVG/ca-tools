@@ -72,9 +72,11 @@ by a link to where it is described, such as a paper, preprint or code
 repository. The link starts with `https://`, `http://`, `doi:` or
 `arXiv:` (`new https://arxiv.org/abs/...`, `new doi:...`). A new method
 can be combined with known ones (`new https://...;fuse-ckrs2010`). The
-check suggests ids from your `construction` text and notes any it finds
-there that you did not list, and every `new` entry is confirmed by the
-maintainer before the merge. A `claims.csv` without the `builds_on`
+check adds the ids of the known methods your `construction` text names,
+and of what a starting array named in your text carries (the methods
+its table row builds on and the deposit or paper it comes from), and
+says in the report what it added (since 2026-11-28). Every `new` entry
+is confirmed by the maintainer before the merge. A `claims.csv` without the `builds_on`
 column fails, except for the submissions opened before the column
 existed (2026-11-01), which are listed in `BUILDS_ON_EXEMPT.txt` and
 whose field the maintainer fills in. This field is how the
