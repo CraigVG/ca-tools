@@ -765,8 +765,11 @@ write access to your fork.
    did in the tables this one continues. Every submission names the
    person or people responsible, each with an email address where the
    maintainer can reach them and an affiliation ("Independent
-   researcher" is an affiliation), in the pull request text or sent to
-   the maintainer at chrispbsmolen@gmail.com. An ORCID iD is welcome
+   researcher" is an affiliation), in the pull request text, on the
+   lines `Name:`, `Email:` and `Affiliation:` that the pull request
+   template gives (an optional `ORCID:` line too). The check "Contact
+   details" fails until all three are filled in, and runs again when
+   the description is edited (since 2026-11-28). An ORCID iD is welcome
    and is listed when given. An organization or an AI system may be
    named alongside a person, never instead of one. Anonymous and
    pseudonymous submissions are not accepted (since 2026-11-28): the
