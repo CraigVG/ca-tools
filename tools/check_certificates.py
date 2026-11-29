@@ -239,7 +239,8 @@ def read_claims(sub, builds_on_override=None):
 
 def prepare(raw, sub, exe, ctx, tmp):
     c = dict(raw=raw)
-    for prob in (provenance.construction_problem(raw.get("construction")), provenance.tj_text_problem(raw)):
+    for prob in (provenance.construction_problem(raw.get("construction")), provenance.tj_text_problem(raw),
+                 provenance.credit_problem(raw.get("credit"))):
         if prob:
             raise CertError(prob)
     c["builds_on"], c["builds_on_warnings"] = claim_builds_on(raw, ctx["refs"])

@@ -81,6 +81,22 @@ def construction_problem(construction):
     return None
 
 
+def credit_problem(credit):
+    """credit must name real people (submissions/README.md, rule 5): no anonymous or pseudonymous credit
+    (since 2026-11-28)"""
+    c = (credit or "").strip()
+    if not c:
+        return "credit is empty; name the person or people responsible, by their real names"
+    if ANON.search(c):
+        return ("credit %r is anonymous or a pseudonym; credit goes to real people by their real names, and "
+                "anonymous or pseudonymous submissions are not accepted (since 2026-11-28)" % c)
+    return None
+
+
+ANON = re.compile(r"\b(anonymous|anon|pseudonym\w*|unknown|withheld|not given|n/?a|none|nobody|someone|"
+                  r"identity known to the maintainer)\b", re.I)
+
+
 TOOL_ONLY = re.compile(r"^\s*(the\s+)?(construction\s+)?(function|program|script|code|tool|engine|package)\b|"
                        r"\b(function|functions) of the R package\b|^\s*(built|made|generated) (with|by|in) ", re.I)
 NAMED = re.compile(r"construction of |orthogonal array|hash family|cyclotom|paley|bose|bush|starter|product|"

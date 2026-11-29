@@ -786,6 +786,9 @@ def check_claim(cl, ctx, deadline):
         p = provenance.construction_problem(raw.get("construction"))
         if p:
             raise ClaimError("claims.csv field " + p)
+        p = provenance.credit_problem(raw.get("credit"))
+        if p:
+            raise ClaimError("claims.csv field " + p)
         p = provenance.tj_text_problem(raw)
         if p:
             raise ClaimError(p)

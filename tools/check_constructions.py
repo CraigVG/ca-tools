@@ -110,7 +110,8 @@ def check_claim(cl, ctx, tmp):
         p = cs.scope_problem(t, v, k)
         if p:
             raise ConError(p)
-        for prob in (provenance.construction_problem(raw.get("construction")), provenance.tj_text_problem(raw)):
+        for prob in (provenance.construction_problem(raw.get("construction")), provenance.tj_text_problem(raw),
+                     provenance.credit_problem(raw.get("credit"))):
             if prob:
                 raise ConError(prob)
         fname = raw["file"].strip()

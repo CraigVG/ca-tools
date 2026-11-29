@@ -768,14 +768,11 @@ write access to your fork.
    researcher" is an affiliation), in the pull request text or sent to
    the maintainer at chrispbsmolen@gmail.com. An ORCID iD is welcome
    and is listed when given. An organization or an AI system may be
-   named alongside a person, never instead of one. In rare cases, for
-   a reason given to the maintainer such as privacy or safety, the
-   maintainer may agree to credit under a pseudonym. The person's real
-   name, email address and affiliation are then known to the
-   maintainer, the arrangement is recorded, and the pseudonym is marked
-   as one wherever it appears in the table. A name that is not the
-   person's own, used without such an agreement, breaks this rule, and
-   its credit is corrected or removed when that comes to light.
+   named alongside a person, never instead of one. Anonymous and
+   pseudonymous submissions are not accepted (since 2026-11-28): the
+   check refuses a credit that is anonymous, a pseudonym or names no one.
+   A name that is not the person's own breaks this rule, and its credit
+   is corrected or removed when that comes to light.
 
 6. No Torres-Jimenez arrays. The arrays withdrawn on 2026-10-27
    (`../table/withdrawn_files.csv`) and the Torres-Jimenez arrays of
