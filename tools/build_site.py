@@ -1394,7 +1394,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         site.page(p["path"] + "index.html", "%s: contributor to the covering array table" % p["name"],
                   "%s in the covering array table: %s." % (p["name"], summary(p) or "credited entries"), pbody, "Contributors")
 
-    about = ('<div class=pageh><div class=in><div><h1>About</h1><p>Covering Array Tools is an open table of the best known covering arrays: every size, the proof of its lower bound, who built it, and the checked array to download.</p></div></div></div>'
+    about = ('<div class=pageh><div class=in><div><h1>About</h1><p>Covering Array Tools is an open table of the best known covering arrays. Every entry names who built it or where it comes from and how it was built. Verified entries say where to get the checked array. Proven lower bounds sit beside every size.</p></div></div></div>'
              '<main class=wrapw><div class=ab>'
              '<section><h2>Who maintains it</h2><p>Maintained by Christopher Smolen (<a href="https://orcid.org/0009-0002-9537-7961">ORCID</a>), first released on %s. It starts from Charles J. Colbourn\'s covering array tables as of November 2024, '
              'preserved in Ulrike Groemping\'s <a href="https://github.com/ugroempi/CAs">CAs R package</a>, and adds every array submitted and checked here and published bounds from the literature.</p></section>'
