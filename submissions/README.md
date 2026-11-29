@@ -696,6 +696,11 @@ when it is larger than 1 MiB as text. If that name is already taken
 by a different array, the first eight hex digits of the hash are
 appended, as in `CA_9_2_4_3_9133df95.txt`.
 
+Once merged, your row is in the table and in the next monthly release
+of it on Zenodo (doi:10.5281/zenodo.24168008, all versions; each release
+has its own DOI). If you need a citable release that includes your entry
+sooner, for example for a paper, ask the maintainer.
+
 ### Priority date
 
 When two submissions reach the same size, the earlier priority date is credited as first reached

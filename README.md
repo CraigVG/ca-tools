@@ -196,6 +196,10 @@ doi:10.5281/zenodo.23751687 (all versions; the latest version also lists
 arrays added after it was first published). Each row of the table names its own source,
 and results of other authors should be cited to them.
 
+A new release, with its own DOI, is made every month. If you need a citable release that
+includes your entry before the next monthly one, for example for a paper, ask the maintainer
+at chrispbsmolen@gmail.com.
+
 ## Status and license
 
 Early version, offered to the community; suggestions and corrections
