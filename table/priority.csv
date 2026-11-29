@@ -164,6 +164,7 @@ smolen-2026-11-formula-arrays,2026-11-12T11:52:09Z,pushed,commit a5e0b5b21643
 smolen-2026-11-formula-arrays-2,2026-11-25T17:37:03Z,pushed,commit 5d4fdd042dc4
 smolen-2026-11-oa-5-6-20,2026-11-16T18:12:31Z,pushed,commit 5aa05754c734
 smolen-2026-11-open68,2026-11-02T22:22:01Z,pushed,commit 3bd78d5ca352
+smolen-2026-11-optimal-no-array,2026-11-28T23:25:27Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/96
 smolen-2026-11-pct1332,2026-11-03T00:23:44Z,pushed,commit b2dd02891baa
 smolen-2026-11-powercz-round2,2026-11-02T22:22:01Z,pushed,commit 3bd78d5ca352
 smolen-2026-11-powercz10051,2026-11-03T12:42:22Z,pushed,commit 9c75294ed30d
@@ -215,10 +216,12 @@ smolen-2026-11-t6-k15,2026-11-03T18:01:38Z,pushed,commit 0e883ac9b510
 smolen-2026-11-t7-10-even-weight,2026-11-27T00:01:46Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/92
 smolen-2026-11-t7-10-johnson-entringer,2026-11-27T22:58:43Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/93
 smolen-2026-11-wks-t6-k51-71,2026-11-28T23:32:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/97
+smolen-2026-11-zerosum-t6,2026-11-28T23:25:27Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/96
 starter-lcdst2012,2012-03-31,paper,"doi:10.1016/j.disc.2011.10.026, Crossref published-print, month only, last day of the month used"
 tabu-n2004,2004-03-31,paper,"doi:10.1016/S0166-218X(03)00291-9, Crossref published-print, month only, last day of the month used"
 tabu-wc2009,2009-01-31,paper,"doi:10.1016/j.jspi.2008.05.020, Crossref published-print, month only, last day of the month used"
 tabu-z2006,2006-12-31,paper,"doi:10.20381/ruor-12082, M.Sc. thesis, University of Ottawa (DataCite issued 2006 for the thesis, last day of the year used; the repository copy is dated 2013-11-07)"
 tower-tikk2015,2015-08-31,paper,"doi:10.1016/j.dam.2015.03.010, Discrete Appl. Math. issue of August 2015 (Crossref published-print 2015-08; last day of the month)"
 twostage-sc2019,2019-04-17,paper,"doi:10.1002/jcd.21657, Crossref published-online, exact day"
+vanhorn-t7-k10-v2-2026-11,2026-11-28T18:27:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/94
 wagner-colbourn-simos-2022-cphfs,2026-11-16T08:23:08Z,pushed,commit 290a0a829215
