@@ -137,6 +137,7 @@ smolen-2026-11-cae-run-6,2026-11-16T04:55:31Z,pushed,commit cc1d83353859
 smolen-2026-11-cae-run-7,2026-11-16T06:05:37Z,pushed,commit 21122f4818ec
 smolen-2026-11-cae-run-8,2026-11-17T01:13:07Z,pushed,commit e67da7b50139
 smolen-2026-11-cas-published-data,2026-11-12T16:07:48Z,pushed,commit 54c3e74ffc15
+smolen-2026-11-cohen-ca35,2026-11-28T23:32:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/97
 smolen-2026-11-cphf3stage-g4,2026-11-24T08:40:24Z,pushed,commit 481824845115
 smolen-2026-11-cyclo-1,2026-11-18T15:17:10Z,pushed,commit aa66773b61f2
 smolen-2026-11-d12cyclic,2026-11-08T19:40:56Z,pushed,commit 5d3cc74b81da
@@ -171,6 +172,7 @@ smolen-2026-11-powercz2197,2026-11-03T12:42:20Z,pushed,commit efe1a1f5c775
 smolen-2026-11-powercz729,2026-11-03T05:53:32Z,pushed,commit 30dcbea3b88c
 smolen-2026-11-sm-xplication,2026-11-10T22:56:59Z,pushed,commit 68fa851ea59e
 smolen-2026-11-sms-certificates,2026-11-10T22:56:59Z,pushed,commit 1bf900a568ea
+smolen-2026-11-t10-k29-weight-classes,2026-11-28T20:50:25Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/95
 smolen-2026-11-t2-gaps,2026-11-11T03:51:04Z,pushed,commit 078d00fe29cc
 smolen-2026-11-t2-gaps-pca,2026-11-11T03:51:04Z,pushed,commit 03e4dece6bdd
 smolen-2026-11-t2-pca341,2026-11-11T03:51:04Z,pushed,commit beb64750c705
@@ -212,6 +214,7 @@ smolen-2026-11-t6-718,2026-11-03T06:04:55Z,pushed,commit 9cb26316a4fa
 smolen-2026-11-t6-k15,2026-11-03T18:01:38Z,pushed,commit 0e883ac9b510
 smolen-2026-11-t7-10-even-weight,2026-11-27T00:01:46Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/92
 smolen-2026-11-t7-10-johnson-entringer,2026-11-27T22:58:43Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/93
+smolen-2026-11-wks-t6-k51-71,2026-11-28T23:32:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/97
 starter-lcdst2012,2012-03-31,paper,"doi:10.1016/j.disc.2011.10.026, Crossref published-print, month only, last day of the month used"
 tabu-n2004,2004-03-31,paper,"doi:10.1016/S0166-218X(03)00291-9, Crossref published-print, month only, last day of the month used"
 tabu-wc2009,2009-01-31,paper,"doi:10.1016/j.jspi.2008.05.020, Crossref published-print, month only, last day of the month used"
