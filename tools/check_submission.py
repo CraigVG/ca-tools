@@ -520,14 +520,23 @@ def best_known(rows, t, v, k):
 MISSING_RE = re.compile(r"missing: columns \(([0-9,]+)\) tuple \(([0-9,]+)\)")
 
 
-def run_ca_verify(ca_verify, path, t, v, threads, timeout):
+def run_ca_verify(ca_verify, path, t, v, threads, timeout, memory_limit=None):
     """Returns dict(outcome=verified|gaps|error|timeout, seconds, missing,
-    summary, stderr)."""
+    summary, stderr). memory_limit (bytes): cap on the address space of ca_verify, so that
+    it fails on its own instead of being taken by the memory killer with the whole job."""
     start = time.monotonic()
+    pre = None
+    if memory_limit:
+        def pre():
+            try:
+                import resource
+                resource.setrlimit(resource.RLIMIT_AS, (memory_limit, memory_limit))
+            except (ImportError, ValueError, OSError):
+                pass
     try:
         p = subprocess.run([ca_verify, path, str(t), str(v), str(threads)],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                           universal_newlines=True, timeout=max(1.0, timeout))
+                           universal_newlines=True, timeout=max(1.0, timeout), preexec_fn=pre)
     except subprocess.TimeoutExpired:
         return dict(outcome="timeout", seconds=time.monotonic() - start,
                     missing=[], summary="", stderr="")
