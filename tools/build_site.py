@@ -1296,7 +1296,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
             p["floors"].update(id(r) for r in flo[rid])
 
     def shown_name(p):
-        return max(p["names"], key=lambda n: (len(re.sub(r"[^A-Za-z]", "", name_parts(n)[1])), sum(1 for ch in n if ord(ch) > 127), len(n)))
+        return max(sorted(p["names"]), key=lambda n: (len(re.sub(r"[^A-Za-z]", "", name_parts(n)[1])), sum(1 for ch in n if ord(ch) > 127), len(n)))
 
     ppl = [p for p in people.values() if p["rows"] or p["papers"] or p["kept"]]
     for p in ppl:
@@ -1823,7 +1823,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
     for m in mlist:
         si.append(["m", E(m["title"]), mline(m), m["path"], nk(m["title"], m["f"]["meaning"], m["f"]["family"], m["f"]["cas_label"])])
     for p in ppl:
-        si.append(["u", E(p["name"]), summary(p), p["path"], nk(p["name"], fold(p["name"]), " ".join(p["names"]), fold(" ".join(p["names"])))])
+        si.append(["u", E(p["name"]), summary(p), p["path"], nk(p["name"], fold(p["name"]), " ".join(sorted(p["names"])), fold(" ".join(sorted(p["names"]))))])
     open(os.path.join(a.out, "assets", "sindex.js"), "w").write("var SI=" + json.dumps(si, ensure_ascii=False, separators=(",", ":")) + ";")
 
     der = os.path.join(a.repo, "docs", "derived.html")
