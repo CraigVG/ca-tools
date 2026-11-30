@@ -84,6 +84,24 @@ class Waiting(Exception):
 
 TABLE_THREADS = 2
 TABLE_BUDGET_MINUTES = 15.0
+# Memory ca_verify may use here. The same 14 GB as RUNNER_GB of certificate-check.yml: a GitHub-hosted runner has
+# 16 GB, and a process that takes more is killed by the memory killer together with the whole job of
+# table-page.yml, so every other submission of that run is lost with it.
+MEMORY_GB = 14.0
+
+
+def verify_threads(N, t, v, k, threads, memory_bytes, wildcards):
+    """The number of threads, at most `threads`, on which ca_verify fits in memory_bytes for an N x k array.
+    Raises ExtError when it does not fit on one thread."""
+    use = max(1, threads)
+    while use > 1 and cs.verify_memory_bytes(N, t, v, k, use, wildcards) > memory_bytes:
+        use -= 1
+    need = cs.verify_memory_bytes(N, t, v, k, use, wildcards)
+    if need > memory_bytes:
+        raise ExtError("its check with ca_verify needs %.1f GB on one thread (%d rows x %d columns), above the "
+                       "%.0f GB a GitHub runner can give it, so it cannot be checked here"
+                       % (need / 1024 ** 3, N, k, memory_bytes / 1024 ** 3))
+    return use
 
 
 def deferred(N, t, v, k, threads=TABLE_THREADS, budget=TABLE_BUDGET_MINUTES * 60):
@@ -435,7 +453,11 @@ def check_claim(raw, ctx, tmp):
     if why:
         print("note: " + why, file=sys.stderr)
     if mode == "full":
-        r = cs.run_ca_verify(ctx["ca_verify"], canon, t, v, ctx["threads"], budget)
+        use = verify_threads(N, t, v, k, ctx["threads"], ctx["memory"], wild)
+        if use < ctx["threads"]:
+            print("note: ca_verify on %d thread(s), to stay within %.0f GB" % (use, ctx["memory"] / 1024 ** 3),
+                  file=sys.stderr)
+        r = cs.run_ca_verify(ctx["ca_verify"], canon, t, v, use, budget, memory_limit=ctx["memory"])
         secs["verify"] = r["seconds"]
         counted = r["stderr"].startswith("ca_verify stopped")
         if counted:
@@ -451,8 +473,9 @@ def check_claim(raw, ctx, tmp):
         else:
             mode = "screen"
     if mode == "screen":
+        use = verify_threads(N, t, v, min(k, ctx["window"]), ctx["threads"], ctx["memory"], wild)
         s0 = time.monotonic()
-        screen = screen_stream(canon, k, t, v, sha, ctx["ca_verify"], ctx["threads"],
+        screen = screen_stream(canon, k, t, v, sha, ctx["ca_verify"], use,
                                ctx["windows"], ctx["window"], s0 + budget, tmp)
         secs["screen"] = time.monotonic() - s0
         status = "screened"
@@ -476,6 +499,8 @@ def main(argv=None):
                     help="deprecated. Also screen when C(k,t)*v^t exceeds this (default 0, off)")
     ap.add_argument("--windows", type=int, default=20)
     ap.add_argument("--window", type=int, default=30)
+    ap.add_argument("--memory-gb", type=float, default=MEMORY_GB,
+                    help="memory ca_verify may use (default %(default)s, a GitHub-hosted runner)")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--keep", help="also keep the canonical arrays in this directory")
     ap.add_argument("--exact-result", metavar="DIR",
@@ -537,6 +562,7 @@ def main(argv=None):
     ctx = dict(table_rows=table_rows, known_sha=known, ca_verify=a.ca_verify, threads=a.threads,
                budget=a.budget_minutes * 60, threshold=a.screen_threshold, windows=a.windows,
                window=a.window, keep=a.keep, local_root=a.local_root, seen_sha=set(),
+               memory=int(a.memory_gb * 1024 ** 3),
                exact=load_exact(a.exact_result, slug) if a.exact_result else {})
     if a.keep:
         os.makedirs(a.keep, exist_ok=True)
