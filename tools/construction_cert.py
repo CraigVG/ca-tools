@@ -3304,11 +3304,12 @@ def assemble_zerosum(c, write=None):
 # driver
 # ---------------------------------------------------------------------------
 
-def run(path, write=None, log=None, table_dir=None):
+def run(path, write=None, log=None, table_dir=None, skip=()):
     """check the certificate at path; returns a dict with ok, failures [(check, message)],
-    passed [check], N, k, sha256, species_table, construction, ingredients, seconds. Raises
+    passed [check], skipped [check], N, k, sha256, species_table, construction, ingredients, seconds. Raises
     CertError when malformed. table_dir: where "table" ingredients are found (default: the table/
-    of this repository)."""
+    of this repository). skip: names of checks not run (tools/consistency.py skips the coverage proof
+    of a certificate already entered, and compares the rebuilt array with its listed sha256)."""
     t0 = time.time()
     say = log or (lambda s: None)
     c = load_certificate(path, table_dir)
@@ -3365,6 +3366,8 @@ def run(path, write=None, log=None, table_dir=None):
             % (path, c["family"]["type"], c["t"], c["v"], c["e"], len(c["H"]), len(c["H"][0])))
     if any("table" in i for i in c["ingredients"].values()):
         checks = checks + TABLE_CHECKS
+    skipped = [name for name, fn in checks if name in skip]
+    checks = [(name, fn) for name, fn in checks if name not in skip]
     failures, passed = [], []
     try:
         for name, fn in checks:
@@ -3422,7 +3425,7 @@ def run(path, write=None, log=None, table_dir=None):
             ings.append(dict(name=name, source="file", sha256=i["sha_actual"], file=i["file"]))
         else:
             ings.append(dict(name=name, source="inline"))
-    return {"ok": built and not failures, "failures": failures, "passed": passed,
+    return {"ok": built and not failures, "failures": failures, "passed": passed, "skipped": skipped,
             "cert_sha256": c["cert_sha256"], "construction": kind, "ingredients": ings,
             "N": c.get("N"), "k": c.get("k"), "sha256": c.get("sha256"), "t": c["t"],
             "v": c["v"], "species_table": c.get("species_table"),
