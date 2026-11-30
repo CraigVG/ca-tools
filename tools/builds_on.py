@@ -92,6 +92,20 @@ def citation(rid, refs):
 
 
 CA_RE = re.compile(r"\bCA\(\s*(\d+)\s*;\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)")
+# an array named by its file, CA_N_t_k_v.txt (or with a hash part, or gzipped), in the same N, t, k, v order
+CA_FILE_RE = re.compile(r"\bCA_(\d+)_(\d+)_(\d+)_(\d+)(?:_[0-9a-f]+)?\.txt(?:\.gz)?\b")
+# a link into a submission folder of ca-tools or of a fork of it
+SUBMISSION_LINK_RE = re.compile(r"/ca-tools/(?:tree|blob)/[^/\s]+/submissions/([A-Za-z0-9._-]+)(?:/|$)")
+
+
+def named_arrays(text):
+    """(N, t, k, v) of every array the text names, as CA(N; t, k, v) or by its file name, in order, once each"""
+    out = []
+    for m in list(CA_RE.finditer(text or "")) + list(CA_FILE_RE.finditer(text or "")):
+        key = tuple(int(x) for x in m.groups())
+        if key not in out:
+            out.append(key)
+    return out
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s,;()\"<>]+", re.I)
 
 
@@ -106,8 +120,7 @@ def from_start(text, refs, rows, me=None):
         if r.get("doi"):
             by_doi[r["doi"].lower().rstrip(".")] = rid
     out = []
-    for m in CA_RE.finditer(text or ""):
-        key = tuple(int(x) for x in m.groups())
+    for key in named_arrays(text):
         if me and key == tuple(int(x) for x in me):
             continue
         N, t, k, v = key
@@ -129,11 +142,45 @@ def from_start(text, refs, rows, me=None):
     return out
 
 
-def check(value, construction, refs, rows=None, text=None, me=None):
+def _names(credit):
+    """The names in a credit text: split on ';' ',' ' and ', with any (...) notes removed."""
+    text = re.sub(r"\([^)]*\)", " ", credit or "")
+    return {n.strip().lower() for n in re.split(r"[;,]| and ", text) if len(n.strip()) > 2}
+
+
+def same_people(a, b):
+    """True when a name in one credit text appears in the other. Unknown credit counts as not shared."""
+    la, lb = (a or "").lower(), (b or "").lower()
+    return any(n in lb for n in _names(a)) or any(n in la for n in _names(b))
+
+
+def submission_credit(slug, root="."):
+    """The credit texts of a submission folder's claims, joined; empty when the folder is unknown."""
+    import csv, os
+    out = []
+    for name in ("claims.csv", "external.csv"):
+        p = os.path.join(root, "submissions", slug, name)
+        if os.path.isfile(p):
+            with open(p, newline="") as f:
+                out += [r.get("credit", "") for r in csv.DictReader(f)]
+    return ";".join(out)
+
+
+def check(value, construction, refs, rows=None, text=None, me=None, slug=None, credit=None, root="."):
     """For a submitted claim: (normalized value, errors, warnings, new_links). The known methods the
     construction text names, and what a starting array named in the text carries (from_start, when the
-    table rows are given), are added to builds_on (since 2026-11-28), each addition reported."""
+    table rows are given), are added to builds_on (since 2026-11-28), each addition reported. With slug,
+    the claim's own submission folder, and credit, its credit text: a 'new' link into another submission
+    folder whose credit shares no name with this claim's credit is an error, since 'new' is only for the
+    submitter's own method (since 2026-11-30). A link to one's own earlier submission stays allowed."""
     ids, links, errors = parse(value, refs)
+    if slug:
+        for link in links:
+            m = SUBMISSION_LINK_RE.search(link)
+            if m and m.group(1) != slug and not same_people(credit, submission_credit(m.group(1), root)):
+                errors.append("'new %s' points to the submission %s, not to this one; 'new' is only for a "
+                              "method of your own. Name the array you started from in the construction text "
+                              "(CA(N; t, k, v)), and the check adds the methods it builds on" % (link, m.group(1)))
     warnings = []
     named = [s for s in suggest(construction, refs) if s not in ids]
     if named:

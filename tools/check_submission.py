@@ -808,7 +808,8 @@ def check_claim(cl, ctx, deadline):
             norm, errs, warns, links = builds_on.check(
                 raw["builds_on"], raw["construction"], ctx["references"], rows=ctx.get("table_rows"),
                 text=" ".join(raw.get(f) or "" for f in ("construction", "source_detail", "notes")),
-                me=(raw.get("N"), raw.get("t"), raw.get("k"), raw.get("v")))
+                me=(raw.get("N"), raw.get("t"), raw.get("k"), raw.get("v")), slug=ctx.get("slug"),
+                credit=raw.get("credit"), root=REPO)
             if errs:
                 sug = builds_on.suggest(raw["construction"], ctx["references"])
                 raise ClaimError("builds_on: %s%s" % ("; ".join(errs),
