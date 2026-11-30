@@ -75,7 +75,14 @@ can be combined with known ones (`new https://...;fuse-ckrs2010`). The
 check adds the ids of the known methods your `construction` text names,
 and of what a starting array named in your text carries (the methods
 its table row builds on and the deposit or paper it comes from), and
-says in the report what it added (since 2026-11-28). Every `new` entry
+says in the report what it added (since 2026-11-28). `new` is only for
+a method of your own. If you started from someone else's array or used
+their program, do not write `new` with a link to their submission or
+repository. Name the array you started from in your `construction` text,
+as `CA(N; t, k, v)` or by its file name (`CA_175_2_3927_7.txt`), and the
+check adds its methods and source. A `new` link into another submission
+folder of ca-tools whose credit names none of the people in your
+`credit` fails the claim (since 2026-11-30). Every `new` entry
 is confirmed by the maintainer before the merge. A `claims.csv` without the `builds_on`
 column fails, except for the submissions opened before the column
 existed (2026-11-01), which are listed in `BUILDS_ON_EXEMPT.txt` and
@@ -716,10 +723,12 @@ The check proves that an array is a covering array. It cannot prove that the
 credit is right, so every submission's credit is read by the maintainer
 before the merge. To make that reading quick, the report ends with a section
 "Credit check" (`tools/credit_check.py`) that lists what deserves a look:
-a `new` link that is someone else's deposit or a reference already in
+a `new` link that is someone else's deposit or submission folder, or a
+plain web link (for the maintainer to confirm it is the submitter's own
+work), or a reference already in
 `references.csv`, or whose DOI record names other authors than the credit
 field; a starting array named in the construction or notes (written as
-`CA(N; t, k, v)`) that is a row of the table whose source is not in
+`CA(N; t, k, v)` or by its file name) that is a row of the table whose source is not in
 `builds_on`, or whose own methods are not listed; an author of a reference
 named in the text without that reference; `new` while the construction text
 matches a known method; and a first submission under a name. These flags
