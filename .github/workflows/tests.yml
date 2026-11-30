@@ -81,6 +81,8 @@ jobs:
         run: python3 tools/tests_submission/test_deposit_shards.py
       - name: Shards by column pairs and the memory-aware plan
         run: python3 tools/tests_upgrade/test_pair_shards.py
+      - name: ca_count, the low-memory exact checker, and its plan for deposit claims
+        run: python3 tools/tests_submission/test_ca_count.py
       - name: Credit tools
         run: |
           python3 tools/tests_credit/test_credit_check.py

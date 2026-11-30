@@ -108,9 +108,13 @@ def deferred(N, t, v, k, threads=TABLE_THREADS, budget=TABLE_BUDGET_MINUTES * 60
     """True when the full check of this claim does not fit the table workflow's budget per array:
     its exact check runs in shards in certificate-check.yml instead (tools/check_upgrades.py), and the
     claim is entered only with that result. The estimate with don't-care entries is used when it is
-    the larger, since the array is not downloaded when this is decided."""
+    the larger, since the array is not downloaded when this is decided. Also True when ca_verify would
+    need more than MEMORY_GB on one thread: certificate-check.yml then plans ca_count."""
     pred = max(cs.predict_verify_seconds(N, t, v, k, threads, w) for w in (False, True))
-    return pred > cs.FULL_FRACTION * budget
+    if pred > cs.FULL_FRACTION * budget:
+        return True
+    # an array whose ca_verify does not fit a runner's memory on one thread is checked there too (ca_count)
+    return max(cs.verify_memory_bytes(N, t, v, k, 1, w) for w in (False, True)) > MEMORY_GB * 1024 ** 3
 
 
 def load_exact(rdir, slug):
