@@ -92,3 +92,6 @@ mols-jdm1961,"johnson.{0,5}dulmage|orthomorphisms of groups","D. M. Johnson, A. 
 mols-t2012,todorov,"D. T. Todorov, Four mutually orthogonal Latin squares of order 14, J. Combin. Des. 20 (2012) 363-367",10.1002/jcd.21298
 mols-a2015,five mols of orders 18,"R. J. R. Abel, Existence of five MOLS of orders 18 and 60, J. Combin. Des. 23 (2015) 135-139",10.1002/jcd.21384
 mols-acd2007,quasi.difference matri,"R. J. R. Abel, C. J. Colbourn and J. H. Dinitz, Mutually orthogonal Latin squares (MOLS), in: C. J. Colbourn and J. H. Dinitz (eds.), Handbook of Combinatorial Designs, 2nd ed., Chapman and Hall/CRC, 2007, pp. 160-193",10.1201/9781420010541
+orbitfree-s2026,smolen-2026-11-t3-orbit-free|orbfree3,"C. Smolen, Binary covering arrays of strength 3 from the column orbits of a row permutation (programs/orbfree3.c), ca-tools submission smolen-2026-11-t3-orbit-free (2026)",
+fixedcore-l2026,submissions/ca22-3-33-2|fixed-core binary column extension,"P. Lian, Fixed-core binary column extension with one added row, ca-tools submission ca22-3-33-2 (2026)",
+search-l2026,alexanderlvdi/covering-array-search|ca_focus,"A. LaVerdi, covering-array-search, GitHub repository github.com/alexanderlvdi/covering-array-search (2026)",
