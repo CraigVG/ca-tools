@@ -79,26 +79,52 @@ fl, _ = flags(dict(t="2", v="2", k="3", N="4", construction="randomized post-opt
                    notes="", source_detail="x"))
 assert kinds(fl) == ["new-link", "new-vs-known"], fl
 
-# 6b. 'new' that points into another submission folder of ca-tools, and an array named by its file
+# 6b. 'new' that points into another submission folder of ca-tools (more in submission_links below)
 fl, _ = flags(dict(t="2", v="2", k="3", N="4", construction="x",
                    builds_on="new https://github.com/someone/ca-tools/tree/abc/submissions/other-slug/programs",
                    credit="Someone Else", notes="", source_detail="x"))
 assert kinds(fl) == ["deposit-as-new"], fl
-import builds_on as _bo
-assert _bo.named_arrays("from CA_175_2_3927_7.txt and CA(9; 2, 4, 3)") == [(9, 2, 4, 3), (175, 2, 3927, 7)]
-_n, _e, _w, _l = _bo.check("new https://github.com/x/ca-tools/blob/1/submissions/a-slug/HOW.md", "x", {}, slug="b-slug")
-assert _e and "a-slug" in _e[0], _e
-_n, _e, _w, _l = _bo.check("new https://github.com/x/ca-tools/blob/1/submissions/a-slug/HOW.md", "x", {}, slug="a-slug")
-assert not _e, _e
-# a link to one's own earlier submission is allowed; to someone else's it is an error and a flag
-_own = "new https://github.com/x/ca-tools/tree/1/submissions/smolen-2026-11-t3-orbit-free/programs"
-_n, _e, _w, _l = _bo.check(_own, "x", {}, slug="b-slug", credit="Christopher Smolen", root=REPO)
-assert not _e, _e
-_n, _e, _w, _l = _bo.check(_own, "x", {}, slug="b-slug", credit="Pengfei Lian", root=REPO)
-assert _e and "smolen-2026-11-t3-orbit-free" in _e[0], _e
-fl, _ = flags(dict(t="2", v="2", k="3", N="4", construction="x", builds_on=_own,
-                   credit="Christopher Smolen", notes="", source_detail="x"), slug="b-slug")
-assert "deposit-as-new" not in kinds(fl), fl
+
+
+def file_named_arrays():
+    """Starting arrays are read both as CA(N; t, k, v) and by file name (CA_N_t_k_v.txt). Pure text."""
+    import builds_on as _bo
+    assert _bo.named_arrays("from CA_175_2_3927_7.txt and CA(9; 2, 4, 3)") == [(9, 2, 4, 3), (175, 2, 3927, 7)]
+    assert _bo.named_arrays("CA_12_2_11_2_ab12.txt.gz, CA_12_2_11_2.txt") == [(12, 2, 11, 2)]
+
+
+def submission_links():
+    """'new' links into submission folders, on a temporary repository with two folders of known credit.
+    Reads no submissions/ folder of the repository."""
+    import tempfile
+    import builds_on as _bo
+    with tempfile.TemporaryDirectory() as tmp:
+        for slug, who in (("mine-earlier", "Ann Example"), ("theirs", "Bob Other")):
+            os.makedirs(os.path.join(tmp, "submissions", slug))
+            with open(os.path.join(tmp, "submissions", slug, "claims.csv"), "w") as f:
+                f.write("t,v,k,N,file,source_detail,construction,builds_on,credit,notes\n"
+                        "2,2,3,4,x.txt,x,x,x,%s,\n" % who)
+        mine = "new https://github.com/x/ca-tools/tree/1/submissions/mine-earlier/programs"
+        theirs = "new https://github.com/x/ca-tools/blob/1/submissions/theirs/HOW.md"
+        me = "Ann Example (her arrays); the product is Colbourn and Torres-Jimenez 2013"
+        _n, e, _w, _l = _bo.check(mine, "x", {}, slug="now", credit=me, root=tmp)
+        assert not e, e                                   # one's own earlier submission
+        _n, e, _w, _l = _bo.check(theirs, "x", {}, slug="now", credit=me, root=tmp)
+        assert e and "theirs" in e[0], e                  # someone else's
+        _n, e, _w, _l = _bo.check(theirs, "x", {}, slug="theirs", credit=me, root=tmp)
+        assert not e, e                                   # the claim's own folder
+        _n, e, _w, _l = _bo.check(mine, "x", {}, slug="now", credit="", root=tmp)
+        assert e, e                                       # no credit given: not shown to be the same person
+        for link, credit, want in ((mine, me, False), (theirs, me, True)):
+            ck = cc.Checker(refs, rows, repo=tmp, slug="now", online=False)
+            ids, links, _e = bo.parse(link, refs)
+            fl = ck.claim_flags(dict(t="2", v="2", k="3", N="4", construction="x", builds_on=link,
+                                     credit=credit, notes="", source_detail="x"), ids, links)
+            assert ("deposit-as-new" in kinds(fl)) == want, fl
+
+
+file_named_arrays()
+submission_links()
 
 # 7. an author of a reference named in the text, not cited
 fl, _ = flags(dict(t="2", v="2", k="3", N="4", construction="following Nayeri's idea",
