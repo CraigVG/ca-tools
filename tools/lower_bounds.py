@@ -190,21 +190,27 @@ def table_keys():
 
 
 def ranges(keys):
-    by_tv = {}
+    """Contiguous ranges over EVERY k from min(t + 1, the table's smallest k) to the table's largest k for each
+    (t, v), one range per run of equal (bound, rule). Every k is computed, so a range holds the bound proven at
+    each of its k, and the ranges of one (t, v) leave no gap. The bound must not decrease in k (CAN(t, k, v)
+    does not); a decrease stops the run, since it would mean a rule is wrong."""
+    lo, hi = {}, {}
     for (t, v, k) in keys:
-        by_tv.setdefault((t, v), []).append(k)
+        lo[(t, v)] = min(k, lo.get((t, v), k))
+        hi[(t, v)] = max(k, hi.get((t, v), k))
     out = []
-    for (t, v) in sorted(by_tv):
-        ks = sorted(by_tv[(t, v)])
-        i = 0
-        while i < len(ks):
-            b, rule, ref, text = lower_bound(t, ks[i], v)
-            j = i
-            while j + 1 < len(ks) and lower_bound(t, ks[j + 1], v)[:2] == (b, rule):
-                j += 1
-            k_max = ks[j]
-            out.append([t, v, ks[i], k_max, b, rule, theorem_text(rule, text), ref, text])
-            i = j + 1
+    for (t, v) in sorted(hi):
+        cur = None
+        for k in range(min(t + 1, lo[(t, v)]), hi[(t, v)] + 1):
+            b, rule, ref, text = lower_bound(t, k, v)
+            if cur is not None and b < cur[4]:
+                sys.exit("lower bound decreases in k: t=%d v=%d k=%d bound %d after %d (%s after %s)"
+                         % (t, v, k, b, cur[4], rule, cur[5]))
+            if cur is not None and (b, rule) == (cur[4], cur[5]):
+                cur[3] = k
+                continue
+            cur = [t, v, k, k, b, rule, theorem_text(rule, text), ref, text]
+            out.append(cur)
     return out
 
 
@@ -279,7 +285,7 @@ def main():
         w = csv.writer(f, lineterminator="\n")
         w.writerow(HEADER)
         w.writerows(rows)
-    print("lower_bounds.csv: %d ranges over %d (t, v, k) keys" % (len(rows), len(keys)))
+    print("lower_bounds.csv: %d ranges covering every k up to the table's largest for %d (t, v)" % (len(rows), len({(r[0], r[1]) for r in rows})))
 
 
 if __name__ == "__main__":

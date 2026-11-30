@@ -773,7 +773,7 @@ def render(rows, manifest, date):
         for rid in REFS:                 # file order, which groups related work
             if rid in REFS_USED:
                 d = REFS[rid]["doi"]
-                link = ("" if not d else ' <a href="%s">%s</a>' % (
+                link = ("" if not d else " (report %s)" % html.escape(d[7:]) if d.startswith("report:") else ' <a href="%s">%s</a>' % (
                     "https://arxiv.org/abs/" + d[6:] if d.startswith("arXiv:") else "https://doi.org/" + d,
                     html.escape(d if d.startswith("arXiv:") else "doi:" + d)))
                 H.append('<li id=r%d>%s%s <span class=mute>(%s; %s)</span></li>'

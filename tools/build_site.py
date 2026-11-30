@@ -1115,7 +1115,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
             if n > 80:
                 preview += "\n     %d more rows in the file" % (n - 80)
         refs = "".join('<li><a href="%s">%s</a>%s</li>' % (h(ref_path(i)), E(R.REFS[i]["reference"]),
-                                                         ((' <a href="https://arxiv.org/abs/%s">%s</a>' % (R.REFS[i]["doi"][6:], R.REFS[i]["doi"])) if R.REFS[i]["doi"].lower().startswith("arxiv:") else (' <a href="https://doi.org/%s">doi:%s</a>' % (R.REFS[i]["doi"], R.REFS[i]["doi"]))) if R.REFS[i].get("doi") else "") for i in bo)
+                                                         ((' <a href="https://arxiv.org/abs/%s">%s</a>' % (R.REFS[i]["doi"][6:], R.REFS[i]["doi"])) if R.REFS[i]["doi"].lower().startswith("arxiv:") else (' report %s' % E(R.REFS[i]["doi"][7:])) if R.REFS[i]["doi"].lower().startswith("report:") else (' <a href="https://doi.org/%s">doi:%s</a>' % (R.REFS[i]["doi"], R.REFS[i]["doi"]))) if R.REFS[i].get("doi") else "") for i in bo)
         tag = '<span class="tag opt">optimal</span>' if closed else '<span class="tag ver">verified</span>'
         rung = next((x for x in cells[(t, v)]["rungs"] if x["k0"] <= k <= x["k1"]), None) if (t, v) in cells else None
         if rung is None:
@@ -1183,7 +1183,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                                      ("%d lower bound%s" % (len(flo[rid]), "" if len(flo[rid]) == 1 else "s")) if flo[rid] else ""] if s)
         doi = R.REFS[rid].get("doi") or ""
         cards.append(('<div data-s="%s">' % E(fold(" ".join([ti, au, jh, year_of(ref, rid), doi, rid])).lower(), quote=True)) + '<a class=pg href="%s"><div class=j>%s</div><h2>%s</h2><p class=au>%s</p><div class=ln>%s</div><div class=y><span>%s</span><span style="overflow:hidden;text-overflow:ellipsis">%s</span></div></a><p class=cap>%s</p></div>' % (
-            site.href(1, ref_path(rid)), E(jh), E(ti), E(au), "<i></i>" * 7, year_of(ref, rid), E(("doi:" + doi) if doi and not doi.lower().startswith("arxiv") else doi), cap))
+            site.href(1, ref_path(rid)), E(jh), E(ti), E(au), "<i></i>" * 7, year_of(ref, rid), E(("doi:" + doi) if doi and not doi.lower().startswith(("arxiv", "report:")) else ("report " + doi[7:]) if doi.lower().startswith("report:") else doi), cap))
         d = 2
         h = lambda p, d=d: site.href(d, p)
         prs = []
@@ -1197,7 +1197,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         body = ('<main class=wrapw><div class=paper><p class=crumb><a href="%s">Library</a> / %s</p><div class=hd><div class=j>%s</div><h1>%s</h1><p class=au>%s</p>'
                 '<div class=btns>%s</div></div>%s%s</div></main>') % (
             h("library/"), E(R.ref_label(rid)), E(j), E(ti), E(au),
-            ('<a class=d href="https://doi.org/%s">doi:%s</a>' % (doi, doi)) if doi and not doi.lower().startswith("arxiv") else ('<a class=d href="https://arxiv.org/abs/%s">%s</a>' % (doi.split(":", 1)[-1], doi) if doi else ""),
+            ('<span class=d>Report %s</span>' % E(doi[7:])) if doi.lower().startswith("report:") else ('<a class=d href="https://doi.org/%s">doi:%s</a>' % (doi, doi)) if doi and not doi.lower().startswith("arxiv") else ('<a class=d href="https://arxiv.org/abs/%s">%s</a>' % (doi.split(":", 1)[-1], doi) if doi else ""),
             ('<h2>In the table</h2><p class=lede>%s %s build on this paper.</p>%s%s' % (format(len(u), ","), "row" if len(u) == 1 else "rows", "".join(prs), more)) if u else "",
             ('<h2>Lower bounds that cite it</h2>%s' % fls) if fls else "")
         site.page(ref_path(rid) + "index.html", "%s, %s" % (ti, R.ref_label(rid)), "%s. What in the covering array table builds on it." % ref[:150], body, "Library")

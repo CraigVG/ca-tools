@@ -85,7 +85,7 @@ def suggest(text, refs):
 
 def citation(rid, refs):
     r = refs[rid]
-    if r["doi"] and r["doi"] not in r["reference"]:
+    if r["doi"] and r["doi"] not in r["reference"] and not r["doi"].startswith("report:"):
         doi = r["doi"]
         return "%s, %s" % (r["reference"], doi if doi.startswith("arXiv:") else "doi:" + doi)
     return r["reference"]

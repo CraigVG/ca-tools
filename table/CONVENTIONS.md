@@ -330,7 +330,7 @@ row that reached the step's N, the rows of one snapshot entered on one day count
 on a derived line the row of the Colbourn-rule value it improves on), entered, and the date it was
 generated (the latest entry date in `ca_table.csv`, so an unchanged table gives the same file), and
 first_reached (on a row line the counted row with the earliest priority date of section 9 among the rows that
-reach the step's N at a width k' >= k, ties going to the earlier entry; empty on a derived line), and since 2026-11-28 lb, lb_rule and lb_reference (the proven lower bound at the step, the rule that proves it and its reference ids, as in `table/lower_bounds.csv`). The five columns CAs
+reach the step's N at a width k' >= k, ties going to the earlier entry; empty on a derived line), and since 2026-11-28 lb, lb_rule and lb_reference (the proven lower bound at the line's own k, the rule that proves it and its reference ids, as in `table/lower_bounds.csv`; not a bound for the smaller k of the step, for which `table/lower_bounds.csv` gives every k). The five columns CAs
 reads (t, v, k, N, construction) keep their names and meaning here too. It is generated, never edited
 by hand (`tools/build_frame.py`; after every merge to main, `tools/consistency.py` in table-page.yml
 compares it with a fresh build),
@@ -422,6 +422,10 @@ the frame file only.
 - The frame column earliest_known_source holds the sources of a step that cannot be put in order, and
   every change of a step's earliest known source at the same N is appended to
   `table/source_changes.csv` (date, step, old, new, cause) by `tools/build_frame.py`.
+- From 2026-11-30, a change that moves the credit from one source to another needs a line in
+  `table/source_checks.csv` (date, t, v, k, N, new, checked) saying which earlier results were read first:
+  the new source's own citations of prior bounds at that size, or why none apply. A transcription of the
+  arrays or a later table alone is not enough. `tools/consistency.py --check` fails without the line.
 - An array that only equals a value already in the table is not an improvement and does not take the
   headline from a CITED row. It is still listed and credited.
 - Credit is recorded today in the notes column, starting "credit: ". It moves, as roles are needed,

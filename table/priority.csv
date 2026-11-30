@@ -249,3 +249,4 @@ vanhorn-gpu-ext-2026-11,2026-11-30T04:35:36Z,pull_request,https://github.com/chr
 vanhorn-t5-k8-v3-2026-11,2026-11-30T00:32:44Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/117
 vanhorn-t7-k10-v2-2026-11,2026-11-28T18:27:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/94
 wagner-colbourn-simos-2022-cphfs,2026-11-16T08:23:08Z,pushed,commit 290a0a829215
+bt-y2007,2007-12-31,paper,"report:ISCAS-LCS-07-04, cited as reference [20] in Colbourn and Keri, IWCC 2009 (doi:10.1007/978-3-642-01877-0_3), Table 1, for the old bound 24 at k = 11 and 12; year only, last day of the year used"
