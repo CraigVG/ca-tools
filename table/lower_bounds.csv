@@ -114,7 +114,7 @@ t,v,k_min,k_max,bound,rule,theorem,reference,derivation
 3,2,12,12,15,R5,"published value: SBA balca data (CAK(14;3,2)=11); Nurmela 2004",lb-khks2023;fuse-ckrs2010,"R5 CAN(3,12,2) >= 15: SBA balca data (CAK(14;3,2)=11); Nurmela 2004"
 3,2,14,14,16,R5,"published value: SBA balca data (CAK(15;3,2)=12)",lb-khks2023,"R5 CAN(3,13,2) >= 16: SBA balca data (CAK(15;3,2)=12); R1"
 3,2,15,16,17,R5,"published value: no CA(16;3,15,2): SBA balca data (CAK(16;3,2)=14); Izquierdo-Marquez, Torres-Jimenez 2018 as cited",lb-khks2023,"R5 CAN(3,15,2) >= 17: no CA(16;3,15,2): SBA balca data (CAK(16;3,2)=14); Izquierdo-Marquez, Torres-Jimenez 2018 as cited"
-3,2,20,34,18,R5,"published value: Hiess, Kampel 2025, arXiv 2510.17596, Cor. 1",lb-hk2025,"R5 CAN(3,17,2) >= 18: Hiess, Kampel 2025, arXiv 2510.17596, Cor. 1; R1"
+3,2,20,35,18,R5,"published value: Hiess, Kampel 2025, arXiv 2510.17596, Cor. 1",lb-hk2025,"R5 CAN(3,17,2) >= 18: Hiess, Kampel 2025, arXiv 2510.17596, Cor. 1; R1"
 3,2,38,52,18,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;binary-ks1973;binary-k1973,"R2 2 x CAN(2,37,2) >= 9 [R3 Kleitman-Spencer, Katona (exact)]"
 3,2,55,57,19,R6,"binary strength 3, extra rows near the end of each strength 2 stair step (Choi, Kim and Oh 2012, Theorems 4.7 and 4.8)",lb-cko2012,R6 Choi-Kim-Oh Thm 4.7 at m=9 (k >= 55)
 3,2,58,121,20,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;binary-ks1973;binary-k1973,"R2 2 x CAN(2,57,2) >= 10 [R3 Kleitman-Spencer, Katona (exact)]"
