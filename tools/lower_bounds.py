@@ -190,14 +190,20 @@ def table_keys():
 
 
 def ranges(keys):
-    """Contiguous ranges over EVERY k from min(t + 1, the table's smallest k) to the table's largest k for each
-    (t, v), one range per run of equal (bound, rule). Every k is computed, so a range holds the bound proven at
+    """Contiguous ranges over EVERY k from min(t + 1, the table's smallest k) to the largest k of the table or the
+    frame for each (t, v), one range per run of equal (bound, rule, reference). Every k is computed, so a range holds the bound proven at
     each of its k, and the ranges of one (t, v) leave no gap. The bound must not decrease in k (CAN(t, k, v)
     does not); a decrease stops the run, since it would mean a rule is wrong."""
     lo, hi = {}, {}
     for (t, v, k) in keys:
         lo[(t, v)] = min(k, lo.get((t, v), k))
         hi[(t, v)] = max(k, hi.get((t, v), k))
+    if os.path.exists(FRAME):                          # and on to the largest k of the frame, derived lines included
+        with open(FRAME, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                t, v, k = int(r["t"]), int(r["v"]), int(r["k"])
+                if (t, v) in hi:
+                    hi[(t, v)] = max(k, hi[(t, v)])
     out = []
     for (t, v) in sorted(hi):
         cur = None
@@ -206,7 +212,7 @@ def ranges(keys):
             if cur is not None and b < cur[4]:
                 sys.exit("lower bound decreases in k: t=%d v=%d k=%d bound %d after %d (%s after %s)"
                          % (t, v, k, b, cur[4], rule, cur[5]))
-            if cur is not None and (b, rule) == (cur[4], cur[5]):
+            if cur is not None and (b, rule, ref) == (cur[4], cur[5], cur[7]):
                 cur[3] = k
                 continue
             cur = [t, v, k, k, b, rule, theorem_text(rule, text), ref, text]
@@ -285,7 +291,7 @@ def main():
         w = csv.writer(f, lineterminator="\n")
         w.writerow(HEADER)
         w.writerows(rows)
-    print("lower_bounds.csv: %d ranges covering every k up to the table's largest for %d (t, v)" % (len(rows), len({(r[0], r[1]) for r in rows})))
+    print("lower_bounds.csv: %d ranges covering every k up to the largest of the table and the frame for %d (t, v)" % (len(rows), len({(r[0], r[1]) for r in rows})))
 
 
 if __name__ == "__main__":

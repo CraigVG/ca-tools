@@ -438,8 +438,9 @@ def check_lower_bounds(rows):
         for r in rs:                                  # both ends recomputed; the bound does not decrease in k,
             for k in {r[2], r[3]}:                    # so equal ends hold it at every k between them
                 got = lbm.lower_bound(t, k, v)
-                if got[:2] != (r[4], r[5]):
-                    problem("%s: t=%d v=%d k=%d says %d (%s), the rules give %d (%s)" % (path, t, v, k, r[4], r[5], got[0], got[1]))
+                if got[:3] != (r[4], r[5], r[7]):
+                    problem("%s: t=%d v=%d k=%d says %d (%s; %s), the rules give %d (%s; %s)"
+                            % (path, t, v, k, r[4], r[5], r[7], got[0], got[1], got[2]))
     uncovered = set()
     above = 0
     for r in rows:
@@ -511,9 +512,11 @@ SOURCE_CHECKS_FROM = "2026-11-30"
 def check_source_checks():
     """table/source_checks.csv (date,t,v,k,N,new,checked): every change of the earliest known source of a step
     logged in table/source_changes.csv from SOURCE_CHECKS_FROM on, where the credit moves from one source to
-    another (old not empty), needs a line naming the same step and new id whose checked column says which
-    earlier results were read before the move: the paper's own citations of prior bounds at that size, or why
-    none apply. A credit does not move on a transcription or a later table alone."""
+    a CITED row (a published source the maintainer entered), needs a line naming the same step and new id whose
+    checked column says which earlier results were read before the move: the source's own citations of prior
+    bounds at that size, or why none apply. A credit does not move on a transcription or a later table alone.
+    Moves to a submitted array (dated by its pull request) need no line: they happen on their own when an
+    earlier-opened pull request is merged later. Every line of source_checks.csv must match a logged move."""
     tdir = os.path.dirname(TABLE)
     changes = os.path.join(tdir, "source_changes.csv")
     checks = os.path.join(tdir, "source_checks.csv")
@@ -530,14 +533,28 @@ def check_source_checks():
                 if not (r["checked"] or "").strip():
                     problem("%s: line %d has an empty checked column" % (checks, n))
                 have[(r["t"], r["v"], r["k"], r["N"], r["new"])] = r
+    tier, seen = {}, collections.Counter()
+    with open(TABLE, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            p = (int(r["t"]), int(r["v"]), int(r["k"]))
+            seen[p] += 1
+            tier["t%d-v%d-k%d-%d" % (p + (seen[p],))] = r["tier"]
+    logged = set()
     with open(changes, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
+            key = (r["t"], r["v"], r["k"], r["N"], r["new"])
+            logged.add(key)
             if r["date"] < SOURCE_CHECKS_FROM or not (r["old"] or "").strip():
                 continue
-            if (r["t"], r["v"], r["k"], r["N"], r["new"]) not in have:
+            if tier.get(r["new"].split(";")[0]) != "CITED":
+                continue
+            if key not in have:
                 problem("%s: the earliest known source of t=%s v=%s k=%s N=%s moved from %s to %s on %s with no "
                         "line in %s saying which earlier results were read first"
                         % (changes, r["t"], r["v"], r["k"], r["N"], r["old"], r["new"], r["date"], checks))
+    for key in have:
+        if key not in logged:
+            problem("%s: line for t=%s v=%s k=%s N=%s new=%s matches no move in %s" % ((checks,) + key + (changes,)))
 
 
 def check_retracted(rows):

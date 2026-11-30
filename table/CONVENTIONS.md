@@ -330,7 +330,7 @@ row that reached the step's N, the rows of one snapshot entered on one day count
 on a derived line the row of the Colbourn-rule value it improves on), entered, and the date it was
 generated (the latest entry date in `ca_table.csv`, so an unchanged table gives the same file), and
 first_reached (on a row line the counted row with the earliest priority date of section 9 among the rows that
-reach the step's N at a width k' >= k, ties going to the earlier entry; empty on a derived line), and since 2026-11-28 lb, lb_rule and lb_reference (the proven lower bound at the line's own k, the rule that proves it and its reference ids, as in `table/lower_bounds.csv`; not a bound for the smaller k of the step, for which `table/lower_bounds.csv` gives every k). The five columns CAs
+reach the step's N at a width k' >= k, ties going to the earlier entry; empty on a derived line), and since 2026-11-28 lb, lb_rule and lb_reference (the proven lower bound at the line's own k, the rule that proves it and its reference ids, as in `table/lower_bounds.csv`; not a bound for the smaller k of the step, for which `table/lower_bounds.csv` gives every k up to the frame's largest). The five columns CAs
 reads (t, v, k, N, construction) keep their names and meaning here too. It is generated, never edited
 by hand (`tools/build_frame.py`; after every merge to main, `tools/consistency.py` in table-page.yml
 compares it with a fresh build),
@@ -397,7 +397,7 @@ the frame file only.
   its notes name, taken over every row that holds the same array or the same family, so an exact check
   entered later keeps the date of the array it checks.
 - A published paper is precedent. A CITED row whose snapshot_id is the DOI or arXiv id of a paper in
-  `references.csv` also takes that paper's publication date, kept in `table/priority.csv` under the
+  `references.csv` (or the `report:<number>` of a technical report with neither) also takes that paper's publication date, kept in `table/priority.csv` under the
   paper's id with basis paper and the date's source as evidence. A CITED row from a published table takes
   the date of the table's snapshot, kept under the snapshot_id with basis table, which for Colbourn's
   tables (`colbourn-2024-11-ug`, section 2) is 30 November 2024. Such a row also takes the date of the

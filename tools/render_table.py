@@ -395,7 +395,8 @@ LEGEND = [
     ("snapshot_id", "the dated source: <code>colbourn-2024-11-ug</code> for the baseline, "
      "<code>pr-N</code> (or the submission folder name) for a submission, the DOI or the "
      "arXiv id with version (for example <code>doi:10.3390/math12121908</code>, "
-     "<code>arXiv:2510.13122v2</code>) for a paper, empty where "
+     "<code>arXiv:2510.13122v2</code>) for a paper, <code>report:</code> and the number for a "
+     "technical report with neither, empty where "
      "<code>source_detail</code> already carries a dated recipe"),
     ("array_sha256", "SHA-256 of the array in canonical form (0-based symbols, one run per "
      "line), for rows with an array"),

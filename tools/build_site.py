@@ -747,13 +747,12 @@ def main():
     except OSError:
         pass
     prio = priority.row_dates(rows, tdir, known)
-    by_maint = set()      # submissions the maintainer entered: his own slugs (smolen-...), and any with no pull
-    bases = collections.defaultdict(set)              # request of its own in priority.csv (pushed, email, deposit)
-    for d in priority.read(tdir):
-        bases[d["slug"]].add(d["basis"])
-    for sl, bs in bases.items():
-        if sl.startswith("smolen-") or (bs & {"pushed", "email"} and "pull_request" not in bs):
-            by_maint.add(sl)
+    by_maint = set()      # submissions the maintainer entered for others: submissions/ENTERED_BY_MAINTAINER.txt
+    try:                  # (his own, smolen-..., are recognised by name)
+        with open(os.path.join(a.repo, "submissions", "ENTERED_BY_MAINTAINER.txt"), encoding="utf-8") as f:
+            by_maint = {ln.split("#")[0].strip() for ln in f if ln.split("#")[0].strip()}
+    except OSError:
+        pass
     gpos, fsnap = {}, {}
     for i, r in enumerate(rows):
         key = (r.get("snapshot_id") or "", r.get("entered") or "")
@@ -1140,10 +1139,11 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         else:
             by_dd = "<dt>%s</dt><dd>%s</dd>" % ("credit" if R.credit_of(r) else "from", E(full)) if r else ""
         ent = r["entered"] if r else ""
-        sl = re.search(r"\bsubmission ([a-z0-9][a-z0-9.-]*[a-z0-9])", (r.get("notes") or "") if r else "")
-        if sl and sl.group(1) in by_maint and MAINTAINER not in (R.credit_of(r) or ""):
-            ent += ', by %s, the table\'s maintainer, for the credited authors (submission <a href="%s/tree/main/submissions/%s">%s</a>)' % (
-                MAINTAINER, REPO_URL, sl.group(1), sl.group(1))
+        sls = (priority.slugs_in(r.get("notes"), known) + ([r["snapshot_id"]] if r.get("snapshot_id") in known else [])) if r else []
+        sl = next((x for x in sls if x.startswith("smolen-") or x in by_maint), None)
+        if sl and MAINTAINER not in (R.credit_of(r) or "") + array_by_text(R, r):
+            ent += ', by %s, the table\'s maintainer (submission <a href="%s/tree/main/submissions/%s">%s</a>)' % (
+                MAINTAINER, REPO_URL, E(sl), E(sl))
         fr_dd = ""
         cf = cert_of(r)
         if cf:

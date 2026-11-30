@@ -14,9 +14,10 @@ least 30 days before its first use.
 ## 2026-11-30: table/lower_bounds.csv covers every k; lb in table/ca_frame.csv is the bound at the line's k only
 
 - `table/lower_bounds.csv` keeps its columns. Its ranges now run without gaps over every k, from
-  t + 1 to the table's largest k for each t and v, one range per run of equal bound and rule. Before,
+  t + 1 to the largest k of the table or the frame (derived lines included) for each t and v, one
+  range per run of equal bound, rule and reference. Before,
   the ranges were built only from the k that have a row in `table/ca_table.csv`, so a k with no row
-  (t = 3, v = 5, k = 9, for one) had no line. Use this file for the lower bound at any k.
+  (t = 3, v = 5, k = 9, for one) had no line. Use this file for the lower bound at any k up to that largest k.
 - `lb`, `lb_rule` and `lb_reference` in `table/ca_frame.csv` keep their values: the bound at the
   line's own k, the largest k of its step. A step covers smaller k too, and the bound there can be
   lower (t = 3, v = 5: the line at k = 8 says 145, while k = 7 has 135), so these columns are not a
