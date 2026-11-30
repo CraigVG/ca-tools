@@ -15,6 +15,7 @@ E = html.escape
 BASE = "https://coveringarraytools.org/"
 DOI = "10.5281/zenodo.24168008"
 REPO_URL = "https://github.com/chrispbsmolen/ca-tools"
+MAINTAINER = "Christopher Smolen"
 RAW = "https://raw.githubusercontent.com/chrispbsmolen/ca-tools/main/"
 CONTACT = "contact@coveringarraytools.org"
 SNAPSHOT_DATE = "2026-08-23"
@@ -746,6 +747,13 @@ def main():
     except OSError:
         pass
     prio = priority.row_dates(rows, tdir, known)
+    by_maint = set()      # submissions the maintainer entered: his own slugs (smolen-...), and any with no pull
+    bases = collections.defaultdict(set)              # request of its own in priority.csv (pushed, email, deposit)
+    for d in priority.read(tdir):
+        bases[d["slug"]].add(d["basis"])
+    for sl, bs in bases.items():
+        if sl.startswith("smolen-") or (bs & {"pushed", "email"} and "pull_request" not in bs):
+            by_maint.add(sl)
     gpos, fsnap = {}, {}
     for i, r in enumerate(rows):
         key = (r.get("snapshot_id") or "", r.get("entered") or "")
@@ -1131,6 +1139,11 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
             by_dd = "<dt>built by</dt><dd>%s</dd>" % E(bb[9:]) + ("<dt>credit</dt><dd>%s</dd>" % E(full) if full != bb[9:] else "")
         else:
             by_dd = "<dt>%s</dt><dd>%s</dd>" % ("credit" if R.credit_of(r) else "from", E(full)) if r else ""
+        ent = r["entered"] if r else ""
+        sl = re.search(r"\bsubmission ([a-z0-9][a-z0-9.-]*[a-z0-9])", (r.get("notes") or "") if r else "")
+        if sl and sl.group(1) in by_maint and MAINTAINER not in (R.credit_of(r) or ""):
+            ent += ', by %s, the table\'s maintainer, for the credited authors (submission <a href="%s/tree/main/submissions/%s">%s</a>)' % (
+                MAINTAINER, REPO_URL, sl.group(1), sl.group(1))
         fr_dd = ""
         cf = cert_of(r)
         if cf:
@@ -1147,7 +1160,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                 '<aside><a class=dlb href="%s">%s</a><div class=dls><a href="%s">Table row</a><a href="%s">Verify it</a></div>'
                 '<div class=sha>sha256 %s</div>%s</aside></div>%s</main>') % (
             h(""), h(cell_path(t, v)), t, v, format(k, ","), ca(n, t, k, v), tag, format(n, ","), format(k, ","), v, t, format(v ** t, ","),
-            by_dd, fr_dd, r["entered"] if r else "", E(con), (format(f[4], ",") + ", " + E(pub(f[6]))) if f else format(lbk[0], ","),
+            by_dd, fr_dd, ent, E(con), (format(f[4], ",") + ", " + E(pub(f[6]))) if f else format(lbk[0], ","),
             E(m["verify_stamp"]), stxt, ('<h2>Builds on</h2><ol>%s</ol>' % refs) if refs else "",
             dl, E(dll), h(row_path(t, v, k)), "#check", sha,
             ('<h2 style="font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:24px 0 8px">The array</h2><div class=grid tabindex=0 role=region aria-label="The array, first rows">%s</div>' % E(preview)) if preview else "",
