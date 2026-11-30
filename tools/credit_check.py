@@ -16,7 +16,7 @@ Flags, for each claim:
   doi-authors      'new <doi>' whose DOI record (DataCite or Crossref)
                    names authors none of whom appear in the credit field.
   starting-array   the construction or notes name an array CA(N; t, k, v)
-                   that is a row of the table, and builds_on does not list
+                   (or its file CA_N_t_k_v.txt) that is a row of the table, and builds_on does not list
                    the reference of that row's source (its deposit), or the
                    row is credited to someone with no reference id yet.
   inherited        a method id that the starting array's own row builds on
@@ -27,6 +27,10 @@ Flags, for each claim:
                    references is in builds_on.
   new-vs-known     'new' is claimed while the construction text matches
                    the keywords of known methods.
+  new-link         'new <link>' to a page that is not a DOI (a repository, a
+                   web page): the maintainer confirms it is the submitter's
+                   own method. A link into another submission folder of
+                   ca-tools is deposit-as-new, and the claim check fails it.
 
 and for the submission:
 
@@ -226,6 +230,17 @@ class Checker:
 
         # new <link>
         for link in links:
+            m = bo.SUBMISSION_LINK_RE.search(link)
+            if m and m.group(1) != self.slug and not bo.same_people(
+                    credit, bo.submission_credit(m.group(1), self.repo or ".")):
+                flags.append(("deposit-as-new",
+                              "'new %s' is the submission %s, not this one; 'new' is only for the "
+                              "submitter's own method" % (link, m.group(1))))
+                continue
+            if not dois_in(link) and not m:
+                flags.append(("new-link",
+                              "'new %s': confirm that this is %s's own method, not someone else's code "
+                              "or repository" % (link, credit or "the submitter")))
             for d in dois_in(link):
                 if d in self.by_doi:
                     rid = self.by_doi[d]
@@ -265,12 +280,9 @@ class Checker:
 
         # starting arrays named in the text
         me = (raw.get("N"), raw.get("t"), raw.get("k"), raw.get("v"))
-        seen = set()
-        for m in CA_RE.finditer(text):
-            N, t, k, v = (int(x) for x in m.groups())
-            if (str(N), str(t), str(k), str(v)) == me or (N, t, k, v) in seen:
+        for N, t, k, v in bo.named_arrays(text):
+            if (str(N), str(t), str(k), str(v)) == me:
                 continue
-            seen.add((N, t, k, v))
             rows = find_rows(self.rows, N, t, k, v)
             if not rows:
                 continue
@@ -311,13 +323,15 @@ class Checker:
         # authors named in the text
         listed = set(ids)
         flagged = set()
+        # the builders of the starting arrays the text names: naming them as such asks for no reference
+        builders = " ".join(row_credit(r) or "" for key in bo.named_arrays(text) for r in find_rows(self.rows, *key))
         for kind, msg in flags:
             if kind in ("starting-array", "deposit-as-new"):
                 flagged.update(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", msg))
         for name, rids in sorted(self.surnames.items()):
             if not re.search(r"\b%s\b" % re.escape(name), alltext):
                 continue
-            if rids & listed or name.lower() in credit.lower():
+            if rids & listed or name.lower() in credit.lower() or name.lower() in builders.lower():
                 continue
             rl = sorted(rids)
             if any(x in flagged for x in rl):

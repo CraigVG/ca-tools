@@ -77,7 +77,28 @@ assert kinds(fl) == ["deposit-as-new"], fl
 fl, _ = flags(dict(t="2", v="2", k="3", N="4", construction="randomized post-optimization",
                    builds_on="new https://example.org/m", credit="Someone Else",
                    notes="", source_detail="x"))
-assert kinds(fl) == ["new-vs-known"], fl
+assert kinds(fl) == ["new-link", "new-vs-known"], fl
+
+# 6b. 'new' that points into another submission folder of ca-tools, and an array named by its file
+fl, _ = flags(dict(t="2", v="2", k="3", N="4", construction="x",
+                   builds_on="new https://github.com/someone/ca-tools/tree/abc/submissions/other-slug/programs",
+                   credit="Someone Else", notes="", source_detail="x"))
+assert kinds(fl) == ["deposit-as-new"], fl
+import builds_on as _bo
+assert _bo.named_arrays("from CA_175_2_3927_7.txt and CA(9; 2, 4, 3)") == [(9, 2, 4, 3), (175, 2, 3927, 7)]
+_n, _e, _w, _l = _bo.check("new https://github.com/x/ca-tools/blob/1/submissions/a-slug/HOW.md", "x", {}, slug="b-slug")
+assert _e and "a-slug" in _e[0], _e
+_n, _e, _w, _l = _bo.check("new https://github.com/x/ca-tools/blob/1/submissions/a-slug/HOW.md", "x", {}, slug="a-slug")
+assert not _e, _e
+# a link to one's own earlier submission is allowed; to someone else's it is an error and a flag
+_own = "new https://github.com/x/ca-tools/tree/1/submissions/smolen-2026-11-t3-orbit-free/programs"
+_n, _e, _w, _l = _bo.check(_own, "x", {}, slug="b-slug", credit="Christopher Smolen", root=REPO)
+assert not _e, _e
+_n, _e, _w, _l = _bo.check(_own, "x", {}, slug="b-slug", credit="Pengfei Lian", root=REPO)
+assert _e and "smolen-2026-11-t3-orbit-free" in _e[0], _e
+fl, _ = flags(dict(t="2", v="2", k="3", N="4", construction="x", builds_on=_own,
+                   credit="Christopher Smolen", notes="", source_detail="x"), slug="b-slug")
+assert "deposit-as-new" not in kinds(fl), fl
 
 # 7. an author of a reference named in the text, not cited
 fl, _ = flags(dict(t="2", v="2", k="3", N="4", construction="following Nayeri's idea",
