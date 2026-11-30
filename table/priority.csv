@@ -76,6 +76,8 @@ density-bc2009,2008-06-03,paper,"doi:10.1002/stvr.393, Crossref published-online
 direct-tiga2015,2015-12-30,paper,"doi:10.1007/978-3-319-27060-9_13, LNCS (Crossref published-online 2015-12-30)"
 epv-ti2018,2018-02-20,paper,"doi:10.1007/s10623-018-0465-6, Crossref published-online, exact day"
 fuse-ckrs2010,2010-06-30,paper,"doi:10.1016/j.dam.2010.03.008, Discrete Appl. Math. issue of June 2010 (Crossref published-print 2010-06; last day of the month)"
+fusion-gf13,2026-11-29T17:53:44Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/110
+fusion-gf19,2026-11-29T17:53:37Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/109
 gcy-t4-v2-1,2026-11-02T19:36:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/46
 grey-t3-v6-2026-11,2026-11-02T02:19:24Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/21
 grey-t3-v6-k11-411,2026-11-10T03:29:07Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/73
@@ -86,9 +88,13 @@ ipogf-fllkk2008,2008-09-30,paper,"doi:10.6028/jres.113.022, Crossref published-p
 jeserigk-ckrs-coset-2026-11,2026-11-26T22:00:10Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/91
 jeserigk-pgl-ccl-2026-11,2026-11-25T14:44:16Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/88
 jeserigk-phase8-pkg1-2026-11,2026-11-29T11:13:54Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/101
+jeserigk-phase8-pkg2-2026-11,2026-11-29T18:42:11Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/111
+jeserigk-phase8-pkg3-2026-11,2026-11-29T20:39:59Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/113
 kim-t3-v4-2026-11,2026-11-13,email,email to the maintainer with the array and its SHA-256
 kim-t3-v4-2026-11,2026-11-15T10:20:20Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/81
 kukuiev-2026-11,2026-11-29T16:31:58Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/105
+kukuiev-2026-11-t2-ext,2026-11-29T19:27:42Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/112
+kukuiev-2026-11-wave3,2026-11-30T07:23:58Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/122
 laverdi-2026-11,2026-11-24T04:14:54Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/87
 lehmann-2026-11-ca73,2026-11-26T18:33:10Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/90
 lfsr-rms2014,2013-09-08,paper,"doi:10.1007/s10623-013-9835-2, Crossref published-online, exact day"
@@ -110,6 +116,7 @@ power-cz2012,2012-03-31,paper,"doi:10.1080/15598608.2012.647489, Crossref publis
 product-cmmssy2006,2005-06-24,paper,"doi:10.1002/jcd.20065, Crossref published-online, exact day"
 proj-c2008,2008-03-31,paper,"doi:10.1016/j.disc.2007.07.050, Crossref published-print, month only, last day of the month used"
 project-lattice-2026-11,2026-11-26T05:46:15Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/89
+quaternary-split,2026-11-29T17:53:30Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/108
 recur-mc2005,2005-12-31,paper,"Bayreuth. Math. Schr. 74 (2005) 266-275 (no DOI; year only, last day of the year used)"
 recur-mtvt2004,2004-05-31,paper,"doi:10.1023/B:DESI.0000029232.40302.6d, Crossref published-print, month only, last day of the month used"
 roux-cmtw2006,2006-10-31,paper,"doi:10.1007/s10623-006-0020-8, Crossref published-print, month only, last day of the month used"
@@ -120,6 +127,7 @@ sa-ccl2008,2008-07-31,paper,"doi:10.1016/j.disc.2006.06.036, Crossref published-
 sa-cgmc2003,2003-12-31,paper,"doi:10.1109/ICSE.2003.1201186, Crossref published-print, year only, last day of the year used"
 sa-tai2017,2016-02-03,paper,"doi:10.1007/s11590-016-1012-x, Crossref published-online, exact day"
 sa-tr2012,2012-02-29,paper,"doi:10.1016/j.ins.2011.09.020, Crossref published-print, month only, last day of the month used"
+sat-extension-23-34,2026-11-29T17:53:23Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/107
 sat-hpss2006,2006-06-14,paper,"doi:10.1007/s10601-006-7094-9, Crossref published-online, exact day"
 sbst-tia2018,2018-08-31,paper,"doi:10.1049/iet-sen.2018.5141, Crossref published-online, month only, last day of the month used"
 shokri-thesis-2026-11,2026-11-04T19:11:31Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/53
@@ -144,6 +152,7 @@ smolen-2026-11-cae-run-8,2026-11-17T01:13:07Z,pushed,commit e67da7b50139
 smolen-2026-11-cas-published-data,2026-11-12T16:07:48Z,pushed,commit 54c3e74ffc15
 smolen-2026-11-cohen-ca35,2026-11-28T23:32:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/97
 smolen-2026-11-cphf3stage-g4,2026-11-24T08:40:24Z,pushed,commit 481824845115
+smolen-2026-11-cphf3stage-g6,2026-11-30T00:19:15Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/116
 smolen-2026-11-cyclo-1,2026-11-18T15:17:10Z,pushed,commit aa66773b61f2
 smolen-2026-11-cyclo-2,2026-11-29T02:25:10Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/98
 smolen-2026-11-d12cyclic,2026-11-08T19:40:56Z,pushed,commit 5d3cc74b81da
@@ -230,5 +239,7 @@ tabu-wc2009,2009-01-31,paper,"doi:10.1016/j.jspi.2008.05.020, Crossref published
 tabu-z2006,2006-12-31,paper,"doi:10.20381/ruor-12082, M.Sc. thesis, University of Ottawa (DataCite issued 2006 for the thesis, last day of the year used; the repository copy is dated 2013-11-07)"
 tower-tikk2015,2015-08-31,paper,"doi:10.1016/j.dam.2015.03.010, Discrete Appl. Math. issue of August 2015 (Crossref published-print 2015-08; last day of the month)"
 twostage-sc2019,2019-04-17,paper,"doi:10.1002/jcd.21657, Crossref published-online, exact day"
+vanhorn-gpu-ext-2026-11,2026-11-30T04:35:36Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/120
+vanhorn-t5-k8-v3-2026-11,2026-11-30T00:32:44Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/117
 vanhorn-t7-k10-v2-2026-11,2026-11-28T18:27:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/94
 wagner-colbourn-simos-2022-cphfs,2026-11-16T08:23:08Z,pushed,commit 290a0a829215

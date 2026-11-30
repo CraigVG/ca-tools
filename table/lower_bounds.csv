@@ -67,7 +67,7 @@ t,v,k_min,k_max,bound,rule,theorem,reference,derivation
 2,7,6491,10934,62,R16,"k <= (1/2) C(2 floor(N/v) + delta, floor(N/v)) (Stevens, Moura and Mendelsohn 1998, Theorem 4, eq. (4))",lb-smm1998,"R16 Stevens, Moura and Mendelsohn 1998, Theorem 4, eq. (4)"
 2,7,13776,20000,63,R10,"k <= (1/2) C(floor(2N/v), floor(N/v)) (Poljak and Tuza 1989, Theorem 1, p. 113)",lb-pt1989,"R10 Poljak and Tuza 1989, Theorem 1, p. 113"
 2,8,9,9,64,R0,"CAN(t,k,v) >= v^t",,R0 v^t
-2,8,10,6408,67,R12,"CAN(2,k,v) >= v^2+3 for k >= v+2, v >= 4 (Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293)",lb-smm1998,"R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293"
+2,8,10,6409,67,R12,"CAN(2,k,v) >= v^2+3 for k >= v+2, v >= 4 (Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293)",lb-smm1998,"R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293"
 2,8,6588,11466,71,R16,"k <= (1/2) C(2 floor(N/v) + delta, floor(N/v)) (Stevens, Moura and Mendelsohn 1998, Theorem 4, eq. (4))",lb-smm1998,"R16 Stevens, Moura and Mendelsohn 1998, Theorem 4, eq. (4)"
 2,8,12688,20000,72,R10,"k <= (1/2) C(floor(2N/v), floor(N/v)) (Poljak and Tuza 1989, Theorem 1, p. 113)",lb-pt1989,"R10 Poljak and Tuza 1989, Theorem 1, p. 113"
 2,8,32768,32768,79,R16,"k <= (1/2) C(2 floor(N/v) + delta, floor(N/v)) (Stevens, Moura and Mendelsohn 1998, Theorem 4, eq. (4))",lb-smm1998,"R16 Stevens, Moura and Mendelsohn 1998, Theorem 4, eq. (4)"
@@ -114,7 +114,7 @@ t,v,k_min,k_max,bound,rule,theorem,reference,derivation
 3,2,12,12,15,R5,"published value: SBA balca data (CAK(14;3,2)=11); Nurmela 2004",lb-khks2023;fuse-ckrs2010,"R5 CAN(3,12,2) >= 15: SBA balca data (CAK(14;3,2)=11); Nurmela 2004"
 3,2,14,14,16,R5,"published value: SBA balca data (CAK(15;3,2)=12)",lb-khks2023,"R5 CAN(3,13,2) >= 16: SBA balca data (CAK(15;3,2)=12); R1"
 3,2,15,16,17,R5,"published value: no CA(16;3,15,2): SBA balca data (CAK(16;3,2)=14); Izquierdo-Marquez, Torres-Jimenez 2018 as cited",lb-khks2023,"R5 CAN(3,15,2) >= 17: no CA(16;3,15,2): SBA balca data (CAK(16;3,2)=14); Izquierdo-Marquez, Torres-Jimenez 2018 as cited"
-3,2,20,33,18,R5,"published value: Hiess, Kampel 2025, arXiv 2510.17596, Cor. 1",lb-hk2025,"R5 CAN(3,17,2) >= 18: Hiess, Kampel 2025, arXiv 2510.17596, Cor. 1; R1"
+3,2,20,34,18,R5,"published value: Hiess, Kampel 2025, arXiv 2510.17596, Cor. 1",lb-hk2025,"R5 CAN(3,17,2) >= 18: Hiess, Kampel 2025, arXiv 2510.17596, Cor. 1; R1"
 3,2,38,52,18,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;binary-ks1973;binary-k1973,"R2 2 x CAN(2,37,2) >= 9 [R3 Kleitman-Spencer, Katona (exact)]"
 3,2,55,57,19,R6,"binary strength 3, extra rows near the end of each strength 2 stair step (Choi, Kim and Oh 2012, Theorems 4.7 and 4.8)",lb-cko2012,R6 Choi-Kim-Oh Thm 4.7 at m=9 (k >= 55)
 3,2,58,121,20,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;binary-ks1973;binary-k1973,"R2 2 x CAN(2,57,2) >= 10 [R3 Kleitman-Spencer, Katona (exact)]"
@@ -346,15 +346,15 @@ t,v,k_min,k_max,bound,rule,theorem,reference,derivation
 4,21,24,24,194733,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;fuse-ckrs2010,"R2 21 x CAN(3,23,21) >= 9273 [R15 Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010, Theorem 8.1: v^3+12]"
 4,21,25,10000,195804,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 21 x CAN(3,24,21) >= 9324 [R2 21 x CAN(2,23,21) >= 444 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]"
 4,22,5,12,234256,R0,"CAN(t,k,v) >= v^t",,R0 v^t
-4,22,24,24,234278,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 22 x CAN(3,23,22) >= 10649 [R14 Kounias and Petros 1975, Theorem 2.2: v^3+1]"
+4,22,24,25,234278,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 22 x CAN(3,23,22) >= 10649 [R14 Kounias and Petros 1975, Theorem 2.2: v^3+1]"
 4,22,26,10000,235708,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 22 x CAN(3,25,22) >= 10714 [R2 22 x CAN(2,24,22) >= 487 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]"
 4,23,24,24,279841,R0,"CAN(t,k,v) >= v^t",,R0 v^t
 4,23,26,26,280117,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;fuse-ckrs2010,"R2 23 x CAN(3,25,23) >= 12179 [R15 Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010, Theorem 8.1: v^3+12]"
-4,23,28,100000,281428,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 23 x CAN(3,27,23) >= 12236 [R2 23 x CAN(2,26,23) >= 532 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]"
+4,23,27,100000,281428,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 23 x CAN(3,26,23) >= 12236 [R2 23 x CAN(2,25,23) >= 532 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]"
 4,24,5,12,331776,R0,"CAN(t,k,v) >= v^t",,R0 v^t
-4,24,26,26,331777,R14,"no orthogonal array of index unity with this many columns (Kounias and Petros 1975, Theorem 2.2, Corollary 1, Theorem 3.3)",lb-kp1975,"R14 Kounias and Petros 1975, Corollary 1: v^t+1"
+4,24,26,27,331777,R14,"no orthogonal array of index unity with this many columns (Kounias and Petros 1975, Theorem 2.2, Corollary 1, Theorem 3.3)",lb-kp1975,"R14 Kounias and Petros 1975, Corollary 1: v^t+1"
 4,24,28,10000,333504,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 24 x CAN(3,27,24) >= 13896 [R2 24 x CAN(2,26,24) >= 579 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]"
-4,25,26,26,390625,R0,"CAN(t,k,v) >= v^t",,R0 v^t
+4,25,26,27,390625,R0,"CAN(t,k,v) >= v^t",,R0 v^t
 4,25,28,28,390925,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;fuse-ckrs2010,"R2 25 x CAN(3,27,25) >= 15637 [R15 Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010, Theorem 8.1: v^3+12]"
 4,25,29,100000,392500,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 25 x CAN(3,28,25) >= 15700 [R2 25 x CAN(2,27,25) >= 628 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]"
 5,2,6,6,32,R0,"CAN(t,k,v) >= v^t",,R0 v^t
