@@ -546,7 +546,7 @@ def check_source_checks():
             logged.add(key)
             if r["date"] < SOURCE_CHECKS_FROM or not (r["old"] or "").strip():
                 continue
-            if tier.get(r["new"].split(";")[0]) != "CITED":
+            if not any(tier.get(x) == "CITED" for x in (r["cause"] or "").split(";")):
                 continue
             if key not in have:
                 problem("%s: the earliest known source of t=%s v=%s k=%s N=%s moved from %s to %s on %s with no "
