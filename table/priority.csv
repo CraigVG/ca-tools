@@ -10,6 +10,7 @@ bai-xundi-2026-10-part6,2026-10-31T02:49:30Z,pull_request,https://github.com/chr
 bai-xundi-2026-10-part7,2026-10-31T02:50:10Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/14
 bai-xundi-2026-10-part8,2026-10-31T02:51:11Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/15
 bai-xundi-2026-11-cphf,2026-11-02T09:33:13Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/37
+bai-xundi-2026-11-deposit-t5t6,2026-11-29T17:28:42Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/106
 bai-xundi-2026-11-external,2026-11-02T09:33:18Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/38
 bai-xundi-2026-11-external2,2026-11-14T09:22:17Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/78
 bai-xundi-2026-11-external3,2026-11-14T09:38:48Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/79
@@ -106,6 +107,7 @@ oa-bush1952,1952-09-30,paper,"doi:10.1214/aoms/1177729387, Crossref published-pr
 oa-jy2010,2010-04-30,paper,"doi:10.1016/j.jcta.2009.06.002, Crossref published-print, month only, last day of the month used"
 orthogoval-cijsss2024,2024-07-01,paper,"doi:10.5070/C64163845, Combinatorial Theory 4 (1) (2024), Crossref published-online 2024-07-01"
 ozbudak-potapov-2026-11,2026-11-29T15:58:30Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/102
+ozbudak-potapov-2026-11-external,2026-11-29T16:08:06Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/104
 ozbudak-potapov-phf-2026-11,2026-11-29T16:02:40Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/103
 paley-c2015,2015-12-31,paper,"doi:10.1007/978-3-319-17729-8_3, Crossref published-print, year only, last day of the year used"
 pca-ct2013,2013-12-31,paper,"doi:10.22059/jac.2013.7914, J. Algorithms Comput. 44 (2013) 31-60 (header of the journal PDF, year only, last day of the year used)"

@@ -456,7 +456,7 @@ t,v,k_min,k_max,bound,rule,theorem,reference,derivation
 5,16,21,10000,1060864,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 16 x CAN(4,20,16) >= 66304 [R2 16 x CAN(3,19,16) >= 4144 [R2 16 x CAN(2,18,16) >= 259 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
 5,17,18,20,1419857,R0,"CAN(t,k,v) >= v^t",,R0 v^t
 5,17,21,21,1423325,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;fuse-ckrs2010,"R2 17 x CAN(4,20,17) >= 83725 [R2 17 x CAN(3,19,17) >= 4925 [R15 Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010, Theorem 8.1: v^3+12]]"
-5,17,34,10000,1434596,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 17 x CAN(4,33,17) >= 84388 [R2 17 x CAN(3,32,17) >= 4964 [R2 17 x CAN(2,31,17) >= 292 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
+5,17,26,10000,1434596,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 17 x CAN(4,25,17) >= 84388 [R2 17 x CAN(3,24,17) >= 4964 [R2 17 x CAN(2,23,17) >= 292 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
 5,18,6,20,1889568,R0,"CAN(t,k,v) >= v^t",,R0 v^t
 5,18,21,22,1889892,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 18 x CAN(4,20,18) >= 104994 [R2 18 x CAN(3,19,18) >= 5833 [R14 Kounias and Petros 1975, Theorem 2.2: v^3+1]]"
 5,18,23,10000,1907064,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 18 x CAN(4,22,18) >= 105948 [R2 18 x CAN(3,21,18) >= 5886 [R2 18 x CAN(2,20,18) >= 327 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
@@ -465,16 +465,17 @@ t,v,k_min,k_max,bound,rule,theorem,reference,derivation
 5,19,24,10000,2496676,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 19 x CAN(4,23,19) >= 131404 [R2 19 x CAN(3,22,19) >= 6916 [R2 19 x CAN(2,21,19) >= 364 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
 5,20,6,20,3200000,R0,"CAN(t,k,v) >= v^t",,R0 v^t
 5,20,24,24,3200020,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 20 x CAN(4,23,20) >= 160001 [R14 Kounias and Petros 1975, Corollary 1: v^t+1]"
-5,20,26,10000,3224000,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 20 x CAN(4,25,20) >= 161200 [R2 20 x CAN(3,24,20) >= 8060 [R2 20 x CAN(2,23,20) >= 403 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
+5,20,25,10000,3224000,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 20 x CAN(4,24,20) >= 161200 [R2 20 x CAN(3,23,20) >= 8060 [R2 20 x CAN(2,22,20) >= 403 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
 5,21,6,24,4084101,R0,"CAN(t,k,v) >= v^t",,R0 v^t
+5,21,25,25,4089393,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;fuse-ckrs2010,"R2 21 x CAN(4,24,21) >= 194733 [R2 21 x CAN(3,23,21) >= 9273 [R15 Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010, Theorem 8.1: v^3+12]]"
 5,21,26,10000,4111884,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 21 x CAN(4,25,21) >= 195804 [R2 21 x CAN(3,24,21) >= 9324 [R2 21 x CAN(2,23,21) >= 444 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
 5,22,6,24,5153632,R0,"CAN(t,k,v) >= v^t",,R0 v^t
-5,22,26,26,5154116,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 22 x CAN(4,25,22) >= 234278 [R2 22 x CAN(3,24,22) >= 10649 [R14 Kounias and Petros 1975, Theorem 2.2: v^3+1]]"
+5,22,25,26,5154116,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 22 x CAN(4,24,22) >= 234278 [R2 22 x CAN(3,23,22) >= 10649 [R14 Kounias and Petros 1975, Theorem 2.2: v^3+1]]"
 5,22,28,10000,5185576,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 22 x CAN(4,27,22) >= 235708 [R2 22 x CAN(3,26,22) >= 10714 [R2 22 x CAN(2,25,22) >= 487 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
 5,23,24,26,6436343,R0,"CAN(t,k,v) >= v^t",,R0 v^t
 5,23,28,10000,6472844,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 23 x CAN(4,27,23) >= 281428 [R2 23 x CAN(3,26,23) >= 12236 [R2 23 x CAN(2,25,23) >= 532 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
 5,24,6,26,7962624,R0,"CAN(t,k,v) >= v^t",,R0 v^t
-5,24,28,28,7962648,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 24 x CAN(4,27,24) >= 331777 [R14 Kounias and Petros 1975, Corollary 1: v^t+1]"
+5,24,27,28,7962648,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 24 x CAN(4,26,24) >= 331777 [R14 Kounias and Petros 1975, Corollary 1: v^t+1]"
 5,24,30,10000,8004096,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 24 x CAN(4,29,24) >= 333504 [R2 24 x CAN(3,28,24) >= 13896 [R2 24 x CAN(2,27,24) >= 579 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
 5,25,26,28,9765625,R0,"CAN(t,k,v) >= v^t",,R0 v^t
 5,25,30,10000,9812500,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 25 x CAN(4,29,25) >= 392500 [R2 25 x CAN(3,28,25) >= 15700 [R2 25 x CAN(2,27,25) >= 628 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]"
@@ -568,7 +569,7 @@ t,v,k_min,k_max,bound,rule,theorem,reference,derivation
 6,10,15,15,1001000,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 10 x CAN(5,14,10) >= 100100 [R2 10 x CAN(4,13,10) >= 10010 [R2 10 x CAN(3,12,10) >= 1001 [R14 Kounias and Petros 1975, Theorem 2.2: v^3+1]]]"
 6,10,18,10000,1030000,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 10 x CAN(5,17,10) >= 103000 [R2 10 x CAN(4,16,10) >= 10300 [R2 10 x CAN(3,15,10) >= 1030 [R2 10 x CAN(2,14,10) >= 103 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]]"
 6,11,12,15,1771561,R0,"CAN(t,k,v) >= v^t",,R0 v^t
-6,11,19,10000,1815484,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 11 x CAN(5,18,11) >= 165044 [R2 11 x CAN(4,17,11) >= 15004 [R2 11 x CAN(3,16,11) >= 1364 [R2 11 x CAN(2,15,11) >= 124 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]]"
+6,11,18,10000,1815484,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 11 x CAN(5,17,11) >= 165044 [R2 11 x CAN(4,16,11) >= 15004 [R2 11 x CAN(3,15,11) >= 1364 [R2 11 x CAN(2,14,11) >= 124 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]]"
 6,12,7,15,2985984,R0,"CAN(t,k,v) >= v^t",,R0 v^t
 6,12,16,16,2986128,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-kp1975,"R2 12 x CAN(5,15,12) >= 248844 [R2 12 x CAN(4,14,12) >= 20737 [R14 Kounias and Petros 1975, Corollary 1: v^t+1]]"
 6,12,20,10000,3048192,R2,"CAN(t,k,v) >= v CAN(t-1,k-1,v) (fixing a symbol)",lb-lkklf2011;lb-smm1998,"R2 12 x CAN(5,19,12) >= 254016 [R2 12 x CAN(4,18,12) >= 21168 [R2 12 x CAN(3,17,12) >= 1764 [R2 12 x CAN(2,16,12) >= 147 [R12 Stevens, Moura and Mendelsohn 1998, Theorem 6, pp. 292-293]]]]"
