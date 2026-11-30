@@ -85,6 +85,15 @@ HEADER = ["kind", "sha256", "credit", "notes"]
 KINDS = ("array", "family")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 CA_VERIFY_SRC = os.path.join(REPO, "ca_verify.c")
+CA_COUNT_SRC = os.path.join(REPO, "ca_count.c")
+# ca_count, the low-memory exact checker, is planned for an array whose ca_verify does not fit a runner's
+# memory or time. Its cost per t-set is one pass over the N rows plus clearing and counting a bitmap of
+# v^t bits. Measured 2.2 ns per row per t-set per thread at t = 5, v = 17, N = 2756193 on a 2-core cloud
+# machine (2026-11-29). COUNT_NS_ROW keeps a margin over that, and COST_SAFETY of check_submission.py
+# applies on top, as for ca_verify.
+COUNT_NS_ROW = 5.0
+COUNT_NS_BITMAP_BYTE = 0.2
+COUNT_MAX_VT = 1 << 34
 # the note that marks an upgrade row; table-page.yml and certificate-check.yml look for
 # "requested in submissions/<slug> by" to know that a request is entered
 MARK = "exact check of the SCREENED row of %s, requested in submissions/%s by %s"
@@ -105,6 +114,19 @@ def build_ca_verify(tmp):
                        stderr=subprocess.PIPE, universal_newlines=True)
     if p.returncode != 0:
         raise SystemExit("could not build ca_verify: %s" % p.stderr[:300])
+    return exe
+
+
+def ca_count_tool():
+    return hashlib.sha256(open(CA_COUNT_SRC, "rb").read()).hexdigest()[:12]
+
+
+def build_ca_count(tmp):
+    exe = os.path.join(tmp, "ca_count")
+    p = subprocess.run(["cc", "-O3", "-pthread", "-o", exe, CA_COUNT_SRC], stdout=subprocess.PIPE,
+                       stderr=subprocess.PIPE, universal_newlines=True)
+    if p.returncode != 0:
+        raise SystemExit("could not build ca_count: %s" % p.stderr[:300])
     return exe
 
 
@@ -273,6 +295,52 @@ def array_plan(N, t, v, k, wild, a):
                 core_hours=(read + work) / 3600.0)
 
 
+def count_memory_bytes(N, t, v, k, threads):
+    """the memory ca_count allocates: the array read row-major and copied column-major (2 N k bytes at
+    the peak), and per thread t-1 class arrays of N 32-bit integers and a bitmap of v^t bits"""
+    return 2 * N * k + threads * ((t - 1) * N * 4 + (v ** t + 63) // 64 * 8)
+
+
+def count_plan(N, t, v, k, a):
+    """ca_count in m shards, as array_plan plans ca_verify: as many threads as fit in a.runner_gb, the
+    smallest m whose largest shard fits in a.shard_hours"""
+    none = dict(method="ca_count", shards=0, exact=False, shard_hours=None, threads=0, core_hours=float("inf"),
+                memory_gb=count_memory_bytes(N, t, v, k, 1) / 2 ** 30)
+    if v ** t > COUNT_MAX_VT:
+        return none
+    fit = [th for th in range(1, a.runner_threads + 1) if count_memory_bytes(N, t, v, k, th) <= a.runner_gb * 2 ** 30]
+    if not fit:
+        return none
+    threads = max(fit)
+    read = cs.COST_SAFETY * (cs.COST_STARTUP + 1e-9 * float(N) * k * cs.COST_NS["read"])
+    per_set = 1e-9 * (N * COUNT_NS_ROW + (v ** t / 8.0) * COUNT_NS_BITMAP_BYTE)
+    total = math.comb(k, t)
+    work = cs.COST_SAFETY * per_set * total
+    cap = a.shard_hours * 3600.0
+    npairs = (k - t + 1) * (k - t + 2) // 2 if t >= 3 else 0
+    splits = [("column", m) for m in range(1, min(a.max_shards, k - t + 1) + 1)]
+    splits += [("pairs", m) for m in range(2, min(a.max_shards, npairs) + 1)]
+    for split, m in splits:
+        count = sm.shard_sets_pairs if split == "pairs" else sm.shard_sets
+        worst = max(count(t, k, i, m) for i in range(m)) / float(total)
+        wall = read + work * worst / threads
+        if wall <= cap:
+            return dict(method="ca_count", shards=m, exact=True, shard_hours=wall / 3600.0, threads=threads,
+                        split=split, core_hours=(m * read + work) / 3600.0,
+                        memory_gb=count_memory_bytes(N, t, v, k, threads) / 2 ** 30)
+    return dict(none, threads=threads, core_hours=(read + work) / 3600.0)
+
+
+def exact_plan(N, t, v, k, wild, a):
+    """ca_verify when its plan is exact; otherwise ca_count when that fits; otherwise the ca_verify plan,
+    which says why the entry cannot be checked exactly here"""
+    p = array_plan(N, t, v, k, wild, a)
+    if p["exact"]:
+        return p
+    q = count_plan(N, t, v, k, a)
+    return q if q["exact"] else p
+
+
 def array_has_wildcards(e, ctx):
     """True when the stored array has a don't-care entry; for a deposit (not downloaded on a pull
     request or for the plan) the more expensive of the two estimates is used."""
@@ -292,13 +360,13 @@ def plan_entry(e, ctx, exe, tmp, a, pool):
     if e["kind"] == "array":
         wild = array_has_wildcards(e, ctx)
         if wild is None:
-            p0, p1 = array_plan(e["N"], e["t"], e["v"], e["k"], False, a), array_plan(e["N"], e["t"], e["v"], e["k"], True, a)
+            p0, p1 = exact_plan(e["N"], e["t"], e["v"], e["k"], False, a), exact_plan(e["N"], e["t"], e["v"], e["k"], True, a)
             p = p1 if (not p1["exact"] or (p0["exact"] and p1["core_hours"] >= p0["core_hours"])) else p0
         else:
-            p = array_plan(e["N"], e["t"], e["v"], e["k"], wild, a)
+            p = exact_plan(e["N"], e["t"], e["v"], e["k"], wild, a)
         p = pool.take(p, False)
-        return dict(p, estimate_text="ca_verify on %d threads: about %.3g core-hours with the safety factor"
-                    % (a.runner_threads, p["core_hours"]))
+        return dict(p, estimate_text="%s on %d threads: about %.3g core-hours with the safety factor"
+                    % (p["method"], a.runner_threads, p["core_hours"]))
     # a family: the claim as check_certificates.py reads it, from the SCREENED row and its listing
     r = e["row"]
     raw = dict(t=r["t"], v=r["v"], k=r["k"], N=r["N"], file=e["source"]["family_file"], mode="",
@@ -526,7 +594,7 @@ def form_plan_deposit(sub, slug, a):
                 ea.check_location(loc, a.local_root)
             except ea.ExtError as err:
                 raise UpError("claim %d: %s" % (i + 1, err))
-            p0, p1 = array_plan(N, t, v, k, False, a), array_plan(N, t, v, k, True, a)
+            p0, p1 = exact_plan(N, t, v, k, False, a), exact_plan(N, t, v, k, True, a)
             p = p1 if (not p1["exact"] or (p0["exact"] and p1["core_hours"] >= p0["core_hours"])) else p0
             p = pool.take(p, False)
             text = (plan_text_deposit(p, a))
@@ -556,9 +624,9 @@ def form_plan_deposit(sub, slug, a):
 
 def plan_text_deposit(p, a):
     if p["exact"]:
-        return ("exact check with ca_verify in %d shard%s%s on GitHub, %d thread%s each (%.1f GB), about %.2g hours "
+        return ("exact check with %s in %d shard%s%s on GitHub, %d thread%s each (%.1f GB), about %.2g hours "
                 "each (%.3g core-hours with the safety factor); the claim enters VERIFIED if it passes" % (
-                    p["shards"], "" if p["shards"] == 1 else "s", " by column pairs" if p.get("split") == "pairs" else "",
+                    p["method"], p["shards"], "" if p["shards"] == 1 else "s", " by column pairs" if p.get("split") == "pairs" else "",
                     p["threads"], "" if p["threads"] == 1 else "s", p["memory_gb"], p["shard_hours"], p["core_hours"]))
     if p.get("threads") == 0:
         return ("exact check with ca_verify needs %.1f GB on one thread, above the %g GB of a runner; the table "
@@ -603,8 +671,13 @@ def run_task(sub, slug, doc, task, outdir, threads, table_dir, tmp, local_root=N
     os.makedirs(outdir, exist_ok=True)
     meta = ["# task: %s" % task, "# kind: %s" % p["kind"], "# t: %d" % p["t"]]
     if p["kind"] == "array":
-        exe = build_ca_verify(tmp)
-        meta += ["# tool: %s" % ca_verify_tool(), "# q: %d" % p["v"]]
+        method = p.get("method") or "ca_verify"
+        if method == "ca_count":
+            exe = build_ca_count(tmp)
+            meta += ["# tool: %s" % ca_count_tool(), "# q: %d" % p["v"], "# checker: ca_count"]
+        else:
+            exe = build_ca_verify(tmp)
+            meta += ["# tool: %s" % ca_verify_tool(), "# q: %d" % p["v"]]
         try:
             path, sha = canonical_array(p, table_dir, tmp, local_root)
             meta.append("# array_sha256: %s" % sha)
@@ -614,7 +687,7 @@ def run_task(sub, slug, doc, task, outdir, threads, table_dir, tmp, local_root=N
             args = [exe, path, str(p["t"]), str(p["v"]), str(th)] + (
                 ["%d/%d/p" % (j, p["shards"])] if p.get("split") == "pairs" else
                 ["%d/%d" % (j, p["shards"])] if p["shards"] > 1 else [])
-            meta.append("# command: ca_verify FILE %s" % " ".join(args[2:]))
+            meta.append("# command: %s FILE %s" % (method, " ".join(args[2:])))
             r = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
             code, body = r.returncode, r.stdout
             body += "".join("# stderr: %s\n" % l for l in r.stderr.strip().splitlines()[:20])
@@ -675,7 +748,7 @@ def decide(p, texts):
                 return "incomplete", ("a shard did not check the array of the row (%s); the entry stays SCREENED"
                                       % (x.get("error") or x.get("array_sha256", "no hash")))
         if len({x.get("tool") for x in metas}) != 1:
-            return "incomplete", "the shards ran different versions of ca_verify; the entry stays SCREENED"
+            return "incomplete", "the shards ran different versions of the checker; the entry stays SCREENED"
         try:
             r = sm.merge(texts, p["t"], p["k"], p["N"], p["v"])
         except sm.MergeError as err:
@@ -685,8 +758,8 @@ def decide(p, texts):
         if not r["verified"]:
             return "failed", ("NOT A COVERING ARRAY at strength %d: %d of %d column sets have gaps; first %s"
                               % (p["t"], r["gaps"], r["combos"], (r["examples"] or ["(none listed)"])[0]))
-        return "verified", ("ca_verify %s, every one of the %d column sets checked, in %d shard%s merged by "
-                            "tools/ca_shard_merge.py" % (metas[0]["tool"], r["combos"], r["shards"],
+        return "verified", ("%s %s, every one of the %d column sets checked, in %d shard%s merged by "
+                            "tools/ca_shard_merge.py" % (p.get("method") or "ca_verify", metas[0]["tool"], r["combos"], r["shards"],
                                                          "" if r["shards"] == 1 else "s"))
     try:
         res = cc.combine(texts, p["method"], p["k"], p["t"])
