@@ -72,6 +72,14 @@ CONS = "table/constructions"
 CONS_LIST = "table/constructions/CONSTRUCTIONS.csv"
 CONS_HEADER = ["file", "t", "v", "k", "N", "construction", "sha256", "array_sha256", "check", "stored"]
 CONS_RECHECK_ENTRIES = 5 * 10 ** 7      # listings rebuilt here by tools/construction_cert.py up to this N k
+# Checks of tools/construction_cert.py not repeated here for a certificate already in the table: the coverage
+# proof of cyclo-1 runs ca_verify on its pair units, and at strength 5 and p near 1700 that takes minutes for one
+# certificate. It ran when the certificate entered (tools/check_constructions.py). Here the array is rebuilt and
+# compared with its listed sha256. The proof is run again in full when tools/construction_cert.py or ca_verify.c
+# changed since --base.
+CONS_RECHECK_SKIP = ("cyclo_coverage",)
+CERT_CODE = ("tools/construction_cert.py", "ca_verify.c")
+CERT_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEADER = ["t", "v", "k", "N", "tier", "source_id", "source_detail", "snapshot_id",
           "array_sha256", "verify_stamp", "entered", "notes", "lb", "lb_evidence",
           "construction", "builds_on", "family_sha256"]
@@ -728,7 +736,18 @@ def check_certificates(rows):
                         % (TABLE, r["tier"], r["t"], r["v"], r["k"], r["N"], CERT_LIST))
 
 
-def check_constructions(rows, man):
+def cert_code_changed(base):
+    """True when tools/construction_cert.py or ca_verify.c differs between git revision base and the working tree,
+    or when that cannot be told"""
+    try:
+        r = subprocess.run(["git", "diff", "--quiet", base, "--"] + [os.path.join(CERT_REPO, f) for f in CERT_CODE],
+                           cwd=CERT_REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return r.returncode != 0
+    except OSError:
+        return True
+
+
+def check_constructions(rows, man, full=False):
     """Construction certificates entered through a submission (constructions.csv, since 2026-11-02):
     every listing of table/constructions/CONSTRUCTIONS.csv names a certificate file there with the
     listed sha256, belongs to exactly one VERIFIED row with the same t, v, k, N and array_sha256
@@ -778,7 +797,8 @@ def check_constructions(rows, man):
             problem("%s: the stored array %s is not in %s with that sha256" % (name, c["stored"], MANIFEST))
         if int(c["N"]) * int(c["k"]) <= CONS_RECHECK_ENTRIES:
             try:
-                res = construction_cert.run(path, table_dir=os.path.dirname(TABLE))
+                res = construction_cert.run(path, table_dir=os.path.dirname(TABLE),
+                                            skip=() if full else CONS_RECHECK_SKIP)
                 if not res["ok"] or res["sha256"] != c["array_sha256"] or res["construction"] != c["construction"]:
                     problem("%s: tools/construction_cert.py does not rebuild the listed array (%s)"
                             % (name, "; ".join("[%s] %s" % f for f in res["failures"][:3]) or res["sha256"]))
@@ -1387,7 +1407,8 @@ def main():
     check_frame_veto(rows, "--guarantee-warn" in args)
     nabove, _ = check_above_rule(rows, old_count)
     check_certificates(rows)
-    check_constructions(rows, man)
+    base = args[args.index("--base") + 1] if "--base" in args and args.index("--base") + 1 < len(args) else None
+    check_constructions(rows, man, full=bool(base) and cert_code_changed(base))
     check_builds_on(rows)
     check_lower_bounds(rows)
     check_disputed(rows, man)
