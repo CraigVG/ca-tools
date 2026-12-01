@@ -2,9 +2,13 @@
 """Priority dates of the table rows (table/CONVENTIONS.md, section 9).
 
 table/priority.csv has one line per piece of evidence that a submission's arrays existed by a date:
-slug,date,basis,evidence. basis is one of BASIS_VALUES. date is YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ (UTC);
-a date without a time stands for the start of that day. The priority date of a submission is the earliest
-date among its lines.
+slug,date,basis,evidence,arrays. basis is one of BASIS_VALUES. date is YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ (UTC);
+a date without a time stands for the start of that day. arrays is empty when the line covers every array of
+the submission, or the SHA-256 values, separated by ";", of the only arrays it covers (the array_sha256 of
+ca_table.csv, the hash of the canonical form that the check report prints, not of the file sent; for a row
+with no array_sha256, its family_sha256), as when some arrays of a submission were emailed earlier and others were not. The priority date of a
+submission is the earliest date among its lines with arrays empty; an array named by a line also takes that
+line's date.
 
 The priority date of a row is the earliest of its entry date, the priority dates of the submission it
 names in its notes and, for a CITED row, the date of the source it is cited from: the paper in
@@ -28,9 +32,11 @@ import re
 import subprocess
 import sys
 
-HEADER = ["slug", "date", "basis", "evidence"]
+HEADER = ["slug", "date", "basis", "evidence", "arrays"]
+SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 BASIS_VALUES = ("pull_request", "pushed", "email", "deposit", "paper", "table")
 AUTO_BASIS = ("pull_request", "pushed")
+SCOPED_BASIS = ("email", "deposit")
 SLUG = r"[A-Za-z0-9._-]+"
 SLUG_RE = re.compile(r"^%s$" % SLUG)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$")
@@ -70,7 +76,13 @@ def problems(lines, header):
             out.append("line %d: basis %r is not one of %s" % (n, d["basis"], ", ".join(BASIS_VALUES)))
         if not (d["evidence"] or "").strip():
             out.append("line %d: evidence is empty" % n)
-        key = (d["slug"], d["basis"], d["date"])
+        for h in scope(d):
+            if not SHA_RE.match(h):
+                out.append("line %d: arrays entry %r is not a lowercase SHA-256" % (n, h))
+        if scope(d) and d["basis"] not in SCOPED_BASIS:
+            out.append("line %d: arrays is only for basis %s; a %s line covers the whole submission"
+                       % (n, " or ".join(SCOPED_BASIS), d["basis"]))
+        key = (d["slug"], d["basis"], d["date"], d.get("arrays") or "")
         if key in seen:
             out.append("line %d: repeats slug, basis and date of an earlier line" % n)
         seen.add(key)
@@ -92,14 +104,57 @@ def check_file(table_dir):
     return ["%s: %s" % (p, x) for x in problems(read(table_dir), header)]
 
 
+def scope(d):
+    """the array SHA-256 values a line is limited to; empty for the whole submission"""
+    return [h.strip() for h in (d.get("arrays") or "").split(";") if h.strip()]
+
+
 def submission_dates(table_dir, bases=None):
-    """{slug: earliest date}, over the lines whose basis is in bases (all when None)"""
+    """{slug: earliest date}, over the lines whose basis is in bases (all when None) and that cover the whole
+    submission"""
     out = {}
     for d in read(table_dir):
         if bases is not None and d["basis"] not in bases:
             continue
+        if scope(d):
+            continue
         if d["slug"] not in out or d["date"] < out[d["slug"]]:
             out[d["slug"]] = d["date"]
+    return out
+
+
+def array_dates(table_dir):
+    """{sha256: earliest date} from the lines limited to some arrays; a sha256 is an array_sha256, or the
+    family_sha256 of a row with no array_sha256 (a CPHF entered as its family)"""
+    out = {}
+    for d in read(table_dir):
+        for h in scope(d):
+            if h not in out or d["date"] < out[h]:
+                out[h] = d["date"]
+    return out
+
+
+def row_keys(r):
+    """the sha256 by which a line's arrays column names row r"""
+    a = (r.get("array_sha256") or "").strip()
+    f = (r.get("family_sha256") or "").strip()
+    return [a] if a else ([f] if f else [])
+
+
+def unmatched(rows, table_dir, known=None):
+    """problems: an entry of arrays that names no row of its own submission"""
+    repo = os.path.dirname(os.path.abspath(table_dir))
+    known = known_slugs(repo) if known is None else known
+    have = {}
+    for r in rows:
+        for s in slugs_in(r.get("notes"), known):
+            have.setdefault(s, set()).update(row_keys(r))
+    out = []
+    for n, d in enumerate(read(table_dir), 2):
+        for h in scope(d):
+            if h not in have.get(d["slug"], set()):
+                out.append("%s line %d: arrays entry %s is not the array_sha256 (or, for a row without one, "
+                           "the family_sha256) of a row of submission %s" % (path(table_dir), n, h, d["slug"]))
     return out
 
 
@@ -146,6 +201,7 @@ def row_dates(rows, table_dir, known=None):
     paper = submission_dates(table_dir, ("paper",))
     table = submission_dates(table_dir, ("table",))
     papers = paper_ids(table_dir)
+    part = array_dates(table_dir)
     out = []
     for r in rows:
         ds = [r.get("entered") or ""] + [sub[s] for s in slugs_in(r.get("notes"), known) if s in sub]
@@ -172,6 +228,15 @@ def row_dates(rows, table_dir, known=None):
             h = (r.get(col) or "").strip()
             if h and h in best and (not out[i] or best[h] < out[i]):
                 out[i] = best[h]
+    # a line limited to some arrays dates the rows that hold those arrays (any row with the same
+    # array_sha256, so an exact check entered later keeps it) and is not spread through family_sha256 to
+    # other arrays of the family, unless it names the family itself
+    for i, r in enumerate(rows):
+        a = (r.get("array_sha256") or "").strip()
+        f = (r.get("family_sha256") or "").strip()
+        hits = [part[h] for h in ([a] if a else []) + ([f] if f and not a else []) if h in part]
+        if hits and (not out[i] or min(hits) < out[i]):
+            out[i] = min(hits)
     return out
 
 
@@ -262,11 +327,13 @@ def record(table_dir, gh=gh_json):
         if e is None:
             print("priority: no commit adds %s; left out" % s, file=sys.stderr)
             continue
-        added.append({"slug": s, "date": e[0], "basis": e[1], "evidence": e[2]})
+        added.append({"slug": s, "date": e[0], "basis": e[1], "evidence": e[2], "arrays": ""})
     if not added and os.path.exists(path(table_dir)):
         return 0
     lines.extend(added)
-    lines.sort(key=lambda d: (d["slug"], d["date"], d["basis"]))
+    for d in lines:
+        d["arrays"] = d.get("arrays") or ""
+    lines.sort(key=lambda d: (d["slug"], d["date"], d["basis"], d["arrays"]))
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=HEADER, lineterminator="\n")
     w.writeheader()

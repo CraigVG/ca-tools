@@ -728,7 +728,7 @@ sooner, for example for a paper, ask the maintainer.
 When two submissions reach the same size, the earlier priority date is credited as first reached
 (`../table/CONVENTIONS.md`, section 9). The priority date is the date your pull request was opened. It is
 earlier if the array, or its SHA-256, was published in a deposit or paper before that, or sent to the
-maintainer by email before that. Say so in the pull request with the DOI, the link or the date of the
+maintainer by email before that (when only some of the arrays were, only those take the earlier date). Say so in the pull request with the DOI, the link or the date of the
 email, and the maintainer records it in `../table/priority.csv`. The date the pull request is merged
 never decides.
 

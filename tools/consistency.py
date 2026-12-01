@@ -1473,7 +1473,7 @@ def main():
     check_arrays(rows, man)
     check_external(rows, man)
     check_constant_rows(rows, man)
-    for p in priority.check_file(os.path.dirname(TABLE)):
+    for p in priority.check_file(os.path.dirname(TABLE)) + priority.unmatched(rows, os.path.dirname(TABLE)):
         problem(p)
     nder = check_derived(rows)
     nframe = check_frame(rows, "--pr" in args)

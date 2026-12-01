@@ -196,7 +196,8 @@ the array files and these documents agree.
   and checks the witness; the frame file reads the counts.
 - `priority.csv` (since 2026-11-15) - the priority date of each submission
   (CONVENTIONS.md section 9): one line per piece of evidence (slug, date, basis,
-  evidence), basis pull_request or pushed (written by the table workflow) or
+  evidence, arrays; arrays, since 2026-12-01, lists the SHA-256 of the only arrays a line
+  covers, or is empty for the whole submission), basis pull_request or pushed (written by the table workflow) or
   email, deposit or paper (added by the maintainer). The frame file uses it for
   the order of tied rows and for its column first_reached.
 - `derived.csv` - generated, never edited by hand: sizes that follow from the
