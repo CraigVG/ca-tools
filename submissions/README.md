@@ -31,7 +31,8 @@ https://github.com/arhancanli/quantavane-covering-arrays.
 
 A submission is one new directory, `submissions/<slug>/`, where the
 slug is a short name of your choosing made of letters, digits, dots,
-hyphens and underscores, for example `smith-t4-v3-2026-11`. It holds
+hyphens and underscores, for example `smith-t4-v3-2026-11` (names
+starting `smolen-` are kept for the maintainer's own submissions). It holds
 a file named `claims.csv`, the array files that file names, and a
 `HOW.md` that says how the arrays were built (below, "How it was
 built").

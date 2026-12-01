@@ -454,8 +454,16 @@ def check_lower_bounds(rows):
     if uncovered:
         warning("%s: %d (t, v, k) of the table have no bound yet; run python3 tools/lower_bounds.py"
                 % (path, len(uncovered)))
-    frame = {(int(r["t"]), int(r["v"]), int(r["k"])): int(r["N"])
-             for r in csv.DictReader(open(FRAME, newline="", encoding="utf-8"))}
+    frame = {}
+    for r in csv.DictReader(open(FRAME, newline="", encoding="utf-8")):   # every frame line covered, with the
+        t, v, k = int(r["t"]), int(r["v"]), int(r["k"])                     # frame's own lb and lb_reference
+        frame[(t, v, k)] = int(r["N"])
+        hit = next((x for x in by_tv.get((t, v), ()) if x[2] <= k <= x[3]), None)
+        if hit is None:
+            problem("%s: no range covers the frame line t=%d v=%d k=%d; run python3 tools/lower_bounds.py" % (path, t, v, k))
+        elif r.get("lb") and (str(hit[4]), hit[5], hit[7]) != (r["lb"], r["lb_rule"], r["lb_reference"]):
+            problem("%s: t=%d v=%d k=%d gives %d (%s; %s), the frame %s (%s; %s)"
+                    % (path, t, v, k, hit[4], hit[5], hit[7], r["lb"], r["lb_rule"], r["lb_reference"]))
     ver = lbm.verified_sizes(TABLE)
     closed = lbm.closed_steps(lb, FRAME, TABLE)
     for t, v, k, n in closed:

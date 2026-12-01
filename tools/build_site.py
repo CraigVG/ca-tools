@@ -753,6 +753,13 @@ def main():
             by_maint = {ln.split("#")[0].strip() for ln in f if ln.split("#")[0].strip()}
     except OSError:
         pass
+    def maint_slug(r):
+        """the submission of a row that the maintainer entered for others, or None"""
+        if not r or MAINTAINER in (R.credit_of(r) or "") + array_by_text(R, r):
+            return None
+        sls = priority.slugs_in(r.get("notes"), known) + ([r["snapshot_id"]] if r.get("snapshot_id") in known else [])
+        return next((x for x in sls if x.startswith("smolen-") or x in by_maint), None)
+
     gpos, fsnap = {}, {}
     for i, r in enumerate(rows):
         key = (r.get("snapshot_id") or "", r.get("entered") or "")
@@ -1139,9 +1146,8 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         else:
             by_dd = "<dt>%s</dt><dd>%s</dd>" % ("credit" if R.credit_of(r) else "from", E(full)) if r else ""
         ent = r["entered"] if r else ""
-        sls = (priority.slugs_in(r.get("notes"), known) + ([r["snapshot_id"]] if r.get("snapshot_id") in known else [])) if r else []
-        sl = next((x for x in sls if x.startswith("smolen-") or x in by_maint), None)
-        if sl and MAINTAINER not in (R.credit_of(r) or "") + array_by_text(R, r):
+        sl = maint_slug(r)
+        if sl:
             ent += ', by %s, the table\'s maintainer (submission <a href="%s/tree/main/submissions/%s">%s</a>)' % (
                 MAINTAINER, REPO_URL, E(sl), E(sl))
         fr_dd = ""
@@ -1630,8 +1636,11 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                 else:
                     ca_l = '<a href="%s">%s</a>' % (h(row_path(t, q, x["k"])), ca_h)
                 tags = ('<span class="tag opt">best on file</span>' if x["top"] else "") + (' <span class="tag ver">best known size</span>' if x["best"] else "")
-                trs.append('<tr><td class=n>%d</td><td class=n>%s</td><td class=a>%s</td><td>%s</td><td>%s</td><td><a href="%s">%s</a><span class=sub>%s</span></td></tr>' % (
-                    x["n"], format(x["k"], ","), ca_l, tags, E(x["credit"]), RAW + "table/certificates/" + x["file"], E(x["file"]),
+                msl = maint_slug(x["row"]) if x["row"] is not None else None
+                ent = ('<span class=sub>entered by %s, the table\'s maintainer (submission <a href="%s/tree/main/submissions/%s">%s</a>)</span>'
+                       % (MAINTAINER, REPO_URL, E(msl), E(msl))) if msl else ""
+                trs.append('<tr><td class=n>%d</td><td class=n>%s</td><td class=a>%s</td><td>%s</td><td>%s%s</td><td><a href="%s">%s</a><span class=sub>%s</span></td></tr>' % (
+                    x["n"], format(x["k"], ","), ca_l, tags, E(x["credit"]), ent, RAW + "table/certificates/" + x["file"], E(x["file"]),
                     E(("Sherwood form, " if "affine" in x["exp"] else "") + "; ".join(x["checks"]))))
             pb = ('<div class=pageh><div class=in><div><p class=crumb><a href="%s">CPHFs</a> / t=%d q=%d</p><h1>CPHF(n; k, %d, %d)</h1>'
                   '<p>Covering perfect hash families of strength %d over the field with %d elements on file, smallest n first. Best on file marks the families no other here beats: none has n as small with k as large.</p></div></div></div>'
