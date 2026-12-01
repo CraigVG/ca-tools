@@ -114,9 +114,16 @@ jobs:
           echo "Submissions: $slugs"
           echo "SLUGS=$slugs" >> "$GITHUB_ENV"
           # Folder names starting smolen- are the maintainer's own: the site says he entered them.
-          if [ "$ASSOC" != "OWNER" ] && echo " $slugs" | grep -q ' smolen-'; then
-            echo "**FAIL.** Folder names starting with \`smolen-\` are reserved for the maintainer's own submissions; name the folder after yourself." >> comment.md
-            echo "OUTSIDE=1" >> "$GITHUB_ENV"
+          # So are the folders he entered for others (submissions/ENTERED_BY_MAINTAINER.txt, base copy).
+          if [ "$ASSOC" != "OWNER" ]; then
+            reserved=$(sed 's/#.*//' base/submissions/ENTERED_BY_MAINTAINER.txt 2>/dev/null | tr -s ' \t' '\n' | sed '/^$/d')
+            for s in $slugs; do
+              case "$s" in smolen-*) hit=1 ;; *) echo "$reserved" | grep -qx -- "$s" && hit=1 ;; esac
+            done
+            if [ -n "$hit" ]; then
+              echo "**FAIL.** Folders starting with \`smolen-\`, and those in \`submissions/ENTERED_BY_MAINTAINER.txt\`, are the maintainer's; put your submission in a new folder named after yourself." >> comment.md
+              echo "OUTSIDE=1" >> "$GITHUB_ENV"
+            fi
           fi
           if find pr/submissions -type l | grep -q .; then
             echo "**FAIL.** Symbolic links are not allowed under submissions/." >> comment.md

@@ -1770,8 +1770,8 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
     byrule = collections.defaultdict(list)
     for r in lb:
         byrule[r[5]].append(r)
-    known = {x for _, _, rs in groups for x in rs}
-    extra = sorted(set(byrule) - known)
+    grouped = {x for _, _, rs in groups for x in rs}
+    extra = sorted(set(byrule) - grouped)
     if extra:
         groups.append(("Other", "Further published bounds.", extra))
     rl = ""
