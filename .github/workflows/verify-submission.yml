@@ -111,6 +111,19 @@ jobs:
           fi
           slugs=$(sed -n 's#^submissions/\([^/]*\)/.*#\1#p' changed.txt | grep -v '^example$' | sort -u |
                   while read -r s; do [ -d "pr/submissions/$s" ] && echo "$s"; done | tr '\n' ' ' | sed 's/ $//')
+          # The maintainer's edits to a submission already entered in the table (a path in its HOW.md,
+          # say) are not a new submission: checking it again would only report its arrays as duplicates.
+          if [ "$ASSOC" = "OWNER" ]; then
+            kept=""
+            for s in $slugs; do
+              if grep -qE "submission ${s//./\\.}([;,\"]|$)" base/table/ca_table.csv; then
+                echo "Already in the table, edited by the maintainer, not checked again: $s"
+              else
+                kept="$kept $s"
+              fi
+            done
+            slugs=$(echo $kept)
+          fi
           echo "Submissions: $slugs"
           echo "SLUGS=$slugs" >> "$GITHUB_ENV"
           # Folder names starting smolen- are the maintainer's own: the site says he entered them.
