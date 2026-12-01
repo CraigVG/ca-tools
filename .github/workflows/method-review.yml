@@ -37,7 +37,8 @@ jobs:
     steps:
       - name: Pull request by the maintainer
         if: env.ASSOC == 'OWNER'
-        run: echo "Pull request by the maintainer, who reviews his own methods: exempt." | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Pull request by the maintainer, who reviews his own methods: exempt." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Check out the tools and table (base commit of the pull request)
         if: env.ASSOC != 'OWNER'

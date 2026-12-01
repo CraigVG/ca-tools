@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Tests of tools/method_review.py: a claim with `new` always waits for review, a claim without it passes, and
+the hints name the known methods that common descriptions imply."""
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import builds_on  # noqa: E402
+import method_review as M  # noqa: E402
+
+REFS = builds_on.load(os.path.join(ROOT, "table"))
+HEAD = "t,v,k,N,file,source_detail,construction,builds_on,credit,notes\n"
+
+
+def sub(rows, how=""):
+    d = tempfile.mkdtemp()
+    with open(os.path.join(d, "claims.csv"), "w") as f:
+        f.write(HEAD)
+        for r in rows:
+            f.write(r + "\n")
+    with open(os.path.join(d, "HOW.md"), "w") as f:
+        f.write(how)
+    return d
+
+
+def hints(d):
+    return [h for _, hs in M.review(d, REFS) for h in hs]
+
+
+class Review(unittest.TestCase):
+    def test_no_new_passes(self):
+        d = sub(['3,3,20,59,a.txt,x,"cyclic orbit construction",group-ms2005,A B,'])
+        self.assertEqual(M.review(d, REFS), [])
+        self.assertEqual(M.render([("s", M.review(d, REFS))])[1], 0)
+
+    def test_new_waits(self):
+        d = sub(['3,3,20,59,a.txt,x,"a thing nobody has done",new https://example.org/m,A B,'])
+        res = M.review(d, REFS)
+        self.assertEqual(len(res), 1)
+        self.assertEqual(M.render([("s", res)])[1], 1)
+
+    def test_cyclic_orbits_hint_group_construction(self):
+        d = sub(['3,3,20,59,a.txt,x,"Cyclic orbit construction (three base words, one fixed column and two '
+                 'constant rows), optimized by simulated annealing",new https://example.org/m,Eric W,'])
+        h = " ".join(hints(d))
+        self.assertIn("group-ms2005", h)
+        self.assertIn("search", h)
+
+    def test_post_optimization(self):
+        d = sub(['2,3,30,20,a.txt,x,"rows removed one at a time from the table array",new https://example.org/m,A B,'])
+        self.assertIn("postop-nck2013", " ".join(hints(d)))
+
+    def test_column_extension(self):
+        d = sub(['2,3,30,20,a.txt,x,"the first 20 rows kept fixed and one more column added",'
+                 'new https://example.org/m,A B,'])
+        self.assertIn("caex-tjaa2021", " ".join(hints(d)))
+
+    def test_already_cited_not_hinted(self):
+        d = sub(['2,3,30,20,a.txt,x,"rows removed one at a time",postop-nck2013;new https://example.org/m,A B,'])
+        self.assertNotIn("cite `postop-nck2013`", " ".join(hints(d)))
+
+    def test_link_is_a_reference(self):
+        doi = next(r["doi"] for r in REFS.values() if r["doi"].startswith("10."))
+        d = sub(['2,3,30,20,a.txt,x,"something",new https://doi.org/%s,A B,' % doi])
+        self.assertIn("already the reference", " ".join(hints(d)))
+
+    def test_weak_links(self):
+        d = sub(['2,3,30,20,a.txt,x,"something",new https://github.com/a/b/blob/main/RUN_LOG.md,A B,',
+                 '2,3,31,21,b.txt,x,"something",new https://github.com/a/b,A B,'])
+        h = " ".join(hints(d))
+        self.assertIn("run logs", h)
+        self.assertIn("root of a repository", h)
+
+    def test_no_novelty_in_how(self):
+        d = sub(['2,3,30,20,a.txt,x,"something",new https://example.org/m,A B,'], how="No novelty claim is made.")
+        self.assertIn("does not fit", " ".join(hints(d)))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -41,11 +41,18 @@ jobs:
                  --jq ".[] | select(.head.sha == \"$HEAD_SHA\") | .number" | head -n 1)
           case "$pr" in ''|*[!0-9]*) echo "No open pull request has head $HEAD_SHA (closed, or pushed again); nothing to post."; exit 0 ;; esac
           echo "PR=$pr" >> "$GITHUB_ENV"
+          echo "ASSOC=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .author_association)" >> "$GITHUB_ENV"
 
       - name: Check the changed paths again
         if: env.PR != ''
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > changed.txt
+          # The maintainer's own pull requests that change no submission directory (tools, workflows,
+          # documents) are not submissions: no comment.
+          if [ "$ASSOC" = "OWNER" ] && ! grep -v -E '^submissions/(README\.md|example/)' changed.txt | grep -q -E '^submissions/[^/]+/'; then
+            echo "SKIP=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
           bad=$(grep -v -E '^submissions/[^/]+/' changed.txt || true)
           bad="$bad"$'\n'"$(grep -E '^submissions/(README\.md|example/)' changed.txt || true)"
           bad=$(echo "$bad" | sed '/^$/d' | sort -u)
@@ -59,7 +66,7 @@ jobs:
           fi
 
       - name: Get the report (text only)
-        if: env.PR != ''
+        if: env.PR != '' && env.SKIP != '1'
         run: |
           mkdir -p report
           if gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n submission-report -D report 2>/dev/null \
@@ -70,7 +77,7 @@ jobs:
           fi
 
       - name: Comment on the pull request
-        if: env.PR != ''
+        if: env.PR != '' && env.SKIP != '1'
         run: |
           cat head.md body.md > comment.md
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md

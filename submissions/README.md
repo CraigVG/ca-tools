@@ -182,6 +182,16 @@ request changes. The tools, the verifier and the table it compares
 against always come from the main branch, never from the pull
 request, so nothing in a submission is ever executed.
 
+A claim whose `builds_on` says `new` also gets the check "New method
+review" (`.github/workflows/method-review.yml`, since 2026-11-30). It
+fails until the maintainer has read the claim and added the label
+`method-confirmed` to the pull request (rule 8). Its report lists what
+suggests a known method instead: a construction text that describes a
+published construction without naming it, a search as the only novelty,
+a `new` link that is already a reference or points to run logs, or a
+HOW.md that disclaims novelty. If a hint fits, change `builds_on` to the
+id it names and push; a claim without `new` needs no review.
+
 For every claim, the check reads the array, confirms it has N rows
 and k columns with symbols in range, puts it in canonical form
 (0-based integer symbols, one run per line, values separated by
