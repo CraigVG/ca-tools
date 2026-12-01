@@ -19,7 +19,7 @@ here <- "submissions/smolen-2026-11-t2-products/programs"
 wr(recBoseCA(2, 20736, 11, type = "CA"), "CA_475_2_20736_11.txt")
 # 2. the fused Bose CA(165; 2, 14, 11) times the table's CA(358; 2, 1728, 11)
 A <- as.matrix(read.table(file.path(here, "CA_165_2_14_11.txt")))
-B <- as.matrix(read.table("table/arrays/CA_358_2_1728_11.txt"))
+B <- as.matrix(read.table("table/arrays/CA_358_2_1728_11.txt.gz"))
 wr(productCA(A, B), "CA_519_2_24192_11.txt")
 # 3. four Bose OA(121; 2, 12, 11) multiplied as partitioned covering arrays (type PCA)
 wr(recBoseCA(2, 20339, 11, type = "PCA"), "CA_451_2_20339_11.txt")
