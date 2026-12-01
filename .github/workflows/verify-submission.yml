@@ -136,6 +136,12 @@ jobs:
           start=$(date +%s)
           status=0
           [ -n "$OUTSIDE" ] && status=1
+          # The maintainer's own pull requests that change tools or documents and no submission
+          # directory are not submissions: nothing to check, so they do not fail here.
+          if [ -z "$SLUGS" ] && [ "$ASSOC" = "OWNER" ]; then
+            status=0
+            echo "Pull request by the maintainer that changes no submission directory: nothing to check." >> comment.md
+          fi
           [ -z "$SLUGS" ] && echo "No submission directories changed (submissions/example is not checked)." >> comment.md
           for slug in $SLUGS; do
             left=$(( TOTAL_BUDGET_MINUTES - ($(date +%s) - start) / 60 ))
