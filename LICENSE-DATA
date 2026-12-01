@@ -24,5 +24,9 @@ through submissions/ are licensed by their submitters under CC BY 4.0
 tables and every other source are credited row by row (table/README.md,
 Attribution).
 
+Arrays copied from Aaron Dwyer's CA_Database (source S5) stay under its licence, GPL-3.0: the
+stored copies are listed in licenses/NOTICE_Dwyer_CA_Database.md and the licence text is in
+licenses/GPL-3.0.txt.
+
 The code in this repository is under the MIT license (LICENSE), except
 r/cafast and r/countkernel, which are under GPL (>= 3).
