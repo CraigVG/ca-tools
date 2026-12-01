@@ -4,6 +4,25 @@ This file announces changes to the files that programs read (`table/ca_table.csv
 named in `table/CONVENTIONS.md`, section 5): new columns and new values of a closed list, each at
 least 30 days before its first use.
 
+## 2026-11-30: report ids in table/references.csv and in snapshot_id of table/ca_table.csv
+
+- A source with neither a DOI nor an arXiv id, a technical report, is named `report:<number>` in the
+  doi column of `table/references.csv` and in `snapshot_id` of the CITED rows taken from it, so the row
+  is dated by the report's line in `table/priority.csv`. The first is `report:ISCAS-LCS-07-04`
+  (J. Yan 2007). Readers that build a doi.org link from these columns should skip `report:` values.
+
+## 2026-11-30: table/lower_bounds.csv covers every k; lb in table/ca_frame.csv is the bound at the line's k only
+
+- `table/lower_bounds.csv` keeps its columns. Its ranges now run without gaps over every k, from
+  t + 1 to the largest k of the table or the frame (derived lines included) for each t and v, one
+  range per run of equal bound, rule and reference. Before,
+  the ranges were built only from the k that have a row in `table/ca_table.csv`, so a k with no row
+  (t = 3, v = 5, k = 9, for one) had no line. Use this file for the lower bound at any k up to that largest k.
+- `lb`, `lb_rule` and `lb_reference` in `table/ca_frame.csv` keep their values: the bound at the
+  line's own k, the largest k of its step. A step covers smaller k too, and the bound there can be
+  lower (t = 3, v = 5: the line at k = 8 says 145, while k = 7 has 135), so these columns are not a
+  bound for the whole step.
+
 ## 2026-11-28: new column earliest_known_source in table/ca_frame.csv, and table/source_changes.csv
 
 - `table/ca_frame.csv` gains `earliest_known_source` at the end: the earliest known source of the step

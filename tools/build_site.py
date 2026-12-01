@@ -15,6 +15,7 @@ E = html.escape
 BASE = "https://coveringarraytools.org/"
 DOI = "10.5281/zenodo.24168008"
 REPO_URL = "https://github.com/chrispbsmolen/ca-tools"
+MAINTAINER = "Christopher Smolen"
 RAW = "https://raw.githubusercontent.com/chrispbsmolen/ca-tools/main/"
 CONTACT = "contact@coveringarraytools.org"
 SNAPSHOT_DATE = "2026-08-23"
@@ -746,6 +747,19 @@ def main():
     except OSError:
         pass
     prio = priority.row_dates(rows, tdir, known)
+    by_maint = set()      # submissions the maintainer entered for others: submissions/ENTERED_BY_MAINTAINER.txt
+    try:                  # (his own, smolen-..., are recognised by name)
+        with open(os.path.join(a.repo, "submissions", "ENTERED_BY_MAINTAINER.txt"), encoding="utf-8") as f:
+            by_maint = {ln.split("#")[0].strip() for ln in f if ln.split("#")[0].strip()}
+    except OSError:
+        pass
+    def maint_slug(r):
+        """the submission of a row that the maintainer entered for others, or None"""
+        if not r or MAINTAINER in (R.credit_of(r) or "") + array_by_text(R, r):
+            return None
+        sls = priority.slugs_in(r.get("notes"), known) + ([r["snapshot_id"]] if r.get("snapshot_id") in known else [])
+        return next((x for x in sls if x.startswith("smolen-") or x in by_maint), None)
+
     gpos, fsnap = {}, {}
     for i, r in enumerate(rows):
         key = (r.get("snapshot_id") or "", r.get("entered") or "")
@@ -1115,7 +1129,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
             if n > 80:
                 preview += "\n     %d more rows in the file" % (n - 80)
         refs = "".join('<li><a href="%s">%s</a>%s</li>' % (h(ref_path(i)), E(R.REFS[i]["reference"]),
-                                                         ((' <a href="https://arxiv.org/abs/%s">%s</a>' % (R.REFS[i]["doi"][6:], R.REFS[i]["doi"])) if R.REFS[i]["doi"].lower().startswith("arxiv:") else (' <a href="https://doi.org/%s">doi:%s</a>' % (R.REFS[i]["doi"], R.REFS[i]["doi"]))) if R.REFS[i].get("doi") else "") for i in bo)
+                                                         ((' <a href="https://arxiv.org/abs/%s">%s</a>' % (R.REFS[i]["doi"][6:], R.REFS[i]["doi"])) if R.REFS[i]["doi"].lower().startswith("arxiv:") else (' report %s' % E(R.REFS[i]["doi"][7:])) if R.REFS[i]["doi"].lower().startswith("report:") else (' <a href="https://doi.org/%s">doi:%s</a>' % (R.REFS[i]["doi"], R.REFS[i]["doi"]))) if R.REFS[i].get("doi") else "") for i in bo)
         tag = '<span class="tag opt">optimal</span>' if closed else '<span class="tag ver">verified</span>'
         rung = next((x for x in cells[(t, v)]["rungs"] if x["k0"] <= k <= x["k1"]), None) if (t, v) in cells else None
         if rung is None:
@@ -1131,6 +1145,11 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
             by_dd = "<dt>built by</dt><dd>%s</dd>" % E(bb[9:]) + ("<dt>credit</dt><dd>%s</dd>" % E(full) if full != bb[9:] else "")
         else:
             by_dd = "<dt>%s</dt><dd>%s</dd>" % ("credit" if R.credit_of(r) else "from", E(full)) if r else ""
+        ent = r["entered"] if r else ""
+        sl = maint_slug(r)
+        if sl:
+            ent += ', by %s, the table\'s maintainer (submission <a href="%s/tree/main/submissions/%s">%s</a>)' % (
+                MAINTAINER, REPO_URL, E(sl), E(sl))
         fr_dd = ""
         cf = cert_of(r)
         if cf:
@@ -1147,7 +1166,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                 '<aside><a class=dlb href="%s">%s</a><div class=dls><a href="%s">Table row</a><a href="%s">Verify it</a></div>'
                 '<div class=sha>sha256 %s</div>%s</aside></div>%s</main>') % (
             h(""), h(cell_path(t, v)), t, v, format(k, ","), ca(n, t, k, v), tag, format(n, ","), format(k, ","), v, t, format(v ** t, ","),
-            by_dd, fr_dd, r["entered"] if r else "", E(con), (format(f[4], ",") + ", " + E(pub(f[6]))) if f else format(lbk[0], ","),
+            by_dd, fr_dd, ent, E(con), (format(f[4], ",") + ", " + E(pub(f[6]))) if f else format(lbk[0], ","),
             E(m["verify_stamp"]), stxt, ('<h2>Builds on</h2><ol>%s</ol>' % refs) if refs else "",
             dl, E(dll), h(row_path(t, v, k)), "#check", sha,
             ('<h2 style="font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:24px 0 8px">The array</h2><div class=grid tabindex=0 role=region aria-label="The array, first rows">%s</div>' % E(preview)) if preview else "",
@@ -1183,7 +1202,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                                      ("%d lower bound%s" % (len(flo[rid]), "" if len(flo[rid]) == 1 else "s")) if flo[rid] else ""] if s)
         doi = R.REFS[rid].get("doi") or ""
         cards.append(('<div data-s="%s">' % E(fold(" ".join([ti, au, jh, year_of(ref, rid), doi, rid])).lower(), quote=True)) + '<a class=pg href="%s"><div class=j>%s</div><h2>%s</h2><p class=au>%s</p><div class=ln>%s</div><div class=y><span>%s</span><span style="overflow:hidden;text-overflow:ellipsis">%s</span></div></a><p class=cap>%s</p></div>' % (
-            site.href(1, ref_path(rid)), E(jh), E(ti), E(au), "<i></i>" * 7, year_of(ref, rid), E(("doi:" + doi) if doi and not doi.lower().startswith("arxiv") else doi), cap))
+            site.href(1, ref_path(rid)), E(jh), E(ti), E(au), "<i></i>" * 7, year_of(ref, rid), E(("doi:" + doi) if doi and not doi.lower().startswith(("arxiv", "report:")) else ("report " + doi[7:]) if doi.lower().startswith("report:") else doi), cap))
         d = 2
         h = lambda p, d=d: site.href(d, p)
         prs = []
@@ -1197,7 +1216,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
         body = ('<main class=wrapw><div class=paper><p class=crumb><a href="%s">Library</a> / %s</p><div class=hd><div class=j>%s</div><h1>%s</h1><p class=au>%s</p>'
                 '<div class=btns>%s</div></div>%s%s</div></main>') % (
             h("library/"), E(R.ref_label(rid)), E(j), E(ti), E(au),
-            ('<a class=d href="https://doi.org/%s">doi:%s</a>' % (doi, doi)) if doi and not doi.lower().startswith("arxiv") else ('<a class=d href="https://arxiv.org/abs/%s">%s</a>' % (doi.split(":", 1)[-1], doi) if doi else ""),
+            ('<span class=d>Report %s</span>' % E(doi[7:])) if doi.lower().startswith("report:") else ('<a class=d href="https://doi.org/%s">doi:%s</a>' % (doi, doi)) if doi and not doi.lower().startswith("arxiv") else ('<a class=d href="https://arxiv.org/abs/%s">%s</a>' % (doi.split(":", 1)[-1], doi) if doi else ""),
             ('<h2>In the table</h2><p class=lede>%s %s build on this paper.</p>%s%s' % (format(len(u), ","), "row" if len(u) == 1 else "rows", "".join(prs), more)) if u else "",
             ('<h2>Lower bounds that cite it</h2>%s' % fls) if fls else "")
         site.page(ref_path(rid) + "index.html", "%s, %s" % (ti, R.ref_label(rid)), "%s. What in the covering array table builds on it." % ref[:150], body, "Library")
@@ -1617,8 +1636,11 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                 else:
                     ca_l = '<a href="%s">%s</a>' % (h(row_path(t, q, x["k"])), ca_h)
                 tags = ('<span class="tag opt">best on file</span>' if x["top"] else "") + (' <span class="tag ver">best known size</span>' if x["best"] else "")
-                trs.append('<tr><td class=n>%d</td><td class=n>%s</td><td class=a>%s</td><td>%s</td><td>%s</td><td><a href="%s">%s</a><span class=sub>%s</span></td></tr>' % (
-                    x["n"], format(x["k"], ","), ca_l, tags, E(x["credit"]), RAW + "table/certificates/" + x["file"], E(x["file"]),
+                msl = maint_slug(x["row"]) if x["row"] is not None else None
+                ent = ('<span class=sub>entered by %s, the table\'s maintainer (submission <a href="%s/tree/main/submissions/%s">%s</a>)</span>'
+                       % (MAINTAINER, REPO_URL, E(msl), E(msl))) if msl else ""
+                trs.append('<tr><td class=n>%d</td><td class=n>%s</td><td class=a>%s</td><td>%s</td><td>%s%s</td><td><a href="%s">%s</a><span class=sub>%s</span></td></tr>' % (
+                    x["n"], format(x["k"], ","), ca_l, tags, E(x["credit"]), ent, RAW + "table/certificates/" + x["file"], E(x["file"]),
                     E(("Sherwood form, " if "affine" in x["exp"] else "") + "; ".join(x["checks"]))))
             pb = ('<div class=pageh><div class=in><div><p class=crumb><a href="%s">CPHFs</a> / t=%d q=%d</p><h1>CPHF(n; k, %d, %d)</h1>'
                   '<p>Covering perfect hash families of strength %d over the field with %d elements on file, smallest n first. Best on file marks the families no other here beats: none has n as small with k as large.</p></div></div></div>'
@@ -1748,8 +1770,8 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
     byrule = collections.defaultdict(list)
     for r in lb:
         byrule[r[5]].append(r)
-    known = {x for _, _, rs in groups for x in rs}
-    extra = sorted(set(byrule) - known)
+    grouped = {x for _, _, rs in groups for x in rs}
+    extra = sorted(set(byrule) - grouped)
     if extra:
         groups.append(("Other", "Further published bounds.", extra))
     rl = ""

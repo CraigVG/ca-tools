@@ -53,6 +53,7 @@ env:
   SCREEN_THRESHOLD: "0"         # 0 is off. An array is screened when its predicted full check takes more than 40 percent of the budget (FULL_FRACTION in tools/check_submission.py). Until 2026-11-02 this was 5e10, a limit on C(k,t) * v^t
   PR: ${{ github.event.pull_request.number }}
   HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  ASSOC: ${{ github.event.pull_request.author_association }}
   BASE_SHA: ${{ github.event.pull_request.base.sha }}
   GH_TOKEN: ${{ github.token }}
 
@@ -112,6 +113,18 @@ jobs:
                   while read -r s; do [ -d "pr/submissions/$s" ] && echo "$s"; done | tr '\n' ' ' | sed 's/ $//')
           echo "Submissions: $slugs"
           echo "SLUGS=$slugs" >> "$GITHUB_ENV"
+          # Folder names starting smolen- are the maintainer's own: the site says he entered them.
+          # So are the folders he entered for others (submissions/ENTERED_BY_MAINTAINER.txt, base copy).
+          if [ "$ASSOC" != "OWNER" ]; then
+            reserved=$(sed 's/#.*//' base/submissions/ENTERED_BY_MAINTAINER.txt 2>/dev/null | tr -s ' \t' '\n' | sed '/^$/d')
+            for s in $slugs; do
+              case "$s" in smolen-*) hit=1 ;; *) echo "$reserved" | grep -qx -- "$s" && hit=1 ;; esac
+            done
+            if [ -n "$hit" ]; then
+              echo "**FAIL.** Folders starting with \`smolen-\`, and those in \`submissions/ENTERED_BY_MAINTAINER.txt\`, are the maintainer's; put your submission in a new folder named after yourself." >> comment.md
+              echo "OUTSIDE=1" >> "$GITHUB_ENV"
+            fi
+          fi
           if find pr/submissions -type l | grep -q .; then
             echo "**FAIL.** Symbolic links are not allowed under submissions/." >> comment.md
             echo "OUTSIDE=1" >> "$GITHUB_ENV"

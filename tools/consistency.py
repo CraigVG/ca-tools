@@ -345,13 +345,18 @@ def check_structure(raw, rows, man):
         problem("%s: the baseline must be %d S1 rows, tier CITED, snapshot %s (found %d S1 rows)"
                 % (TABLE, BASELINE_ROWS, BASELINE_SNAPSHOT, len(s1)))
     # a CITED row outside the baseline cites the literature (S7, since 2026-10-25): a DOI
-    # or arXiv id as snapshot_id, no array fields, and notes that credit the paper
+    # or arXiv id as snapshot_id, no array fields, and notes that credit the paper. A report with
+    # neither (since 2026-11-30) is named report:<number>, and that exact id must be the doi column
+    # of a reference in references.csv, so the row is dated by its line in priority.csv
+    with open(REFERENCES, newline="", encoding="utf-8") as f:
+        report_ids = {x["doi"].strip() for x in csv.DictReader(f) if x["doi"].strip().startswith("report:")}
     for r in rows:
         if r["tier"] == "CITED" and r["source_id"] != "S1":
             key = ",".join((r["t"], r["v"], r["k"], r["N"]))
-            if r["source_id"] != "S7" or not re.match(r"(doi:10\.|arXiv:)", r["snapshot_id"]):
-                problem("%s: CITED row %s outside the baseline must be S7 with a DOI or arXiv id as snapshot_id"
-                        % (TABLE, key))
+            snap = r["snapshot_id"]
+            if r["source_id"] != "S7" or not (re.match(r"(doi:10\.|arXiv:)", snap) or snap in report_ids):
+                problem("%s: CITED row %s outside the baseline must be S7 with a DOI, an arXiv id or a report: id "
+                        "of references.csv as snapshot_id" % (TABLE, key))
             if r["array_sha256"] or r["verify_stamp"]:
                 problem("%s: CITED row %s has array fields" % (TABLE, key))
             if "credit: " not in r["notes"] or not r["construction"].strip() or not r["source_detail"].strip():
@@ -424,6 +429,18 @@ def check_lower_bounds(rows):
                 problem("%s: reference id %s (t=%d v=%d k=%d..%d) is not in %s"
                         % (path, rid, r[0], r[1], r[2], r[3], REFERENCES))
     by_tv = lbm.index(lb)
+    for (t, v), rs in by_tv.items():                  # every k covered once, and the bound proven at every k
+        for a, b in zip(rs, rs[1:]):
+            if b[2] != a[3] + 1:
+                problem("%s: t=%d v=%d ranges %d..%d and %d..%d leave a gap or overlap" % (path, t, v, a[2], a[3], b[2], b[3]))
+            if b[4] < a[4]:
+                problem("%s: t=%d v=%d bound decreases from %d to %d at k=%d" % (path, t, v, a[4], b[4], b[2]))
+        for r in rs:                                  # both ends recomputed; the bound does not decrease in k,
+            for k in {r[2], r[3]}:                    # so equal ends hold it at every k between them
+                got = lbm.lower_bound(t, k, v)
+                if got[:3] != (r[4], r[5], r[7]):
+                    problem("%s: t=%d v=%d k=%d says %d (%s; %s), the rules give %d (%s; %s)"
+                            % (path, t, v, k, r[4], r[5], r[7], got[0], got[1], got[2]))
     uncovered = set()
     above = 0
     for r in rows:
@@ -437,8 +454,16 @@ def check_lower_bounds(rows):
     if uncovered:
         warning("%s: %d (t, v, k) of the table have no bound yet; run python3 tools/lower_bounds.py"
                 % (path, len(uncovered)))
-    frame = {(int(r["t"]), int(r["v"]), int(r["k"])): int(r["N"])
-             for r in csv.DictReader(open(FRAME, newline="", encoding="utf-8"))}
+    frame = {}
+    for r in csv.DictReader(open(FRAME, newline="", encoding="utf-8")):   # every frame line covered, with the
+        t, v, k = int(r["t"]), int(r["v"]), int(r["k"])                     # frame's own lb and lb_reference
+        frame[(t, v, k)] = int(r["N"])
+        hit = next((x for x in by_tv.get((t, v), ()) if x[2] <= k <= x[3]), None)
+        if hit is None:
+            problem("%s: no range covers the frame line t=%d v=%d k=%d; run python3 tools/lower_bounds.py" % (path, t, v, k))
+        elif r.get("lb") and (str(hit[4]), hit[5], hit[7]) != (r["lb"], r["lb_rule"], r["lb_reference"]):
+            problem("%s: t=%d v=%d k=%d gives %d (%s; %s), the frame %s (%s; %s)"
+                    % (path, t, v, k, hit[4], hit[5], hit[7], r["lb"], r["lb_rule"], r["lb_reference"]))
     ver = lbm.verified_sizes(TABLE)
     closed = lbm.closed_steps(lb, FRAME, TABLE)
     for t, v, k, n in closed:
@@ -487,6 +512,57 @@ def check_disputed(rows, man):
         if not ok:
             problem("%s: %s is above_snapshot, but the snapshot's stair-step value at its t, v, k is "
                     "not a disputed row smaller than it" % (MANIFEST, m["file"]))
+
+
+SOURCE_CHECKS_FROM = "2026-11-30"
+
+
+def check_source_checks():
+    """table/source_checks.csv (date,t,v,k,N,new,checked): every change of the earliest known source of a step
+    logged in table/source_changes.csv from SOURCE_CHECKS_FROM on, where the credit moves from one source to
+    a CITED row (a published source the maintainer entered), needs a line naming the same step and new id whose
+    checked column says which earlier results were read before the move: the source's own citations of prior
+    bounds at that size, or why none apply. A credit does not move on a transcription or a later table alone.
+    Moves to a submitted array (dated by its pull request) need no line: they happen on their own when an
+    earlier-opened pull request is merged later. Every line of source_checks.csv must match a logged move."""
+    tdir = os.path.dirname(TABLE)
+    changes = os.path.join(tdir, "source_changes.csv")
+    checks = os.path.join(tdir, "source_checks.csv")
+    if not os.path.exists(changes):
+        return
+    have = {}
+    if os.path.exists(checks):
+        with open(checks, newline="", encoding="utf-8") as f:
+            rd = csv.DictReader(f)
+            if rd.fieldnames != ["date", "t", "v", "k", "N", "new", "checked"]:
+                problem("%s: header is %s, expected date,t,v,k,N,new,checked" % (checks, rd.fieldnames))
+                return
+            for n, r in enumerate(rd, 2):
+                if not (r["checked"] or "").strip():
+                    problem("%s: line %d has an empty checked column" % (checks, n))
+                have[(r["t"], r["v"], r["k"], r["N"], r["new"])] = r
+    tier, seen = {}, collections.Counter()
+    with open(TABLE, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            p = (int(r["t"]), int(r["v"]), int(r["k"]))
+            seen[p] += 1
+            tier["t%d-v%d-k%d-%d" % (p + (seen[p],))] = r["tier"]
+    logged = set()
+    with open(changes, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            key = (r["t"], r["v"], r["k"], r["N"], r["new"])
+            logged.add(key)
+            if r["date"] < SOURCE_CHECKS_FROM or not (r["old"] or "").strip():
+                continue
+            if not any(tier.get(x) == "CITED" for x in (r["cause"] or "").split(";")):
+                continue
+            if key not in have:
+                problem("%s: the earliest known source of t=%s v=%s k=%s N=%s moved from %s to %s on %s with no "
+                        "line in %s saying which earlier results were read first"
+                        % (changes, r["t"], r["v"], r["k"], r["N"], r["old"], r["new"], r["date"], checks))
+    for key in have:
+        if key not in logged:
+            problem("%s: line for t=%s v=%s k=%s N=%s new=%s matches no move in %s" % ((checks,) + key + (changes,)))
 
 
 def check_retracted(rows):
@@ -1413,6 +1489,7 @@ def main():
     check_lower_bounds(rows)
     check_disputed(rows, man)
     check_retracted(rows)
+    check_source_checks()
     check_upgrades(rows)
     for p in correct_credit.check_log(rows, os.path.dirname(TABLE)):
         problem(p)

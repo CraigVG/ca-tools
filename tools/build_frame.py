@@ -100,8 +100,10 @@ every counted row at k' >= k). The columns (CONVENTIONS.md, section 7):
                       (as for tier)
   generated           the latest entry date in ca_table.csv when the file was built (so a rebuild
                       of an unchanged table gives the same bytes)
-  lb                  the proven lower bound on N at (t, k, v), from tools/lower_bounds.py (the same
-                      value as table/lower_bounds.csv); N = lb means the step is optimal
+  lb                  the proven lower bound on N at the line's own (t, k, v), from tools/lower_bounds.py
+                      (the same value as table/lower_bounds.csv); N = lb means the step is optimal at
+                      that k. It is not a bound for the smaller k the step also covers, where the bound
+                      can be lower; table/lower_bounds.csv gives the bound at every k up to the largest of the table and the frame
   lb_rule             the rule that proves it: R0 v^t, R2 fixing a symbol, R3 Kleitman-Spencer and
                       Katona, R5 a published value, and the others of tools/lower_bounds.py (THEOREMS)
   lb_reference        the reference ids (table/references.csv) behind the bound, separated by ';'

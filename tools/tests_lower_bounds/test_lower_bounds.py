@@ -290,6 +290,8 @@ class RowStructure(unittest.TestCase):
             for prev, cur in zip(group, group[1:]):
                 if cur["k_min"] <= prev["k_max"]:
                     failures.append("overlap: {} and {}".format(label(prev), label(cur)))
+                if cur["k_min"] > prev["k_max"] + 1:
+                    failures.append("gap: {} then {}".format(label(prev), label(cur)))
                 if cur["bound"] < prev["bound"]:
                     failures.append("decrease: {} then {}".format(label(prev), label(cur)))
         self.assertEqual(failures, [], "\n".join(failures))

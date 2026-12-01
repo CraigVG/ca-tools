@@ -95,3 +95,4 @@ mols-acd2007,quasi.difference matri,"R. J. R. Abel, C. J. Colbourn and J. H. Din
 orbitfree-s2026,smolen-2026-11-t3-orbit-free|orbfree3,"C. Smolen, Binary covering arrays of strength 3 from the column orbits of a row permutation (programs/orbfree3.c), ca-tools submission smolen-2026-11-t3-orbit-free (2026)",
 fixedcore-l2026,submissions/ca22-3-33-2|fixed-core binary column extension,"P. Lian, Fixed-core binary column extension with one added row, ca-tools submission ca22-3-33-2 (2026)",
 search-l2026,alexanderlvdi/covering-array-search|ca_focus,"A. LaVerdi, covering-array-search, GitHub repository github.com/alexanderlvdi/covering-array-search (2026)",
+bt-y2007,ISCAS-LCS-07-04|\byan 2007\b,"J. Yan, A backtracking search tool for constructing combinatorial test suites, Technical Report ISCAS-LCS-07-04, Institute of Software, Chinese Academy of Sciences, Beijing (2007)",report:ISCAS-LCS-07-04
