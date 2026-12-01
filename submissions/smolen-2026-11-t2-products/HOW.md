@@ -15,7 +15,7 @@ below go in; CAs's recursiveBose uses no stored data set.
 
 Built from:
 - Bose OA(121; 2, 12, 11), made inside CAs (`SCA_Bose(11)`).
-- `table/arrays/CA_358_2_1728_11.txt` (array_sha256 2539311d7e3dc04ab21a4f7198edbef2d8a0805826a077c11d86ea8076d7afb0,
+- `table/arrays/CA_358_2_1728_11.txt.gz` (array_sha256 2539311d7e3dc04ab21a4f7198edbef2d8a0805826a077c11d86ea8076d7afb0,
   VERIFIED, itself `recBoseCA(2, 1728, 11, type = "CA")` of CAs).
 - CA(165; 2, 14, 11), `programs/CA_165_2_14_11.txt` (sha256 25eb3336...): the Bose OA(169; 2, 14, 13)
   (`programs/OA_169_2_14_13.txt`, written by `programs/make_ingredients.py`) fused from 13 to 12 symbols

@@ -93,6 +93,7 @@ FROZEN = ["t", "v", "k", "N", "tier", "source_id", "source_detail", "snapshot_id
           "verify_stamp", "entered", "family_sha256"]
 CERT_STAMPS = ("repcheck ", "repcheck_pp ", "cphfcheck ")
 MAX_FILE_BYTES = 50 * 1024 * 1024        # one array or certificate file
+GZIP_ABOVE = 1024 * 1024                 # a stored array above this size is gzip-compressed (check_submission.GZIP_ABOVE)
 MAX_STORE_BYTES = 800 * 1000 * 1000      # table/arrays and table/certificates together
 SOURCES = {"S1", "S4", "S5", "S6", "S7", "S8"}
 BASELINE_ROWS = 13641
@@ -640,6 +641,9 @@ def check_sizes():
             if size > MAX_FILE_BYTES:
                 problem("%s is %.1f MiB; files above %d MiB go to the release archive, not the repository"
                         % (path, size / 1048576, MAX_FILE_BYTES // 1048576))
+            if d == ARRAYS and not name.endswith(".gz") and size > GZIP_ABOVE:
+                problem("%s is %.1f MiB of plain text; arrays above 1 MiB are stored gzip-compressed (.txt.gz, "
+                        "check_submission.write_array) and named so in MANIFEST.csv" % (path, size / 1048576))
     if total > MAX_STORE_BYTES:
         problem("%s and %s hold %.0f MB together, above the limit of %d MB; move the largest arrays "
                 "to the release archive" % (ARRAYS, CERTS, total / 1e6, MAX_STORE_BYTES // 1000000))
