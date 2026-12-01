@@ -4,6 +4,16 @@ This file announces changes to the files that programs read (`table/ca_table.csv
 named in `table/CONVENTIONS.md`, section 5): new columns and new values of a closed list, each at
 least 30 days before its first use.
 
+## 2026-12-01: column arrays at the end of table/priority.csv
+
+- `table/priority.csv` gains a fifth column, arrays. It is empty when a line covers every array of its
+  submission, as every line before this date does, or lists the SHA-256 values (`array_sha256` of
+  `table/ca_table.csv`), separated by ";", of the only arrays the line dates. Readers that take the
+  earliest line of a submission as its date should skip lines with arrays filled in, or apply them to
+  the named arrays only (`tools/priority.py`, CONVENTIONS.md section 9). `priority.csv` is not one of
+  the files under the promise of CONVENTIONS.md section 5, so the column is filled from this date; it is
+  announced here so readers know of it.
+
 ## 2026-11-30: report ids in table/references.csv and in snapshot_id of table/ca_table.csv
 
 - A source with neither a DOI nor an arXiv id, a technical report, is named `report:<number>` in the

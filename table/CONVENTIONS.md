@@ -1,4 +1,4 @@
-# Conventions of the covering array table (version 1.13, November 2026)
+# Conventions of the covering array table (version 1.14, December 2026)
 
 Parts that describe files not built yet say "will" or "planned". Anything that changes what the CAs package
 reads is announced to its author before it goes live (section 5).
@@ -388,8 +388,12 @@ the frame file only.
   pull request the date it reached main, unless an earlier date is on record. An earlier date counts when
   the array, or the SHA-256 of the array, was published in a deposit or paper on that date or sent to the
   maintainer by email on that date. A date without a time stands for the start of that day. The dates are
-  kept in `table/priority.csv` (slug, date, basis, evidence), one line per piece of evidence, with basis
-  pull_request, pushed, email, deposit, paper or table. The table workflow writes the pull_request and pushed
+  kept in `table/priority.csv` (slug, date, basis, evidence, arrays), one line per piece of evidence, with basis
+  pull_request, pushed, email, deposit, paper or table. arrays is empty when the evidence covers every array of
+  the submission. When it covers only some (some arrays were emailed before the pull request and others
+  were not), arrays lists their `array_sha256` values, separated by ";" (the SHA-256 of the canonical form
+  that the check report prints, not the hash of the file sent; for a row with no array_sha256, its
+  family_sha256), and only those arrays take its date. arrays is used only with basis email or deposit. The table workflow writes the pull_request and pushed
   lines. The maintainer adds the others with their evidence (a DOI or link, or for an email only the
   words "email to the maintainer" and the date, never its text). The date the maintainer merged or
   entered a submission never decides between two people.
@@ -547,3 +551,6 @@ the frame file only.
   section 11 the DOIs to cite and the two GPL folders of the code.
 - Version 1.13 (November 2026). Section 9 gives a CITED row the date of the paper or published table it is
   cited from, so first reached goes to the earlier publication (audit of 2026-11-24, item 30).
+- Version 1.14 (December 2026). Section 9: `table/priority.csv` gains the column arrays at the end, so a
+  piece of evidence can date only the arrays of a submission it covers. Every earlier line covers its whole
+  submission (arrays empty); no date changed.

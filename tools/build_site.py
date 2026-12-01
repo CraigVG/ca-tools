@@ -1741,6 +1741,14 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
     trs = []
     for p in pri:
         rs = bysub.get(p["slug"], [])
+        lim = {h.strip() for h in (p.get("arrays") or "").split(";") if h.strip()}
+        key = lambda x: (x.get("array_sha256") or "").strip() or (x.get("family_sha256") or "").strip()
+        if lim:
+            rs = [x for x in rs if key(x) in lim]
+        else:
+            early = {h.strip() for q in pri if q["slug"] == p["slug"] and q["date"] < p["date"]
+                     for h in (q.get("arrays") or "").split(";") if h.strip()}
+            rs = [x for x in rs if key(x) not in early]
         new, tie, other = [], 0, 0
         for x in rs:
             n = x.get("notes") or ""

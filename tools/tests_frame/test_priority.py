@@ -103,6 +103,50 @@ def test_row_dates_and_same_array():
     check(d[2] == "2026-11-01", "a row naming no submission keeps its entry date")
 
 
+def test_line_limited_to_arrays():
+    with tempfile.TemporaryDirectory() as root:
+        table = tree(root, ["s-2"])
+        rows = [sub_row(7, 2, 19, 687, "2026-12-02", "s-2", "c" * 64),
+                sub_row(9, 2, 23, 4192, "2026-12-02", "s-2", "d" * 64),
+                dict(row(7, 2, 19, 687, "VERIFIED", "S7", "", "c" * 64, "2026-12-05"), notes="exact check")]
+        write_table(table, rows)
+        write_priority(table, [["s-2", "2026-11-30T16:37:56Z", "email", "email to the maintainer", "c" * 64],
+                               ["s-2", "2026-12-01T15:55:17Z", "pull_request", "pr", ""]])
+        d = priority.row_dates(rows, table)
+        lines = priority.read(table)
+        whole = priority.submission_dates(table)
+    check(d[0] == "2026-11-30T16:37:56Z", "an array named by an email line takes the email date")
+    check(d[1] == "2026-12-01T15:55:17Z", "an array of the same submission not named by it keeps the pull request date")
+    check(d[2] == "2026-11-30T16:37:56Z", "a later row with the named array keeps the email date")
+    check(whole == {"s-2": "2026-12-01T15:55:17Z"},
+          "a line limited to some arrays does not date the whole submission")
+    check(priority.problems(lines, priority.HEADER) == [], "a line limited to arrays passes the checks")
+    bad = [dict(lines[0], arrays="xyz"), dict(lines[1], arrays="c" * 64)]
+    p = priority.problems(bad, priority.HEADER)
+    check(any("not a lowercase SHA-256" in x for x in p), "an arrays entry that is not a SHA-256 is refused")
+    check(any("arrays is only for basis" in x for x in p), "a pull_request line limited to arrays is refused")
+
+
+def test_limited_line_and_families():
+    with tempfile.TemporaryDirectory() as root:
+        table = tree(root, ["s-3", "s-4"])
+        fam = dict(sub_row(6, 4, 781, 9000, "2026-12-02", "s-3", "e" * 64), family_sha256="f" * 64)
+        sib = dict(sub_row(6, 5, 781, 9500, "2026-12-02", "s-3", "1" * 64), family_sha256="f" * 64)
+        cphf = dict(sub_row(6, 2, 5000, 99, "2026-12-02", "s-4", ""), family_sha256="2" * 64)
+        rows = [fam, sib, cphf]
+        write_table(table, rows)
+        write_priority(table, [["s-3", "2026-11-30", "email", "email to the maintainer", "e" * 64],
+                               ["s-3", "2026-12-01T10:00:00Z", "pull_request", "pr", ""],
+                               ["s-4", "2026-11-29", "deposit", "doi", "2" * 64],
+                               ["s-4", "2026-11-28", "email", "email to the maintainer", "9" * 64]])
+        d = priority.row_dates(rows, table)
+        bad = priority.unmatched(rows, table, {"s-3", "s-4"})
+    check(d[0] == "2026-11-30", "the named array takes the email date")
+    check(d[1] == "2026-12-01T10:00:00Z", "another array of the same family does not take it")
+    check(d[2] == "2026-11-29", "a row with no array_sha256 is named by its family_sha256")
+    check(len(bad) == 1 and "9" * 64 in bad[0], "an arrays entry naming no row of its submission is reported")
+
+
 def test_tie_order_uses_priority():
     rows = [sub_row(3, 4, 20, 50, "2026-11-10", "early-entry", "a" * 64),
             sub_row(3, 4, 20, 50, "2026-11-12", "early-claim", "b" * 64)]
@@ -256,7 +300,7 @@ def test_paper_dates():
 
 
 def main():
-    for fn in (test_slugs_in, test_file_checks, test_row_dates_and_same_array, test_tie_order_uses_priority, test_paper_dates,
+    for fn in (test_slugs_in, test_file_checks, test_row_dates_and_same_array, test_line_limited_to_arrays, test_limited_line_and_families, test_tie_order_uses_priority, test_paper_dates,
                test_first_reached_apart_from_headline, test_derived_lines_empty, test_record):
         fn()
     print("%d passed, %d failed" % (RESULTS["pass"], RESULTS["fail"]))
