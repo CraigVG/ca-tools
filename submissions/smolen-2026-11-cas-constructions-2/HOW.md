@@ -1,6 +1,6 @@
 # smolen-2026-11-cas-constructions-2: published constructions at cited best known sizes with no array (part 2 of 3)
 
-56 arrays at sizes the table cites as best known and for which it had no array to give. Each is a published
+55 arrays and 1 covering perfect hash family at sizes the table cites as best known and for which it had no array to give. Each is a published
 construction built with the R package CAs and checked exactly. None improves a size. Each row names in its credit and
 builds_on the construction and every ingredient it was built with.
 
@@ -8,7 +8,10 @@ builds_on the construction and every ingredient it was built with.
 - 18 cyclotomy of Colbourn (2010).
 - 11 cover starters of Colbourn and Keri (2009), developed cyclically.
 - 2 power construction of Colbourn and Torres-Jimenez (2010), ingredients named in each row.
-- 2 expansions of covering perfect hash families of Wagner, Colbourn and Simos (2022).
+- 2 covering perfect hash families of Wagner, Colbourn and Simos (2022): one expanded to its array, and CPHF(6; 95, 8, 5)
+  for CA(196603; 5, 95, 8) given as the family in certificates.csv (families/), since the array is too large for the
+  screen within its time budget. cphfcheck checks the family exactly, and its expansion has the same rows as
+  cphfCA(5, 95, 8).
 
 Ingredients: every ingredient was traced through the CAs code, and none is an array withdrawn on 2026-10-26
 (table/withdrawn_files.csv). Arrays of the same list that were left out, with the reason: CA(61; 3, 1452, 2),
