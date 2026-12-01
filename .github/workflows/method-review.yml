@@ -11,9 +11,8 @@
 # A pull request runs its own copy of this file, so like verify-submission.yml its verdict is not trusted on
 # its own: a pull request that changes anything outside submissions/<slug>/ already fails there.
 #
-# The label counts only on the event that adds it (or on opened/reopened/unlabeled with the label present):
-# a push (synchronize) after the confirmation makes the check wait again, until the maintainer removes and
-# adds the label, so a claim changed after review is reviewed again.
+# The label counts only on the event that adds it. Any later run (a push, a reopen, another label) waits
+# again until the maintainer removes and adds the label, so a claim changed after review is reviewed again.
 
 name: New method review
 
@@ -33,7 +32,7 @@ concurrency:
 env:
   PR: ${{ github.event.pull_request.number }}
   ASSOC: ${{ github.event.pull_request.author_association }}
-  CONFIRMED: ${{ github.event.action != 'synchronize' && contains(github.event.pull_request.labels.*.name, 'method-confirmed') }}
+  CONFIRMED: ${{ github.event.action == 'labeled' && github.event.label.name == 'method-confirmed' }}
   GH_TOKEN: ${{ github.token }}
   EVENT_ACTION: ${{ github.event.action }}
 
@@ -83,8 +82,8 @@ jobs:
               echo "The maintainer has confirmed the new method claims (label method-confirmed)." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
-            if [ "$EVENT_ACTION" = "synchronize" ]; then
-              echo "New commits were pushed, so any earlier confirmation is set aside: the maintainer reviews the claims again." | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$EVENT_ACTION" != "opened" ]; then
+              echo "A confirmation counts only on the run its label starts: to confirm again, the maintainer removes the label method-confirmed and adds it back." | tee -a "$GITHUB_STEP_SUMMARY"
             fi
             echo "Waiting for the maintainer to review the new method claims." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1

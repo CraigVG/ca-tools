@@ -79,8 +79,8 @@ class Review(unittest.TestCase):
         self.assertIn("does not fit", " ".join(hints(d)))
 
     def test_bare_new_and_capital(self):
-        d = sub(['2,3,30,20,a.txt,x,"something",new,A B,', '2,3,31,21,b.txt,x,"something",New https://e.org/m,A B,'])
-        self.assertEqual(len(M.review(d, REFS)), 2)
+        rows = ['2,3,30,20,a.txt,x,"something",new,A B,', '2,3,31,21,b.txt,x,"something",New https://e.org/m,A B,']
+        self.assertEqual(len(M.review(sub(rows), REFS)), len(rows))
 
     def test_certificates_and_external(self):
         d = tempfile.mkdtemp()
@@ -108,11 +108,16 @@ class Review(unittest.TestCase):
         d = sub(['2,3,30,20,a.txt,x,"duplicate rows removed",new https://e.org/m,A B,'])
         self.assertNotIn("postop-nck2013", " ".join(hints(d)))
 
+    def test_how_line_break(self):
+        d = sub(['2,3,30,20,a.txt,x,"something",new https://e.org/m,A B,'],
+                how="It does not assert a new\ngeneral construction theorem.")
+        self.assertIn("does not fit", " ".join(hints(d)))
+
     def test_unreadable_is_exit_2(self):
         d = tempfile.mkdtemp()
         with open(os.path.join(d, "claims.csv"), "wb") as f:
             f.write(HEAD.encode() + b'2,3,30,20,a.txt,x,"\xff",new https://e.org/m,A B,\n')
-        self.assertEqual(M.main([d, "--table-dir", os.path.join(ROOT, "table")]), 2)
+        self.assertEqual(M.main([d, "--table-dir", os.path.join(ROOT, "table")]), M.EXIT_USAGE)
 
 
 if __name__ == "__main__":

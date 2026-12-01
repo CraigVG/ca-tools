@@ -81,17 +81,19 @@ DESCRIBED = [(re.compile(p, re.I), ids, what) for p, ids, what in DESCRIBED]
 # ids that count as citing a group: an older or closely related source of the same construction
 RELATED = {"paley-c2015": ("paley-p1933",), "product-cmmssy2006": ("pca-ct2013",),
            "pca-ct2013": ("product-cmmssy2006",), "group-ms2005": ("orbitfree-s2026", "ck-ck2002", "pgl-macc2018"),
-           "ck-cck1999": ("ck-ck2002",), "caex-tjaa2021": ("fixedcore-l2026",), "postop-nck2013": ("search-l2026",)}
+           "ck-cck1999": ("ck-ck2002",), "caex-tjaa2021": ("fixedcore-l2026",)}
 
 SEARCH_ONLY = re.compile(r"simulated annealing|\bannealing\b|tabu|\b(CP-)?SAT\b|greedy|exhaustive(ly)? search|"
                          r"local search|hill[- ]climb|max(imum)?[- ]clique|branch[- ]and[- ]bound|"
                          r"large[- ]neighbou?rhood search|\bLNS\b|search system|discovery system", re.I)
-NO_NOVELTY = re.compile(r"(?i:no novelty claim|does not (assert|claim) (a |any )?new (general )?"
-                        r"(method|construction|theorem))")
-WEAK_LINK = re.compile(r"/programs(/|$)|_LOG\.md|RUN_LOG|UEBERSICHT|/runs?(/|$)|\.log$", re.I)
+NO_NOVELTY = re.compile(r"(?i:no\s+novelty\s+claim|does\s+not\s+(assert|claim)\s+(a\s+|any\s+)?new\s+"
+                        r"(general\s+)?(method|construction|theorem)|(^|[.!]\s+)(this\s+is\s+)?not\s+a\s+new\s+"
+                        r"(method|construction))")
+WEAK_LINK = re.compile(r"/programs([/#?]|$)|_LOG\.md|RUN_LOG|UEBERSICHT|/runs?([/#?]|$)|\.log$", re.I)
 REPO_ROOT = re.compile(r"^https?://github\.com/[^/\s]+/[^/\s]+/?$")
 
 CONFIRM_LABEL = "method-confirmed"
+EXIT_NONE, EXIT_REVIEW, EXIT_USAGE = 0, 1, 2
 
 
 def read_claims(sub):
@@ -146,8 +148,10 @@ def review(sub, refs):
                 cited = set(ids)
                 if any(c in cited or any(x in cited for x in RELATED.get(c, ())) for c in cite):
                     continue
-                hints.append("the construction text describes %s; if that is what you used, cite %s"
-                             % (what, ", ".join("`%s`" % c for c in cite if c in refs)))
+                known = [c for c in cite if c in refs]
+                if known:
+                    hints.append("the construction text describes %s; if that is what you used, cite %s"
+                                 % (what, ", ".join("`%s`" % c for c in known)))
         if SEARCH_ONLY.search(text):
             hints.append("the text names a search method; if the search is the only new part, cite the "
                          "construction it starts from instead of `new`")
@@ -155,7 +159,7 @@ def review(sub, refs):
             hints += link_hints(link, refs)
         m = NO_NOVELTY.search(how)
         if m:
-            hints.append("HOW.md says \"%s\", which does not fit `new`" % m.group(0))
+            hints.append("HOW.md says \"%s\", which does not fit `new`" % " ".join(m.group(0).split()))
         label = "%s row %d, CA(%s; %s, %s, %s)" % (name, i, r.get("N", "?"), r.get("t", "?"), r.get("k", "?"),
                                                   r.get("v", "?"))
         out.append((label, hints))
@@ -170,8 +174,9 @@ def render(results):
         return "\n".join(lines) + "\n", 0
     lines += ["%d %s `new`: a method of the submitter's own that no published work gives. The maintainer "
               "reviews every such claim before the merge (submissions/README.md, rule 8); this check stays "
-              "failed until he adds the label `%s`, and a push after that needs his confirmation again. If one of the hints below fits, change `builds_on` to the "
-              "id it names and push: a claim without `new` needs no review."
+              "failed until he adds the label `%s`, and a push after that needs his confirmation again. "
+              "If one of the hints below fits, change `builds_on` to the id it names and push: a claim "
+              "without `new` needs no review."
               % (n, "claim says" if n == 1 else "claims say", CONFIRM_LABEL), ""]
     for slug, claims in results:
         for label, hints in claims:
@@ -194,16 +199,16 @@ def main(argv=None):
     for sub in a.submissions:
         if not os.path.isdir(sub):
             print("not a directory: %s" % sub, file=sys.stderr)
-            return 2
+            return EXIT_USAGE
         try:
             results.append((os.path.basename(os.path.normpath(sub)), review(sub, refs)))
-        except Exception as e:                 # unreadable files: a failure to fix, not a claim to review
+        except (UnicodeDecodeError, csv.Error, OSError) as e:   # unreadable files: to fix, not to review
             print("### New method review\n\nThe review could not read %s (%s: %s). Check that its CSV files "
                   "and HOW.md are UTF-8 text." % (sub, type(e).__name__, e))
-            return 2
+            return EXIT_USAGE
     md, n = render(results)
     print(md)
-    return 1 if n else 0
+    return EXIT_REVIEW if n else EXIT_NONE
 
 
 if __name__ == "__main__":

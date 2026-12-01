@@ -191,7 +191,7 @@ published construction without naming it, a search as the only novelty,
 a `new` link that is already a reference or points to run logs, or a
 HOW.md that disclaims novelty. If a hint fits, change `builds_on` to the
 id it names and push; a claim without `new` needs no review. The label
-confirms what the maintainer read: a push after it sets it aside, and he
+confirms what the maintainer read: a later push sets it aside, and he
 reviews the claims again.
 
 For every claim, the check reads the array, confirms it has N rows
