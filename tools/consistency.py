@@ -93,7 +93,7 @@ FROZEN = ["t", "v", "k", "N", "tier", "source_id", "source_detail", "snapshot_id
           "verify_stamp", "entered", "family_sha256"]
 CERT_STAMPS = ("repcheck ", "repcheck_pp ", "cphfcheck ")
 MAX_FILE_BYTES = 50 * 1024 * 1024        # one array or certificate file
-GZIP_ABOVE = 1024 * 1024                 # a stored array above this size is gzip-compressed (check_submission.GZIP_ABOVE)
+GZIP_ABOVE = int(os.environ.get("CA_GZIP_ABOVE", 1024 * 1024))  # a stored array above this size is gzip-compressed (check_submission.GZIP_ABOVE)
 MAX_STORE_BYTES = 800 * 1000 * 1000      # table/arrays and table/certificates together
 SOURCES = {"S1", "S4", "S5", "S6", "S7", "S8"}
 BASELINE_ROWS = 13641
