@@ -741,7 +741,8 @@ If the credit of a row already in the table is wrong, yours or anyone's, open an
 issue or comment on the pull request that entered it, saying which row and what
 should change. The maintainer corrects it with `tools/correct_credit.py`, and the
 correction, its reason and who asked are kept in `table/CREDIT_CORRECTIONS.csv`
-and marked on the row on the page.
+and marked on the row on the page. The maintainer may also start a correction
+after a review; see rule 8 for how the person responsible is contacted first.
 
 ## Pull requests from forks
 
@@ -750,7 +751,7 @@ exactly as above: the check fetches your branch as data, reports on
 the pull request, and the rows are added after merge. Nothing needs
 write access to your fork.
 
-## Rules (since 2026-10-31; rules 1 and 6 as of 2026-11-04, rule 7 as of 2026-11-07)
+## Rules (since 2026-10-31; rules 1 and 6 as of 2026-11-04, rule 7 as of 2026-11-07, rule 8 as of 2026-11-30)
 
 1. Say how the arrays were built, so they can be rebuilt: `HOW.md`
    (above, "How it was built") with the construction, what it was
@@ -811,6 +812,26 @@ write access to your fork.
    workflows or documents are closed unmerged, whatever their merit.
    Please report a fault in them as an issue instead. The maintainer
    writes every fix himself, and credits the report.
+8. Credit review. The maintainer reviews the credit of every entry,
+   before and after it is merged, and may audit the table from time to
+   time to check that every row cites the work it builds on and that
+   `new` is used only for a method of the submitter's own. Arrays and
+   checks are exact; credit is a judgment, and it can be wrong. When a
+   review finds that the credit of a row should change (for example a
+   known method cited as `new`, a missing reference, or a starting
+   array not named), the maintainer contacts the person responsible for
+   the submission, by the email given in the pull request or by a
+   comment on it, says what would change and why, and gives them the
+   chance to look at it themselves. They may agree, correct it
+   themselves, or make the case that the credit is right as it stands,
+   and the maintainer will consider it. If there is no reply within 30
+   days, the maintainer may make the change. Every change is made with
+   `tools/correct_credit.py` and kept in `table/CREDIT_CORRECTIONS.csv`
+   with its reason and date, and it is marked on the row on the site,
+   so no credit is ever changed silently. The array itself and its
+   verification are not affected, and the person can still ask for a
+   review of the change at any time afterwards. By submitting, you
+   agree to this process.
 
 ## Checking locally before you submit
 
