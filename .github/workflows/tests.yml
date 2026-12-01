@@ -88,6 +88,8 @@ jobs:
           python3 tools/tests_credit/test_credit_check.py
           python3 tools/tests_credit/test_credit_text.py
           python3 tools/tests_credit/test_correct_credit.py
+      - name: New method review of a submission pull request
+        run: python3 tools/tests_method_review/test_method_review.py
       - name: Automatic upgrade requests
         run: python3 tools/tests_upgrade/test_auto_upgrade.py
       - name: Construction kinds
@@ -123,8 +125,6 @@ jobs:
             run: python3 tools/tests_construction/test_zerosum.py
           - name: contact details of a submission pull request
             run: python3 tools/tests_contact/test_pr_contact.py
-          - name: new method review of a submission pull request
-            run: python3 tools/tests_method_review/test_method_review.py
           - name: stored construction certificates
             run: python3 tools/tests_construction/test_real_certs.py
           - name: Shokri-Moura-Stevens certificates and mutants

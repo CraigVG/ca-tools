@@ -78,6 +78,42 @@ class Review(unittest.TestCase):
         d = sub(['2,3,30,20,a.txt,x,"something",new https://example.org/m,A B,'], how="No novelty claim is made.")
         self.assertIn("does not fit", " ".join(hints(d)))
 
+    def test_bare_new_and_capital(self):
+        d = sub(['2,3,30,20,a.txt,x,"something",new,A B,', '2,3,31,21,b.txt,x,"something",New https://e.org/m,A B,'])
+        self.assertEqual(len(M.review(d, REFS)), 2)
+
+    def test_certificates_and_external(self):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "certificates.csv"), "w") as f:
+            f.write("t,v,k,N,file,mode,source_detail,construction,builds_on,credit,notes\n"
+                    '3,4,9,64,f.txt,auto,x,"a CPHF",cphf-smc2006;new https://e.org/m,A B,\n')
+        self.assertEqual(len(M.review(d, REFS)), 1)
+        self.assertNotIn("cphf-smc2006`", " ".join(hints(d)))
+
+    def test_group_cited_no_hint(self):
+        d = sub(['3,2,35,23,a.txt,x,"orbits of a row permutation",orbitfree-s2026;new https://e.org/m,A B,',
+                 '2,3,30,20,a.txt,x,"Paley 1933 start",paley-p1933;new https://e.org/m,A B,'])
+        self.assertFalse([h for h in hints(d) if "describes" in h])
+
+    def test_no_false_no_novelty(self):
+        d = sub(['2,3,30,20,a.txt,x,"something",new https://e.org/m,A B,'],
+                how="post-optimisation in the sense of Nayeri, Colbourn and Konjevod; arrays of this type")
+        self.assertNotIn("does not fit", " ".join(hints(d)))
+
+    def test_programs_link_without_slash(self):
+        d = sub(['2,3,30,20,a.txt,x,"something",new https://github.com/a/b/tree/main/submissions/x/programs,A B,'])
+        self.assertIn("run logs or a programs folder", " ".join(hints(d)))
+
+    def test_duplicate_rows_removed_is_not_postop(self):
+        d = sub(['2,3,30,20,a.txt,x,"duplicate rows removed",new https://e.org/m,A B,'])
+        self.assertNotIn("postop-nck2013", " ".join(hints(d)))
+
+    def test_unreadable_is_exit_2(self):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "claims.csv"), "wb") as f:
+            f.write(HEAD.encode() + b'2,3,30,20,a.txt,x,"\xff",new https://e.org/m,A B,\n')
+        self.assertEqual(M.main([d, "--table-dir", os.path.join(ROOT, "table")]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,12 @@
 #
 # Read-only, like verify-submission.yml: the tool and the table come from the base commit, and the pull
 # request is fetched with plain git and only read as data. The report goes to the job summary and the log.
+# A pull request runs its own copy of this file, so like verify-submission.yml its verdict is not trusted on
+# its own: a pull request that changes anything outside submissions/<slug>/ already fails there.
+#
+# The label counts only on the event that adds it (or on opened/reopened/unlabeled with the label present):
+# a push (synchronize) after the confirmation makes the check wait again, until the maintainer removes and
+# adds the label, so a claim changed after review is reviewed again.
 
 name: New method review
 
@@ -27,8 +33,9 @@ concurrency:
 env:
   PR: ${{ github.event.pull_request.number }}
   ASSOC: ${{ github.event.pull_request.author_association }}
-  CONFIRMED: ${{ contains(github.event.pull_request.labels.*.name, 'method-confirmed') }}
+  CONFIRMED: ${{ github.event.action != 'synchronize' && contains(github.event.pull_request.labels.*.name, 'method-confirmed') }}
   GH_TOKEN: ${{ github.token }}
+  EVENT_ACTION: ${{ github.event.action }}
 
 jobs:
   review:
@@ -60,7 +67,7 @@ jobs:
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > changed.txt
           dirs=$(sed -n 's#^submissions/\([^/]*\)/.*#\1#p' changed.txt | grep -v '^example$' | sort -u |
-                 while read -r s; do [ -d "pr/submissions/$s" ] && [ ! -L "pr/submissions/$s" ] && echo "pr/submissions/$s"; done)
+                 while read -r s; do if [ -d "pr/submissions/$s" ] && [ ! -L "pr/submissions/$s" ]; then echo "pr/submissions/$s"; fi; done)
           if [ -z "$dirs" ]; then
             echo "No submission directories changed." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -75,6 +82,9 @@ jobs:
             if [ "$CONFIRMED" = "true" ]; then
               echo "The maintainer has confirmed the new method claims (label method-confirmed)." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
+            fi
+            if [ "$EVENT_ACTION" = "synchronize" ]; then
+              echo "New commits were pushed, so any earlier confirmation is set aside: the maintainer reviews the claims again." | tee -a "$GITHUB_STEP_SUMMARY"
             fi
             echo "Waiting for the maintainer to review the new method claims." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1

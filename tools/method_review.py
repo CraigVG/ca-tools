@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import builds_on  # noqa: E402
 
 # Published constructions as people describe them without naming them: (pattern, ids to cite, what it is).
+# A hint is given only when none of the ids of its group (or RELATED) is cited already.
 DESCRIBED = [
     (r"cyclic(ally)? (shift|translat|develop)|shifts? of (a |the |each )?(base|generator|starter)|"
      r"\borbits? (of|under)\b|group[- ]orbit|block[- ]cyclic|invariant under|starter (vector|word|row)s?|"
@@ -43,20 +44,19 @@ DESCRIBED = [
      "arrays invariant under PGL, PSL or AGL: Chateauneuf, Colbourn and Kreher 1999, Chateauneuf and Kreher "
      "2002, and later PGL constructions"),
     (r"(columns?|rows?) (were |are )?(added|appended)|add(ing|ed)? (a |one |\d+ )?(new )?columns?|"
-     r"one more column|column extension|extend(ed|ing)? (the |an? )?(array|columns)|kept fixed|held fixed|"
-     r"frozen|fixed core|(first|existing) \d* ?(rows|columns) (are |were )?fixed",
+     r"one more column|column extension|extend(ed|ing)? (the |an? )?(array|columns)|fixed core|"
+     r"(first|existing) \d* ?(rows|columns) (are |were )?(kept |held )?fixed",
      ("caex-tjaa2021",),
      "a known array kept fixed with rows or columns added: column extension and augmentation (the CA Extender "
      "of Torres-Jimenez, Acevedo-Juarez and Avila-George 2021, and earlier augmentation)"),
-    (r"row (deletion|removal)|rows? (were |are )?(deleted|removed)|remov(e|ed|ing) (one|a|\d+) rows?|"
+    (r"row (deletion|removal)|(?<!duplicate )rows? (were |are )?(deleted|removed)|remov(e|ed|ing) (one|a|\d+) rows?|"
      r"post-?optimi[sz]|delete (a|one) run|successive[- ]halving|don't[- ]care|free cells?",
      ("postop-nck2013",),
      "rows removed from a known array by making entries free: the post-optimization of Nayeri, Colbourn and "
      "Konjevod 2013"),
-    (r"union of .{0,40}cosets?|\bcosets? of\b|syndrome|kernel code",
-     ("fuse-ckrs2010", "pgl-s2026"),
-     "unions of cosets of a code (Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010, and the coset-union "
-     "lemma of Sitjar)"),
+    (r"union of .{0,40}cosets?|\bcosets? of\b",
+     ("fuse-ckrs2010",),
+     "unions of cosets of a code (Colbourn, Keri, Rivas Soriano and Schlage-Puchta 2010)"),
     (r"\bproduct of\b|direct product|profile product|\bproducts?\b.{0,30}\b(CA|array)s?\b",
      ("product-cmmssy2006", "pca-ct2013"),
      "products of smaller arrays (Colbourn, Martirosyan, Mullen, Shasha, Sherwood and Yucas 2006; Colbourn "
@@ -64,25 +64,31 @@ DESCRIBED = [
     (r"\bpaley\b|quadratic residues?",
      ("paley-c2015",),
      "Paley or quadratic-residue arrays"),
-    (r"\bpower construction|\bCPHF\b|perfect hash famil",
-     ("power-ct2010", "cphf-smc2006"),
-     "power constructions and covering perfect hash families"),
-    (r"\broux\b|doubling",
-     ("roux-cmtw2006", "ck-ck2002"),
-     "Roux-type constructions and doubling"),
+    (r"\bpower construction",
+     ("power-ct2010",),
+     "the power construction of Colbourn and Torres-Jimenez 2010"),
+    (r"\bCPHF\b|perfect hash famil",
+     ("cphf-smc2006",),
+     "covering perfect hash families (Sherwood, Martirosyan and Colbourn 2006)"),
+    (r"\broux\b",
+     ("roux-cmtw2006",),
+     "Roux-type constructions"),
     (r"focus moves|nurmela",
      ("tabu-n2004",),
      "the tabu search of Nurmela 2004"),
 ]
 DESCRIBED = [(re.compile(p, re.I), ids, what) for p, ids, what in DESCRIBED]
+# ids that count as citing a group: an older or closely related source of the same construction
+RELATED = {"paley-c2015": ("paley-p1933",), "product-cmmssy2006": ("pca-ct2013",),
+           "pca-ct2013": ("product-cmmssy2006",), "group-ms2005": ("orbitfree-s2026", "ck-ck2002", "pgl-macc2018"),
+           "ck-cck1999": ("ck-ck2002",), "caex-tjaa2021": ("fixedcore-l2026",), "postop-nck2013": ("search-l2026",)}
 
 SEARCH_ONLY = re.compile(r"simulated annealing|\bannealing\b|tabu|\b(CP-)?SAT\b|greedy|exhaustive(ly)? search|"
                          r"local search|hill[- ]climb|max(imum)?[- ]clique|branch[- ]and[- ]bound|"
                          r"large[- ]neighbou?rhood search|\bLNS\b|search system|discovery system", re.I)
-NO_NOVELTY = re.compile(r"no novelty claim|not (a|claim(ing)?( a)?) new (method|construction)|"
-                        r"does not (assert|claim) (a |any )?new|in the sense of [A-Z]|of [A-Z][a-z]+(-[A-Z][a-z]+)? type",
-                        re.I)
-WEAK_LINK = re.compile(r"/programs/|_LOG\.md|RUN_LOG|UEBERSICHT|/runs?/|\.log$", re.I)
+NO_NOVELTY = re.compile(r"(?i:no novelty claim|does not (assert|claim) (a |any )?new (general )?"
+                        r"(method|construction|theorem))")
+WEAK_LINK = re.compile(r"/programs(/|$)|_LOG\.md|RUN_LOG|UEBERSICHT|/runs?(/|$)|\.log$", re.I)
 REPO_ROOT = re.compile(r"^https?://github\.com/[^/\s]+/[^/\s]+/?$")
 
 CONFIRM_LABEL = "method-confirmed"
@@ -130,19 +136,21 @@ def review(sub, refs):
     out = []
     for name, i, r in read_claims(sub):
         ids, links, _ = builds_on.parse(r.get("builds_on", ""), refs)
-        if not links and "new" not in [x.strip() for x in (r.get("builds_on") or "").split(";")]:
+        parts = [x.strip().strip('"').lower() for x in (r.get("builds_on") or "").split(";")]
+        if not links and not any(p == "new" or p.startswith("new ") for p in parts):
             continue
         text = " ".join(r.get(f, "") for f in ("construction", "source_detail", "notes"))
         hints = []
         for pat, cite, what in DESCRIBED:
             if pat.search(text):
-                missing = [c for c in cite if c in refs and c not in ids]
-                if missing:
-                    hints.append("the construction text describes %s; if that is what you used, cite %s"
-                                 % (what, ", ".join("`%s`" % c for c in missing)))
+                cited = set(ids)
+                if any(c in cited or any(x in cited for x in RELATED.get(c, ())) for c in cite):
+                    continue
+                hints.append("the construction text describes %s; if that is what you used, cite %s"
+                             % (what, ", ".join("`%s`" % c for c in cite if c in refs)))
         if SEARCH_ONLY.search(text):
-            hints.append("the text names a search method; a search applied to a known construction is that "
-                         "construction plus the search, not a new method")
+            hints.append("the text names a search method; if the search is the only new part, cite the "
+                         "construction it starts from instead of `new`")
         for link in links:
             hints += link_hints(link, refs)
         m = NO_NOVELTY.search(how)
@@ -162,7 +170,7 @@ def render(results):
         return "\n".join(lines) + "\n", 0
     lines += ["%d %s `new`: a method of the submitter's own that no published work gives. The maintainer "
               "reviews every such claim before the merge (submissions/README.md, rule 8); this check stays "
-              "failed until he adds the label `%s`. If one of the hints below fits, change `builds_on` to the "
+              "failed until he adds the label `%s`, and a push after that needs his confirmation again. If one of the hints below fits, change `builds_on` to the "
               "id it names and push: a claim without `new` needs no review."
               % (n, "claim says" if n == 1 else "claims say", CONFIRM_LABEL), ""]
     for slug, claims in results:
@@ -187,7 +195,12 @@ def main(argv=None):
         if not os.path.isdir(sub):
             print("not a directory: %s" % sub, file=sys.stderr)
             return 2
-        results.append((os.path.basename(os.path.normpath(sub)), review(sub, refs)))
+        try:
+            results.append((os.path.basename(os.path.normpath(sub)), review(sub, refs)))
+        except Exception as e:                 # unreadable files: a failure to fix, not a claim to review
+            print("### New method review\n\nThe review could not read %s (%s: %s). Check that its CSV files "
+                  "and HOW.md are UTF-8 text." % (sub, type(e).__name__, e))
+            return 2
     md, n = render(results)
     print(md)
     return 1 if n else 0
