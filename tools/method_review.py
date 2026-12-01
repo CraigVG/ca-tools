@@ -86,9 +86,9 @@ RELATED = {"paley-c2015": ("paley-p1933",), "product-cmmssy2006": ("pca-ct2013",
 SEARCH_ONLY = re.compile(r"simulated annealing|\bannealing\b|tabu|\b(CP-)?SAT\b|greedy|exhaustive(ly)? search|"
                          r"local search|hill[- ]climb|max(imum)?[- ]clique|branch[- ]and[- ]bound|"
                          r"large[- ]neighbou?rhood search|\bLNS\b|search system|discovery system", re.I)
-NO_NOVELTY = re.compile(r"(?i:no\s+novelty\s+claim|does\s+not\s+(assert|claim)\s+(a\s+|any\s+)?new\s+"
-                        r"(general\s+)?(method|construction|theorem)|(^|[.!]\s+)(this\s+is\s+)?not\s+a\s+new\s+"
-                        r"(method|construction))")
+NO_NOVELTY = re.compile(r"(?im:no\s+novelty\s+claim|(does|do)\s+not\s+(assert|claim)\s+(a\s+|any\s+)?new\s+"
+                        r"(general\s+)?(method|construction|theorem)\b|(?:(?<=^)|(?<=[.!?]\s)|(?<=^[-#*]\s)|"
+                        r"(?<=^##\s))(this\s+is\s+)?not\s+a\s+new\s+(method|construction)\b)")
 WEAK_LINK = re.compile(r"/programs([/#?]|$)|_LOG\.md|RUN_LOG|UEBERSICHT|/runs?([/#?]|$)|\.log$", re.I)
 REPO_ROOT = re.compile(r"^https?://github\.com/[^/\s]+/[^/\s]+/?$")
 

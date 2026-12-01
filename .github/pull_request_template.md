@@ -7,5 +7,5 @@ Affiliation:
 ORCID: 
 
 <!-- What does this pull request add? The arrays, how they were built and what they improve.
-     No need to state that you followed the rules or to paste local check results: the check verifies
-     both and posts its own report. -->
+     No need to state that you followed the rules or to paste local check results: the checks verify
+     the arrays and post their own report. -->

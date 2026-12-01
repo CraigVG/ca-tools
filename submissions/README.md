@@ -192,7 +192,8 @@ a `new` link that is already a reference or points to run logs, or a
 HOW.md that disclaims novelty. If a hint fits, change `builds_on` to the
 id it names and push; a claim without `new` needs no review. The label
 confirms what the maintainer read: a later push sets it aside, and he
-reviews the claims again.
+reviews the claims again (to confirm again, he removes the label and
+adds it back).
 
 For every claim, the check reads the array, confirms it has N rows
 and k columns with symbols in range, puts it in canonical form
