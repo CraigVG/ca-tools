@@ -35,7 +35,8 @@ Extension invocations (wall-clock bounded; exact final `N` can vary slightly acr
 ./caext3 CA_367_3_338_4.txt                3 4 338  5   396  5  600 y_t3v4k343    0 4 0.3  90
 ./caext3 CA_367_3_338_4.txt                3 4 338 12   399 12  600 y_t3v4k350    0 4 0.3 120
 ./caext3 table/arrays/CA_485_3_155_5.txt   3 5 155  1   570  1 1300 t3v5k156_s1   0 4 0.3  40
-./caext3 table/arrays/CA_769_3_775_5.txt   3 5 775  1   830  1 1300 t3v5k776_s1   0 4 0.3  60
+gunzip -c table/arrays/CA_769_3_775_5.txt.gz > CA_769_3_775_5.txt   # stored gzipped (over 1 MiB)
+./caext3 CA_769_3_775_5.txt                3 5 775  1   830  1 1300 t3v5k776_s1   0 4 0.3  60
 ./caext3 CA_774_3_776_5.txt                3 5 776  1   804  1  660 x_t3v5k777    0 4 0.3 150
 ./caext3 table/arrays/CA_4414_4_20_6.txt   4 6  20  1  5600  6 1500 t4v6k21_s6    0 4 0.3  60
 ./caext3 table/arrays/CA_7195_4_39_6.txt   4 6  39  1  8441  1  420 s_t4v6k40     0 4 0.3  40
