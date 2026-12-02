@@ -48,7 +48,7 @@ sys.path.insert(0, os.path.join(REPO, "table"))
 from ca_table import counted  # noqa: E402  (the one definition of the counted rows)
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import builds_on  # noqa: E402  (references.csv and the builds_on field)
-import provenance  # noqa: E402  (HOW.md, named constructions, no Torres-Jimenez bases)
+import provenance  # noqa: E402  (HOW.md, named constructions, no withdrawn bases)
 
 CLAIMS_HEADER = ["t", "v", "k", "N", "file", "source_detail", "construction",
                  "builds_on", "credit", "notes"]
@@ -419,7 +419,7 @@ def read_table_array(table_dir, name, v):
 def similar_known(rows, v, ctx):
     """Known arrays with the same N, k and v whose fingerprint equals this
     array's: arrays on file in the table, and the arrays withdrawn on
-    2026-10-27 (table/withdrawn_fingerprints.csv) and the Torres-Jimenez arrays of the CAs package
+    2026-10-27 (table/withdrawn_fingerprints.csv) and the related data sets of the CAs package
     (table/tj_fingerprints.csv). Returns a list of texts."""
     n, k = len(rows), len(rows[0])
     cand_table = [m for m in ctx["manifest"] if int(m["v"]) == v and int(m["k"]) == k and int(m["N"]) == n]
@@ -444,6 +444,24 @@ def similar_known(rows, v, ctx):
     checked = "compared by fingerprint with %d known arrays of the same N, k and v" % (
         len(cand_table) + len(cand_wd))
     return found, checked
+
+
+def replacement_text(manifest, t, v, k, n):
+    """Where to start instead of a withdrawn array of N rows: the smallest array on file in the
+    table with the same t and v, at least k columns and at most n rows."""
+    best = None
+    for m in manifest:
+        if int(m["t"]) != t or int(m["v"]) != v or int(m["k"]) < k or int(m["N"]) > n:
+            continue
+        key = (int(m["N"]), int(m["k"]))
+        if best is None or key < best[0]:
+            best = (key, m["file"])
+    if best is None:
+        return ("The table has no array on file at this size yet, so a new construction of "
+                "CA(%d; %d, %d, %d) is welcome." % (n, t, k, v))
+    (bn, bk), f = best
+    return ("The table has a replacement on file, table/arrays/%s (CA(%d; %d, %d, %d)); start from "
+            "that one instead." % (f, bn, t, bk, v))
 
 
 def load_withdrawn_fp(table_dir):
@@ -887,9 +905,10 @@ def check_claim(cl, ctx, deadline):
         cl["similar_checked"] = checked
         tj = [x for x in found if x.startswith("withdrawn array ")]
         if tj:
-            raise ClaimError("this array is the same as a Torres-Jimenez array up to row, column and "
-                             "symbol permutations (%s); his arrays may not be submitted, as ingredients, "
-                             "starts or copies (submissions/README.md, rule 6)" % "; ".join(tj))
+            raise ClaimError("this array is the same as a withdrawn array up to row, column and "
+                             "symbol permutations (%s). Withdrawn arrays can't be submitted or used as "
+                             "a start or an ingredient (submissions/README.md, rule 6). %s"
+                             % ("; ".join(tj), replacement_text(ctx["manifest"], t, v, k, len(rows))))
 
         # table comparison (done before verification so the report has it
         # even when verification fails)

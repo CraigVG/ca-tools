@@ -13,11 +13,11 @@ needs:
                      commands, with seeds and settings for a search
    Submissions opened before the rule are listed in submissions/HOW_EXEMPT.txt.
 2. A named construction in every claim: "unknown" (or empty) is refused.
-3. No Torres-Jimenez array as a base. The arrays withdrawn on 2026-10-27 and the Torres-Jimenez
-   arrays of the CAs package (TJ2level_CAs, CAEX_CAs, TJcat) may not be ingredients or starts:
+3. No withdrawn array as a base. The arrays withdrawn on 2026-10-27 and the related data sets
+   of the CAs package (TJ2level_CAs, CAEX_CAs, TJcat) may not be ingredients or starts:
    a claim is refused when its builds_on names his array repository (web-tj), when its text names
    one of those data sets or arrays, or when the array is the same as one of them up to row,
-   column and symbol permutations (fingerprint). His published METHODS (for example the CA
+   column and symbol permutations (fingerprint). Published METHODS (for example the CA
    Extender, caex-tjaa2021) stay allowed, credited as methods.
 
 Standard library only. Used by check_submission.py, check_certificates.py and
@@ -104,7 +104,7 @@ NAMED = re.compile(r"construction of |orthogonal array|hash family|cyclotom|pale
 
 
 def tj_codes():
-    """The names of the Torres-Jimenez arrays (ca<N>.<t>.<v>.<k>) from the two fingerprint lists."""
+    """The names of the withdrawn arrays (ca<N>.<t>.<v>.<k>) from the two fingerprint lists."""
     codes = set()
     for name in ("withdrawn_fingerprints.csv", "tj_fingerprints.csv"):
         path = os.path.join(REPO, "table", name)
@@ -119,30 +119,34 @@ _CODES = None
 
 
 def tj_text_problem(raw):
-    """A refusal text when a claim's fields name a Torres-Jimenez array or his repository as a base."""
+    """A refusal text when a claim's fields name a withdrawn array or its repository as a base."""
     global _CODES
     if _CODES is None:
         _CODES = tj_codes()
     ids = [x.strip() for x in (raw.get("builds_on") or "").split(";")]
     if TJ_REPO_ID in ids:
-        return ("builds_on names web-tj, the Torres-Jimenez array repository: arrays of Torres-Jimenez "
-                "may not be ingredients or starts (withdrawn 2026-10-27; submissions/README.md, rule 6)")
+        return ("builds_on names web-tj, an array repository whose arrays were withdrawn from the table "
+                "on 2026-10-27: withdrawn arrays can't be used as a start or an ingredient "
+                "(submissions/README.md, rule 6). Each withdrawn size has a replacement or is open; "
+                "see table/withdrawn_files.csv and the table at that size")
     # source_detail and construction say what the array was built from; notes may compare with
     # his sizes ("replaces the TJcat entry ..."), which is allowed
     text = " ".join(raw.get(k) or "" for k in ("source_detail", "construction"))
     m = TJ_DATA.search(text)
     if m:
-        return ("the claim names %r, a Torres-Jimenez data set: his arrays may not be ingredients or "
-                "starts (submissions/README.md, rule 6)" % m.group(0))
+        return ("the claim names %r, a data set of withdrawn arrays: withdrawn arrays can't be used as a "
+                "start or an ingredient (submissions/README.md, rule 6). Start from the table's array "
+                "at that size instead" % m.group(0))
     found = sorted(c for c in set(re.findall(r"ca\d+\.\d+\.\d+\.\d+", text)) if c in _CODES)
     if found:
-        return ("the claim names %s, a Torres-Jimenez array: his arrays may not be ingredients or "
-                "starts (submissions/README.md, rule 6)" % ", ".join(found))
+        return ("the claim names %s, a withdrawn array: withdrawn arrays can't be used as a start or an "
+                "ingredient (submissions/README.md, rule 6). Start from the table's array at that size "
+                "instead" % ", ".join(found))
     return None
 
 
 def load_tj_fingerprints(table_dir):
-    """Fingerprints of the withdrawn files and of the Torres-Jimenez arrays of the CAs package."""
+    """Fingerprints of the withdrawn files and of the related data sets of the CAs package."""
     out = []
     for name in ("withdrawn_fingerprints.csv", "tj_fingerprints.csv"):
         path = os.path.join(table_dir, name)

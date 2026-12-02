@@ -10,6 +10,33 @@ published at https://coveringarraytools.org, built by
 `tools/build_site.py` and deployed by `.github/workflows/site.yml`
 after every change to `main`.
 
+## Before you start: a short checklist
+
+Read this first, or have your AI assistant read it. Each line is a
+rule the check enforces or a reason a pull request is sent back.
+
+- Fill in `Name:`, `Email:` and `Affiliation:` in the pull request
+  text, for a real person (rule 5). An AI system can be named
+  alongside a person, never instead of one.
+- Add one folder, `submissions/<slug>/`, with `claims.csv`, the array
+  files and `HOW.md`, and change nothing else (rule 7).
+- In `HOW.md`, name every starting array or ingredient and who made
+  it, and give the recipe or program that rebuilds your arrays.
+- In `builds_on`, cite the published method you followed, even if you
+  worked it out on your own, and carry over the citations of any
+  table array you started from. Write `new` only for a method that is
+  truly new.
+- Arrays over 1 MiB are stored in `table/arrays/` gzipped
+  (`CA_N_t_k_v.txt.gz`). If your recipe starts from one, name the
+  `.gz` file and add `gunzip -c table/arrays/<file>.gz > <file>` first.
+- Don't start from or include the arrays withdrawn from the table
+  (`../table/withdrawn_files.csv`). The check refuses them (rule 6),
+  and the table has a replacement at almost every withdrawn size.
+- Submit each array file as plain text of at most 50 MiB. A larger
+  array goes in a public deposit (see "Which route to use").
+- Run the check on your own machine before opening the pull request
+  (see "Checking locally before you submit").
+
 ## What the table covers
 
 The table records covering arrays of strength 2 to 6 with at most 25
@@ -764,7 +791,7 @@ exactly as above: the check fetches your branch as data, reports on
 the pull request, and the rows are added after merge. Nothing needs
 write access to your fork.
 
-## Rules (since 2026-10-31; rules 1 and 6 as of 2026-11-04, rule 7 as of 2026-11-07, rule 8 as of 2026-11-30)
+## Rules (since 2026-10-31; rules 1 and 6 as of 2026-11-04, rule 6 renamed 2026-12-02, rule 7 as of 2026-11-07, rule 8 as of 2026-11-30)
 
 1. Say how the arrays were built, so they can be rebuilt: `HOW.md`
    (above, "How it was built") with the construction, what it was
@@ -809,17 +836,20 @@ write access to your fork.
    A name that is not the person's own breaks this rule, and its credit
    is corrected or removed when that comes to light.
 
-6. No Torres-Jimenez arrays. The arrays withdrawn on 2026-10-27
-   (`../table/withdrawn_files.csv`) and the Torres-Jimenez arrays of
-   the CAs package (`TJ2level_CAs`, `CAEX_CAs`, `TJcat`) may not be
-   submitted, as copies, ingredients or starts. The check refuses a
-   claim whose `builds_on` names his array repository (`web-tj`),
-   whose text names one of those data sets or arrays, or whose array
-   is the same as one of them up to row, column and symbol
-   permutations (`../table/withdrawn_fingerprints.csv`,
-   `../table/tj_fingerprints.csv`, fingerprints only). His published
-   methods, such as the CA Extender (`caex-tjaa2021`), may be used and
-   are credited as methods.
+6. No withdrawn arrays. The arrays withdrawn from the table on
+   2026-10-27 (`../table/withdrawn_files.csv`), and the related data
+   sets of the CAs package (`TJ2level_CAs`, `CAEX_CAs`, `TJcat`), may
+   not be submitted, as copies, ingredients or starts. Almost every
+   withdrawn size now has a replacement array in the table, so start
+   from the table's array at that size instead. The check refuses a
+   claim whose `builds_on` names the withdrawn repository (`web-tj`),
+   whose text names one of those data sets or arrays, or whose array is
+   the same as one of them up to row, column and symbol permutations
+   (`../table/withdrawn_fingerprints.csv`,
+   `../table/tj_fingerprints.csv`, fingerprints only), and the refusal
+   names the replacement on file when there is one. Published methods,
+   such as the CA Extender (`caex-tjaa2021`), may be used and are
+   credited as methods.
 7. Arrays and certificates only. A pull request adds one submission
    directory and nothing else. Pull requests that change code, tests,
    workflows or documents are closed unmerged, whatever their merit.

@@ -1431,6 +1431,17 @@ def resolves(doc, ref):
 PLAIN = re.compile(r"(?<![\w/.`-])((?:\.\./)?(?:table|tools|submissions|results|r|docs)/[A-Za-z0-9_./-]*[A-Za-z0-9_-]\.(?:md|csv|py|R|c|txt|yml|rda|html)(?:\.gz)?)(?![\w/])")
 
 
+def gz_hint(doc, ref):
+    """For a path that does not exist but whose .gz does (arrays over 1 MiB are stored gzipped in
+    table/arrays), the fix to add to the message."""
+    ref = ref.split("#", 1)[0].rstrip("/")
+    if ref.endswith(".txt") and resolves(doc, ref + ".gz"):
+        name = ref.rsplit("/", 1)[-1]
+        return ("; it is stored compressed as %s.gz (arrays over 1 MiB are kept gzipped), so name that "
+                "file and add `gunzip -c %s.gz > %s` to the recipe first" % (name, ref, name))
+    return ""
+
+
 def check_links():
     for doc in tracked_markdown():
         text = open(doc, encoding="utf-8").read()
@@ -1439,7 +1450,7 @@ def check_links():
             if re.match(r"^[a-z]+:", ref) or ref.startswith("#"):
                 continue
             if not resolves(doc, ref):
-                problem("%s: link to %s, which does not exist" % (doc, ref))
+                problem("%s: link to %s, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
         for m in CODE.finditer(text):
             ref = m.group(1)
             if not PATHLIKE.match(ref) or not ref.startswith(TOPDIRS):
@@ -1447,11 +1458,11 @@ def check_links():
             if "<" in ref or "*" in ref:
                 continue
             if not resolves(doc, ref):
-                problem("%s: names `%s`, which does not exist" % (doc, ref))
+                problem("%s: names `%s`, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
         for m in PLAIN.finditer(text):
             ref = m.group(1)
             if not resolves(doc, ref):
-                problem("%s: names %s, which does not exist" % (doc, ref))
+                problem("%s: names %s, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
 
 
 def main():
