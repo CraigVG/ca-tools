@@ -227,7 +227,7 @@ dl.szd{display:grid;grid-template-columns:11em 1fr;gap:0;margin:0}dl.szd dt{colo
 #lookup .in{grid-template-columns:repeat(12,minmax(0,1fr))}#lookup .in>div{grid-column:1/span 8;padding-left:0}#lookup .in>form{grid-column:9/span 4}
 @media (min-width:901px){.wrapw .blk{margin-left:-42px}.wrapw .bl{margin-left:0}}
 @media (max-width:900px){:root{--side:16px}}
-.ans.hit{animation:hit 1.1s ease}@keyframes hit{0%{background:#9fcdb1;box-shadow:0 0 0 3px #5fa77d}100%{background:var(--soft);box-shadow:0 0 0 0 transparent}}
+.ans.hit{animation:hit 1.1s ease}:target{scroll-margin-top:90px;animation:tgt 4s ease-out}@keyframes tgt{0%,45%{background:#fff1a8;box-shadow:0 0 0 8px #fff1a8}100%{background:transparent;box-shadow:0 0 0 0 transparent}}.fbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff8d6;border:1px solid #e8d27a;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:.95rem}.fbar[hidden]{display:none}.fbar button{font:inherit;font-size:.9rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.fbar.hit{animation:hit 1.1s ease}.chips a.q{font-size:.85rem;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:-4px}@keyframes hit{0%{background:#9fcdb1;box-shadow:0 0 0 3px #5fa77d}100%{background:var(--soft);box-shadow:0 0 0 0 transparent}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nf{max-width:60rem;margin:0 auto;padding:60px var(--side);text-align:center}.nf h1{font-size:3rem;margin:0 0 10px}
 .tumble{display:flex;justify-content:center;gap:4px;margin:0 0 30px}.tumble i{display:block;width:34px;height:34px;border-radius:5px;background:#b9dcc6}
@@ -474,9 +474,17 @@ def year_of(r, rid=""):
 
 KHASH = ("<script>(function(){var m=location.hash.match(/^#k=(\\d+)$/);if(!m)return;var k=+m[1],rs=document.querySelectorAll('table.lg tbody tr[id^=k]');"
          "for(var i=0;i<rs.length;i++){var p=rs[i].cells[0].textContent.replace(/,/g,'').split(' to '),a=+p[0],b=+(p[1]||p[0]);if(k>=a&&k<=b){rs[i].classList.add('hit');rs[i].scrollIntoView({block:'center'});break}}})()</script>"
-         "<script>(function(){var bs=document.querySelectorAll('.chips button'),rs=document.querySelectorAll('table.lg tbody tr'),n=document.getElementById('fn');if(!n)return;"
-         "bs.forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f'),c=0;bs.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});"
-         "rs.forEach(function(r){var on=(' '+r.getAttribute('data-f')+' ').indexOf(' '+f+' ')>=0;r.hidden=!on;if(on)c++});n.textContent=f=='all'?'':c+(c==1?' size':' sizes')})})})()</script>")
+         "<script>(function(){var bs=document.querySelectorAll('.chips button'),rs=document.querySelectorAll('table.lg tbody tr'),n=document.getElementById('fn'),"
+         "bar=document.getElementById('fbar'),bt=document.getElementById('fbt');if(!n)return;"
+         "var L={arr:'with an array on file',ver:'that are verified',opt:'that are optimal',new:'new since the first release on 23 August 2026'};"
+         "function setF(f,show){var c=0;bs.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-f')===f?'true':'false')});"
+         "rs.forEach(function(r){var on=(' '+r.getAttribute('data-f')+' ').indexOf(' '+f+' ')>=0;r.hidden=!on;if(on)c++});n.textContent='';"
+         "if(f=='all'){bar.hidden=true;if(location.hash=='#new')history.replaceState(null,'',location.pathname)}else{bar.hidden=false;"
+         "bt.innerHTML='Showing <b>'+c+(c==1?' size':' sizes')+'</b> '+L[f]+(c?'.':'. There are none yet for this t and v.');"
+         "if(show){bar.scrollIntoView({block:'center'});bar.classList.remove('hit');void bar.offsetWidth;bar.classList.add('hit')}}}"
+         "bs.forEach(function(b){b.addEventListener('click',function(){setF(b.getAttribute('data-f'),false)})});"
+         "document.getElementById('fball').addEventListener('click',function(){setF('all',false)});"
+         "function fromHash(){if(location.hash=='#new')setF('new',true)}fromHash();window.addEventListener('hashchange',fromHash)})()</script>")
 COUNTER = '<script data-goatcounter="https://coveringarraytools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
 TIER_WORD = {"VERIFIED": "verified", "CITED": "cited", "SCREENED": "screened", "DISPUTED": "disputed", "FAILED_PENDING_RECHECK": "failed, pending recheck"}
 SOURCE_NAME = {"S1": "Colbourn's tables", "S4": "NIST covering array library", "S5": "Dwyer CA_Database", "S6": "CAs R package data"}
@@ -883,7 +891,7 @@ def main():
             '<main class=wrapw>%s%s%s<div class=key>%s<span>tile: k reached, sizes, verified sizes, optimal sizes, month of last change</span></div></main>'
             '<aside class=panel id=panel role=dialog aria-labelledby=pt><div class=hd><span id=pl></span><button class=x id=px onclick="closeP()" aria-label="Close summary">&times;</button></div>'
             '<h2 class=big id=pt tabindex=-1></h2><p class=nm id=pn></p><dl><dt>sizes</dt><dd id=p0></dd><dt>verified</dt><dd id=p1></dd><dt>optimal</dt><dd id=p2></dd>'
-            '<dt><a href="%s#new-since-the-first-release">new since the first release</a></dt><dd id=p3></dd><dt>columns covered</dt><dd id=p4></dd><dt>first size</dt><dd id=p5></dd></dl><a class=go id=pgo></a></aside>') % (
+            '<dt><a id=p3a href="%s#new-since-the-first-release">new since the first release</a></dt><dd id=p3></dd><dt>columns covered</dt><dd id=p4></dd><dt>first size</dt><dd id=p5></dd></dl><a class=go id=pgo></a></aside>') % (
         format(nrows, ","), format(nver, ","), format(narr, ","), format(nopt, ","),
         block(main_ts, list(range(2, 14)), "alphabets 2 to 13"), block(main_ts, list(range(14, 26)), "alphabets 14 to 25"),
         block(hi_ts, [2], "binary, strengths 7 to 10") if hi_ts else "",
@@ -894,7 +902,7 @@ def main():
               "document.getElementById('pl').textContent='last change '+s[7];document.getElementById('pt').textContent='t='+p[0]+' v='+p[1];"
               "document.getElementById('pn').textContent='Strength '+p[0]+' covering arrays on '+p[1]+' symbols';"
               "document.getElementById('p0').textContent=fmt(s[0]);document.getElementById('p1').textContent=fmt(s[1]);document.getElementById('p2').textContent=fmt(s[2]);"
-              "document.getElementById('p3').textContent=fmt(s[3]);document.getElementById('p4').textContent=s[8]+' to '+fmt(s[4]);"
+              "document.getElementById('p3').textContent=fmt(s[3]);document.getElementById('p3a').href=c.p+'#new';document.getElementById('p4').textContent=s[8]+' to '+fmt(s[4]);"
               "document.getElementById('p5').textContent='CA('+fmt(s[5])+'; '+p[0]+', '+s[6]+', '+p[1]+')';var g=document.getElementById('pgo');g.href=c.p;g.textContent='Open t='+p[0]+' v='+p[1];"
               "document.getElementById('panel').classList.add('open');document.getElementById('pt').focus()}"
               "var last=null;function closeP(){if(last)last.focus();cur=null;document.getElementById('panel').classList.remove('open');document.querySelectorAll('.el.sel').forEach(function(e){e.classList.remove('sel')})}"
@@ -1054,7 +1062,7 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                     h("cphf/t%d/q%d/" % (cf["t"], cf["q"])), E(cf["family"]), ('<span class=sub>%s</span>' % E(array_by_text(R, x["cert_row"]))) if R.credit_of(x["cert_row"]) else "")
             trs.append('<tr id="k%d" class="%s" data-f="%s"><td class=n>%s</td><td class="n big">%s</td><td class=n>%s</td><td class=n>%s</td><td>%s</td>'
                        '<td class=rb>%s</td><td>%s%s</td><td class=a>%s</td></tr>' % (
-                           x["k1"], "closed" if x["closed"] else "", " ".join(["all"] + (["arr"] if (x["sha"] or x["cert"] or x["ccert"]) else []) + (["ver"] if x["verified"] else []) + (["opt"] if x["opt_from"] is not None else [])), kr, format(x["N"], ","), lbt,
+                           x["k1"], "closed" if x["closed"] else "", " ".join(["all"] + (["arr"] if (x["sha"] or x["cert"] or x["ccert"]) else []) + (["ver"] if x["verified"] else []) + (["opt"] if x["opt_from"] is not None else []) + (["new"] if x["new"] else [])), kr, format(x["N"], ","), lbt,
                            gpt, status, rbh,
                            con_h, ('<span class=sub>builds on %s</span>' % bo) if bo else "", arr))
         body = ('<div class=pageh><div class=in><div><p class=crumb><a href="%s">Table</a> / t=%d v=%d</p><h1>t=%d v=%d</h1>'
@@ -1063,11 +1071,12 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
                 '<div class=stats><div><b class=num>%d</b><span>sizes</span></div><div><b class=num>%d</b><span>verified</span></div>'
                 '<div><b class=num>%d</b><span>optimal</span></div><div><b class=num>%d</b><span><a href="%s">new since the first release</a></span></div>'
                 '<div><b class=num>%s</b><span>last change</span></div></div>'
-                '<main class=wrapw><div class=chips role=group aria-label="Show"><span class=l>Show</span><button type=button data-f=all aria-pressed=true>All sizes</button><button type=button data-f=arr aria-pressed=false>With an array on file</button><button type=button data-f=ver aria-pressed=false>Verified</button><button type=button data-f=opt aria-pressed=false>Optimal</button><span class=mute id=fn aria-live=polite></span></div>'
+                '<main class=wrapw><div class=chips role=group aria-label="Show"><span class=l>Show</span><button type=button data-f=all aria-pressed=true>All sizes</button><button type=button data-f=arr aria-pressed=false>With an array on file</button><button type=button data-f=ver aria-pressed=false>Verified</button><button type=button data-f=opt aria-pressed=false>Optimal</button><button type=button data-f=new aria-pressed=false>New since the first release</button><a class=q href="%s" title="What counts as new">?</a><span class=mute id=fn aria-live=polite></span></div>'
+                '<div class=fbar id=fbar hidden><span id=fbt></span><button type=button id=fball>Show all sizes</button></div>'
                 '<table class=lg><thead><tr><th class=n>k</th><th class=n>best N</th><th class=n>lower bound</th><th class=n>gap</th><th>status</th>'
                 '<th>earliest known source</th><th>construction</th><th>array</th></tr></thead><tbody>%s</tbody></table></main>') % (
             h(""), t, v, t, v, t, v, format(c["kmax"], ","), REPO_URL, rule_p(t, v, c, h), h("t%d/v%d.json" % (t, v)), h("t%d/v%d.csv" % (t, v)), DOI,
-            len(c["rungs"]), c["nver"], c["nopt"], c["nnew"], h("learn/") + "#new-since-the-first-release", c["last"], "".join(trs))
+            len(c["rungs"]), c["nver"], c["nopt"], c["nnew"], "#new", c["last"], h("learn/") + "#new-since-the-first-release", "".join(trs))
         cld = json.dumps({"@context": "https://schema.org", "@type": "Dataset",
                           "name": "CAN(t, k, v) best known covering array sizes, t=%d v=%d" % (t, v),
                           "description": "Best known sizes N of covering arrays CA(N; %d, k, %d) for k up to %s, with proven lower bounds, credit, construction and the sha256 of each stored array." % (t, v, format(c["kmax"], ",")),
