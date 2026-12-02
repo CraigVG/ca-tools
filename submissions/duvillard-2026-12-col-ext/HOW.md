@@ -1,6 +1,6 @@
 # How these arrays were built
 
-Author: Chris Duvillard
+Author: Christophe Duvillard
 Affiliation: Independent researcher
 AI tools used: yes (an AI coding agent wrote the C extension solver, screened candidate table rungs, ran the search, and checked the arrays).
 
