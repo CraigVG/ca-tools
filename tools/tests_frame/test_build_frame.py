@@ -733,6 +733,50 @@ def test_guarantee():
           "with warn (table-page), a break is a ::warning:: line and not a problem")
 
 
+def test_submission_paths():
+    """consistency.py check_links: in a submission folder a path ca-tools never had is the contributor's
+    and is not reported; a ca-tools file that was removed, and table/ paths, still are"""
+    import subprocess
+    import consistency as cc
+    here = os.getcwd()
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            os.chdir(d)
+            g = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+            subprocess.run(["git", "init", "-q"], check=True)
+            os.makedirs("tools")
+            open("tools/old.py", "w").write("")
+            subprocess.run(g + ["add", "-A"], check=True)
+            subprocess.run(g + ["commit", "-q", "-m", "a"], check=True)
+            os.remove("tools/old.py")
+            os.makedirs("submissions/x")
+            os.makedirs("docs")
+            open("submissions/x/HOW.md", "w").write(
+                "Program: `tools/theirs.py` and `tools/old.py`, then run tools/theirs2.py OUT.\n"
+                "Start: `table/arrays/CA_9_2_3_2.txt`.\n")
+            open("docs/A.md", "w").write("See `tools/theirs.py`.\n")
+            subprocess.run(g + ["add", "-A"], check=True)
+            subprocess.run(g + ["commit", "-q", "-m", "b"], check=True)
+            cc._history.clear()
+            del cc.problems[:]
+            cc.check_links()
+            got = list(cc.problems)
+        finally:
+            os.chdir(here)
+            cc._history.clear()
+            del cc.problems[:]
+    def has(s):
+        return any(s in p for p in got)
+    check(not has("submissions/x/HOW.md: names `tools/theirs.py`"),
+          "a submission naming a file of its own repository (never in ca-tools) is not reported")
+    check(not has("tools/theirs2.py"), "the same holds for a plain path in a recipe")
+    check(has("submissions/x/HOW.md: names `tools/old.py`"),
+          "a submission naming a ca-tools file that was removed is still reported")
+    check(has("submissions/x/HOW.md: names `table/arrays/CA_9_2_3_2.txt`"),
+          "a missing table/ path in a submission is still reported")
+    check(has("docs/A.md: names `tools/theirs.py`"), "outside submissions every missing path is reported")
+
+
 def main():
     for fn in (test_guarantee, test_fuse_chain, test_derive_chain, test_tier_of_weakest_and_ties, test_equal_is_row,
                test_disputed_excluded, test_retracted_excluded, test_steps, test_ids_stable, test_prev_id, test_past_range_fuse_only,
@@ -741,7 +785,7 @@ def main():
                test_label_with_colon_and_comma, test_add1, test_add1_t3, test_add1_chain_cut_sound,
                test_add1_ingredient_tier, test_ci_checks, test_add1_scope, test_colbourn_add1_rows,
                test_get_from_tied_verified, test_withdrawn_fixture, test_live_withdrawn_list,
-               test_get, test_constant_rows_csv, test_text_and_check):
+               test_get, test_constant_rows_csv, test_text_and_check, test_submission_paths):
         fn()
     print("%d passed, %d failed" % (RESULTS["pass"], RESULTS["fail"]))
     return 1 if RESULTS["fail"] else 0
