@@ -6,8 +6,8 @@
 # claim, what suggests a known method, so the submitter can change builds_on at once; a pull request
 # without `new` passes. The maintainer's own pull requests are exempt: he is the reviewer.
 #
-# Read-only, like verify-submission.yml: the tool and the table come from the base commit, and the pull
-# request is fetched with plain git and only read as data. The report goes to the job summary and the log.
+# Read-only, like verify-submission.yml: the tool and the table come from the base branch as it is when
+# the run starts, and the pull request is fetched with plain git and only read as data. The report goes to the job summary and the log.
 # A pull request runs its own copy of this file, so like verify-submission.yml its verdict is not trusted on
 # its own: a pull request that changes anything outside submissions/<slug>/ already fails there.
 #
@@ -47,11 +47,11 @@ jobs:
         run: |
           echo "Pull request by the maintainer, who reviews his own methods: exempt." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Check out the tools and table (base commit of the pull request)
+      - name: Check out the tools and table (current tip of the base branch)
         if: env.ASSOC != 'OWNER'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.ref }}
           path: base
           persist-credentials: false
 

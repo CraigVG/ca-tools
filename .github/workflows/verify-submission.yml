@@ -3,7 +3,9 @@
 # Runs on pull requests that touch submissions/**, with the pull_request
 # event and read-only access (GitHub disables pull_request_target on public
 # repositories from 2 December 2026). The tools, the verifier and the table
-# come from the base commit of the pull request (checkout "base"); the pull
+# come from the base branch as it is when the run starts (checkout "base"),
+# not from the commit the pull request was opened on, which GitHub does not
+# move forward when the pull request is pushed to; the pull
 # request is fetched with plain git from refs/pull/<n>/head into "pr" and
 # only read as data. Pull requests from first-time contributors wait for a
 # maintainer to approve the run.
@@ -62,10 +64,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
-      - name: Check out the tools and table (base commit of the pull request)
+      - name: Check out the tools and table (current tip of the base branch)
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.ref }}
           path: base
           persist-credentials: false
 

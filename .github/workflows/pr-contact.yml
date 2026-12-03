@@ -7,7 +7,7 @@
 # maintainer's own pull requests are exempt; his details are in CITATION.cff.
 #
 # The pull request text is passed through an environment variable and read as data only;
-# the tool comes from the base commit.
+# the tool comes from the base branch as it is when the run starts.
 
 name: Contact details
 
@@ -24,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check out the tools (base commit of the pull request)
+      - name: Check out the tools (current tip of the base branch)
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.ref }}
           persist-credentials: false
 
       - name: Name, email and affiliation in the pull request text
