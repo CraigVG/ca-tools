@@ -1431,6 +1431,58 @@ def resolves(doc, ref):
 PLAIN = re.compile(r"(?<![\w/.`-])((?:\.\./)?(?:table|tools|submissions|results|r|docs)/[A-Za-z0-9_./-]*[A-Za-z0-9_-]\.(?:md|csv|py|R|c|txt|yml|rda|html)(?:\.gz)?)(?![\w/])")
 
 
+# A submission's HOW.md can name files of two repositories: ca-tools (a starting array, a ca-tools tool
+# in the recipe) and the contributor's own (their program and data, after its link). ca-tools never
+# runs or reads the contributor's files, so a missing path there is not ours to report. Paths under
+# table/, submissions/ and ../ can only mean ca-tools and are always checked. Any other missing path
+# in a submission folder is reported only if ca-tools has had that file at some time, so a renamed or
+# removed ca-tools tool is still caught. Without full history (a shallow clone) every missing path
+# is reported, as before.
+ALWAYS_OURS = ("table/", "submissions/", "../")
+MAYBE_THEIRS = tuple(d for d in TOPDIRS if d not in ALWAYS_OURS)
+_history = {}
+
+
+def _full_history():
+    if "shallow" not in _history:
+        try:
+            out = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], capture_output=True,
+                                 text=True, check=True).stdout.strip()
+            _history["shallow"] = out != "false"
+        except Exception:
+            _history["shallow"] = True
+    return not _history["shallow"]
+
+
+def ever_in_ca_tools(path):
+    """True if ca-tools has had this file at some time (or if that cannot be told)."""
+    if not _full_history():
+        return True
+    if path not in _history:
+        try:
+            out = subprocess.run(["git", "rev-list", "-1", "HEAD", "--", path], capture_output=True,
+                                 text=True, check=True).stdout.strip()
+            _history[path] = bool(out)
+        except Exception:
+            _history[path] = True
+    return _history[path]
+
+
+def report_missing(doc, ref):
+    """Whether a path that does not resolve is a problem (see the note above ALWAYS_OURS)."""
+    ref = ref.split("#", 1)[0].rstrip("/")
+    if not doc.startswith("submissions/") or not ref.startswith(MAYBE_THEIRS):
+        return True
+    base = os.path.dirname(doc)
+    while True:
+        cand = os.path.normpath(os.path.join(base, ref))
+        if not cand.startswith("..") and ever_in_ca_tools(cand):
+            return True
+        if not base:
+            return False
+        base = os.path.dirname(base)
+
+
 def gz_hint(doc, ref):
     """For a path that does not exist but whose .gz does (arrays over 1 MiB are stored gzipped in
     table/arrays), the fix to add to the message."""
@@ -1449,7 +1501,7 @@ def check_links():
             ref = m.group(1)
             if re.match(r"^[a-z]+:", ref) or ref.startswith("#"):
                 continue
-            if not resolves(doc, ref):
+            if not resolves(doc, ref) and report_missing(doc, ref):
                 problem("%s: link to %s, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
         for m in CODE.finditer(text):
             ref = m.group(1)
@@ -1457,11 +1509,11 @@ def check_links():
                 continue
             if "<" in ref or "*" in ref:
                 continue
-            if not resolves(doc, ref):
+            if not resolves(doc, ref) and report_missing(doc, ref):
                 problem("%s: names `%s`, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
         for m in PLAIN.finditer(text):
             ref = m.group(1)
-            if not resolves(doc, ref):
+            if not resolves(doc, ref) and report_missing(doc, ref):
                 problem("%s: names %s, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
 
 
