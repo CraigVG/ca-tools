@@ -17,9 +17,9 @@ binary arrays at strengths 7 to 10, and up to 100,000 columns
 Counts as of 2026-12-02, the latest entry date in the table:
 
 - rows: 16,855 (CITED 13,982, VERIFIED 2,710, SCREENED 157, FAILED_PENDING_RECHECK 3, DISPUTED 3)
-- arrays on file: 1,746 (769 equal the best-known size for their parameters at entry, 890 are smaller than the November 2024 snapshot's recorded best, 3 are larger than a snapshot value that has a DISPUTED row, 8 are larger than the best known size at entry, entered through the submission check, 76 are screened, not verified in full)
+- arrays on file: 1,649 (760 equal the best-known size for their parameters at entry, 806 are smaller than the November 2024 snapshot's recorded best, 1 is larger than a snapshot value that has a DISPUTED row, 8 are larger than the best known size at entry, entered through the submission check, 74 are screened, not verified in full)
 - VERIFIED rows by how they were checked: direct 2,190, certificate 268, certificate + fusing 2, construction certificate 250
-- VERIFIED rows without a stored array: 1,013 (S4 143, S5 100, S6 139, S7 621, S8 10), 345 of them above the best known size; 10 identified by their family, array not hashed
+- VERIFIED rows without a stored array: 1,108 (S4 143, S5 100, S6 141, S7 714, S8 10), 378 of them above the best known size; 10 identified by their family, array not hashed
 - against the frozen tables at their 13,641 points, the lookups over CITED and VERIFIED rows give a smaller N at 2,610 and more columns at 2,611, and a worse value at 0
 - rows whose N is above 2^31 - 1, the largest 32-bit integer (so table/ca_table.R reads N as numeric): 847
 - frame file `ca_frame.csv`: 9,816 lines, 618 of them derived; add1 is in the working of 248 derived lines (28 at t = 3), and 158 workings mix two kinds of step; get is none on 0 VERIFIED row lines (arrays the table cannot point to), and 835 CITED row lines take get from a VERIFIED row tied at their step
