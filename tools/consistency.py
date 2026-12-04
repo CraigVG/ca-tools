@@ -65,6 +65,11 @@ EXTERNAL = "table/EXTERNAL.csv"
 EXTERNAL_HEADER = ["sha256", "t", "v", "k", "N", "bytes", "location", "status",
                    "source_detail", "verify_stamp"]
 EXTERNAL_HOSTS = ("zenodo.org", "github.com", "objects.githubusercontent.com")
+CPHF_FAM = "table/cphf_families"
+CPHF_FAM_LIST = "table/cphf_families/CPHF_FAMILIES.csv"
+CPHF_FAM_HEADER = ["file", "t", "v", "k", "N", "family", "sha256", "family_sha256", "expansion", "array_sha256",
+                   "relation", "check"]
+CPHF_RELATION = re.compile(r"^rows( symbols \d+>\d+(,\d+>\d+)*)?$")
 CERT_HEADER = ["file", "t", "v", "k", "N", "family", "sha256", "array_sha256", "check", "family_sha256",
                "expansion"]
 README = "table/README.md"
@@ -816,6 +821,88 @@ def check_certificates(rows):
                         % (TABLE, r["tier"], r["t"], r["v"], r["k"], r["N"], CERT_LIST))
 
 
+def check_cphf_families(rows):
+    """table/cphf_families/ (since 2026-12, CONVENTIONS.md section 7): covering perfect hash families read
+    back from arrays the table stores. Every file is listed and every listing's file is there with its
+    sha256; the family has the listed shape and family_sha256; its expansion rule gives the listed N and v;
+    the relation is "rows" or "rows symbols a>b,..." (a renaming of all q symbols); the listing names a
+    VERIFIED or SCREENED row with the same t, v, k, N and array_sha256 that has no certificate of its own;
+    no family or array is listed twice. That the expansion has the array's rows is checked by
+    tools/cphf/readback.py verify when a listing is made, not here (the arrays may be in a deposit)."""
+    import hashlib
+    if not os.path.isdir(CPHF_FAM):
+        return
+    if not os.path.exists(CPHF_FAM_LIST):
+        problem("%s/ has no CPHF_FAMILIES.csv" % CPHF_FAM)
+        return
+    fams = list(csv.DictReader(open(CPHF_FAM_LIST, newline="", encoding="utf-8")))
+    with open(CPHF_FAM_LIST, newline="", encoding="utf-8") as f:
+        head = next(csv.reader(f), [])
+    if head != CPHF_FAM_HEADER:
+        problem("%s: header differs from %s" % (CPHF_FAM_LIST, ",".join(CPHF_FAM_HEADER)))
+        return
+    files = set(os.listdir(CPHF_FAM)) - {"CPHF_FAMILIES.csv"}
+    listed = collections.Counter(c["file"] for c in fams)
+    for f in sorted(files - set(listed)):
+        problem("%s/%s is not listed in %s" % (CPHF_FAM, f, CPHF_FAM_LIST))
+    for f, n in listed.items():
+        if n > 1:
+            problem("%s: %s is listed %d times" % (CPHF_FAM_LIST, f, n))
+    certs = list(csv.DictReader(open(CERT_LIST, newline="", encoding="utf-8"))) if os.path.exists(CERT_LIST) else []
+    seen_fam = {}
+    seen_arr = collections.Counter(c["array_sha256"] for c in fams)
+    for c in fams:
+        where = "%s: %s" % (CPHF_FAM_LIST, c["file"])
+        path = os.path.join(CPHF_FAM, c["file"])
+        if not os.path.exists(path):
+            problem("%s is listed but not in %s/" % (where, CPHF_FAM))
+            continue
+        if hashlib.sha256(open(path, "rb").read()).hexdigest() != c["sha256"]:
+            problem("%s does not have the listed sha256" % where)
+        if not HEX64.match(c["array_sha256"] or ""):
+            problem("%s: array_sha256 is not 64 hex digits" % where)
+        if seen_arr[c["array_sha256"]] > 1:
+            problem("%s: its array is listed more than once" % where)
+        m = re.match(r"^CPHF\((\d+); (\d+), (\d+), (\d+)\)$", c["family"])
+        if not m:
+            problem("%s: family %r not readable" % (where, c["family"][:40]))
+            continue
+        n, k, q, t = (int(x) for x in m.groups())
+        if (str(k), str(t)) != (c["k"], c["t"]):
+            problem("%s: family %s does not match k = %s, t = %s" % (where, c["family"], c["k"], c["t"]))
+        try:
+            fsha, fn, fk, _ = cphf_cert.family_identity(path, q, t)
+            if (fn, fk) != (n, k):
+                problem("%s is a %d x %d family, listed as %s" % (where, fn, fk, c["family"]))
+            if fsha != c["family_sha256"]:
+                problem("%s: family_sha256 is not the hash of its cphf1 serialization" % where)
+            if fsha in seen_fam:
+                problem("%s: the same family is listed as %s" % (where, seen_fam[fsha]))
+            seen_fam[fsha] = c["file"]
+            if c["expansion"] not in ("smc-1", "smc-1-affine"):
+                problem("%s: expansion %r is not smc-1 or smc-1-affine" % (where, c["expansion"]))
+            else:
+                N, v = cphf_cert.expansion_runs(c["expansion"], n, q, t)
+                if (str(N), str(v)) != (c["N"], c["v"]):
+                    problem("%s: expansion %s gives N=%d, v=%d, listed N=%s, v=%s"
+                            % (where, c["expansion"], N, v, c["N"], c["v"]))
+        except (cphf_cert.CertError, OSError, UnicodeDecodeError) as e:
+            problem("%s: %s" % (where, e))
+        rel = c["relation"]
+        if not CPHF_RELATION.match(rel):
+            problem("%s: relation %r is not 'rows' or 'rows symbols a>b,...'" % (where, rel))
+        elif rel != "rows":
+            pairs = [tuple(int(x) for x in p.split(">")) for p in rel.split(" symbols ")[1].split(",")]
+            if sorted(a for a, _ in pairs) != list(range(q)) or sorted(b for _, b in pairs) != list(range(q)):
+                problem("%s: the symbol renaming is not a permutation of 0..%d" % (where, q - 1))
+        match = [r for r in rows if r["tier"] in ("VERIFIED", "SCREENED")
+                 and (r["t"], r["v"], r["k"], r["N"], r["array_sha256"]) == (c["t"], c["v"], c["k"], c["N"], c["array_sha256"])]
+        if not match:
+            problem("%s has no VERIFIED or SCREENED row with the same t, v, k, N and array_sha256" % where)
+        elif any(cert_matches(x, r) for r in match for x in certs):
+            problem("%s: its row already has a certificate in %s" % (where, CERT_LIST))
+
+
 def cert_code_changed(base):
     """True when tools/construction_cert.py or ca_verify.c differs between git revision base and the working tree,
     or when that cannot be told"""
@@ -1550,6 +1637,7 @@ def main():
     check_frame_veto(rows, "--guarantee-warn" in args)
     nabove, _ = check_above_rule(rows, old_count)
     check_certificates(rows)
+    check_cphf_families(rows)
     base = args[args.index("--base") + 1] if "--base" in args and args.index("--base") + 1 < len(args) else None
     check_constructions(rows, man, full=bool(base) and cert_code_changed(base))
     check_builds_on(rows)

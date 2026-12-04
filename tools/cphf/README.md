@@ -581,3 +581,18 @@ completion by an exact pass, and the checker. The
 existence bound the strength 5 and 6 rows of the table are compared with is
 that of Colbourn, Lanus and Sarkar (Des. Codes Cryptogr. 86 (2018) 907-937,
 doi:10.1007/s10623-017-0369-x).
+
+## Read-back (readback.py, since 2026-12-03)
+
+Many arrays in the table are the plain expansion (smc-1 or smc-1-affine) of a covering perfect hash
+family whose file the table never received. `readback.py read` recovers such a family from the array: the
+runs of one family row, with the zero run (and the constant runs when affine), form a t-dimensional
+subspace of GF(q)^k, so the array's rows split into these subspaces and a basis of each is a family row.
+Any basis gives an equivalent family. `readback.py verify` expands a family by its own code (not
+cphfcheck) and compares the result with the array as a multiset of rows; a family goes into
+`table/cphf_families/` only when it verifies (CONVENTIONS.md section 7). An array written in another
+coding of GF(q) is read with `--poly` and stored in the Conway coding with `--to-conway`; the listing then
+records the symbol renaming. Arrays that are not plain expansions (a family over another field, rows
+added or removed afterwards) are refused, and their families have to come from their builders.
+Tests: `tests/test_readback.py` (families of table/certificates shuffled and read back, verify's
+expansion against cphfcheck expand, refusals of altered arrays and of the wrong rule, another GF(9) coding).

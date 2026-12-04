@@ -107,6 +107,9 @@ every counted row at k' >= k). The columns (CONVENTIONS.md, section 7):
   lb_rule             the rule that proves it: R0 v^t, R2 fixing a symbol, R3 Kleitman-Spencer and
                       Katona, R5 a published value, and the others of tools/lower_bounds.py (THEOREMS)
   lb_reference        the reference ids (table/references.csv) behind the bound, separated by ';'
+  rebuild_from        where the table says how the array is made (row lines; since 2026-12): the covering
+                      perfect hash family held in table/certificates/ or table/cphf_families/, else the
+                      HOW.md of the submission the row came from, else empty; empty on a derived line
 
 Ids. Every row of ca_table.csv has one, t<t>-v<v>-k<k>-<n>, where n counts the rows at that point
 (t, v, k) in file order, starting at 1. As the table is append-only, an id never changes.
@@ -156,7 +159,7 @@ from ca_table import counted  # noqa: E402  (the one definition of the counted r
 FRAME_HEADER = ["t", "v", "k", "N", "basis", "tier", "id", "constant_rows", "constant_rows_basis",
                 "get", "get_ref", "construction", "family", "constructions_all", "ids_all", "prev_id",
                 "entered", "generated", "first_reached", "lb", "lb_rule", "lb_reference",
-                "earliest_known_source"]
+                "earliest_known_source", "rebuild_from"]
 GET_VALUES = ("file", "deposit", "url", "cas", "certificate", "construction", "none")
 BASIS_VALUES = ("row", "derived")
 CR_BASIS_VALUES = ("exact", "lower_bound", "inherited")
@@ -214,6 +217,9 @@ class Context:
         self.ext = {e["sha256"]: e for e in read_csv(os.path.join(table_dir, "EXTERNAL.csv"))}
         self.withdrawn = {w["sha256"] for w in read_csv(os.path.join(table_dir, "withdrawn_files.csv"))}
         self.certs = read_csv(os.path.join(table_dir, "certificates", "CERTIFICATES.csv"))
+        self.readback = {(c["t"], c["v"], c["k"], c["N"], c["array_sha256"]): c
+                         for c in read_csv(os.path.join(table_dir, "cphf_families", "CPHF_FAMILIES.csv"))}
+        self.slugs = priority.known_slugs(os.path.dirname(os.path.abspath(table_dir)))
         self.cons = read_csv(os.path.join(table_dir, "constructions", "CONSTRUCTIONS.csv"))
         self.cons_by_sha = {c["array_sha256"]: c for c in self.cons if c.get("array_sha256")}
         self.crx = {c["array_sha256"]: c for c in read_csv(os.path.join(table_dir, "constant_rows.csv"))}
@@ -243,6 +249,22 @@ class Context:
             elif not r["array_sha256"] and r.get("family_sha256") and r["family_sha256"] == c.get("family_sha256"):
                 return c
         return None
+
+    def rebuild_from(self, r):
+        """where the table says how the row's array is made (CONVENTIONS.md section 7, rebuild_from):
+        the family held in table/certificates or table/cphf_families, else the HOW.md of the submission
+        the row came from, else empty"""
+        c = self.cert_of(r)
+        if c is not None:
+            return "table/certificates/" + c["file"]
+        f = self.readback.get((r["t"], r["v"], r["k"], r["N"], r.get("array_sha256") or ""))
+        if f is not None and r.get("array_sha256"):
+            return "table/cphf_families/" + f["file"]
+        repo = os.path.dirname(os.path.abspath(self.dir))
+        for slug in priority.slugs_in(r.get("notes") or "", self.slugs):
+            if os.path.isfile(os.path.join(repo, "submissions", slug, "HOW.md")):
+                return "submissions/%s/HOW.md" % slug
+        return ""
 
     def get_of(self, r):
         """(get, get_ref) for one row"""
@@ -648,7 +670,7 @@ def build(table_dir):
                               works[0], "", ALL_SEP.join(works),
                               ";".join("+".join(ctx.ids[j] for j in working_rows(i, w)) for i, w in origins),
                               ctx.ids[prev[1]] if prev else "", max(r.get("entered") or "" for r in head),
-                              ctx.generated, "", ""])
+                              ctx.generated, "", "", ""])
                 continue
             tied = sorted((i for i in rtv if int(rows[i]["k"]) == k and int(rows[i]["N"]) == n), key=hkey)
             named = rows[tied[0]]
@@ -676,7 +698,8 @@ def build(table_dir):
             lines.append([str(t), str(v), str(k), str(n), "row", named["tier"], ctx.ids[tied[0]], crn, crb, get, ref,
                           construction_of(named), "", ALL_SEP.join(frame_label(rows[i], ctx.ids[i]) for i in tied),
                           ";".join(ctx.ids[i] for i in tied), ctx.ids[prev[1]] if prev else "",
-                          named.get("entered") or "", ctx.generated, ctx.ids[reach], eks])
+                          named.get("entered") or "", ctx.generated, ctx.ids[reach], eks,
+                          next((x for x in (ctx.rebuild_from(rows[i]) for i in tied) if x), "")])
             stats["get_" + get] += 1
         stats["colbourn_steps"] += len(colb_steps)
     fam_col, con_col = FRAME_HEADER.index("family"), FRAME_HEADER.index("construction")
@@ -687,7 +710,7 @@ def build(table_dir):
     import lower_bounds                               # the proven lower bound at the step (lb, lb_rule, lb_reference)
     for ln in lines:
         b, rule, ref, _ = lower_bounds.lower_bound(int(ln[0]), int(ln[2]), int(ln[1]))
-        ln[-1:-1] = [str(b), rule, ref]
+        ln[-2:-2] = [str(b), rule, ref]
     return lines, stats, ctx
 
 

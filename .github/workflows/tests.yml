@@ -145,6 +145,12 @@ jobs:
             run: python3 tools/cphf/tests/test_shards.py
           - name: CPHF fast progression (quick)
             run: python3 tools/cphf/tests/test_fastprog.py --quick
+          - name: CPHF read-back (tools/cphf/readback.py, table/cphf_families)
+            # readback.py uses numpy (update first: the package index can be stale)
+            run: |
+              sudo apt-get update -q > /dev/null
+              sudo apt-get install -y -q python3-numpy > /dev/null
+              python3 tools/cphf/tests/test_readback.py
           - name: derived.csv and frame regenerate byte for byte
             # the frame is compared with main as it was a day ago, so that the bot's commits (which start
             # no workflow) are covered too

@@ -294,6 +294,15 @@ Four columns will be added at the end of `table/ca_table.csv`:
   - certificate: rebuilt from a covering perfect hash family in `table/certificates/` with the command
     given in the frame file.
   - construction: rebuilt from a construction certificate in `table/constructions/`.
+- `table/cphf_families/` (since 2026-12) holds covering perfect hash families read back from arrays
+  the table already stores (in `table/arrays/` or a deposit), listed in `CPHF_FAMILIES.csv` with the
+  columns file, t, v, k, N, family, sha256, family_sha256, expansion, array_sha256, relation, check.
+  array_sha256 is the stored array's, and relation says how the family's expansion (the rule in
+  expansion, as in `table/certificates/`) gives it: "rows" when the two have the same rows in another
+  order, "rows symbols a>b ..." when they do after the symbols are renamed as listed (a family read in
+  another coding of GF(q) and stored in the Conway coding of tools/cphf/cphfcheck.c). A listing does
+  not change a row's get, credit or builds_on: the family is the builder's and was read back here
+  (`tools/cphf/readback.py read`). `tools/cphf/readback.py verify` checks a listing against its array.
   - none: no array is available from this table. All CITED rows, every row whose array file was
     withdrawn on 2026-10-27 (the files are listed in `table/withdrawn_files.csv`, and most of these
     rows say "array file not stored since 2026-10-27" in their notes), the three Torres-Jimenez rows of
@@ -330,7 +339,7 @@ row that reached the step's N, the rows of one snapshot entered on one day count
 on a derived line the row of the Colbourn-rule value it improves on), entered, and the date it was
 generated (the latest entry date in `ca_table.csv`, so an unchanged table gives the same file), and
 first_reached (on a row line the counted row with the earliest priority date of section 9 among the rows that
-reach the step's N at a width k' >= k, ties going to the earlier entry; empty on a derived line), and since 2026-11-28 lb, lb_rule and lb_reference (the proven lower bound at the line's own k, the rule that proves it and its reference ids, as in `table/lower_bounds.csv`; not a bound for the smaller k of the step, for which `table/lower_bounds.csv` gives every k up to the largest of the table and the frame). The five columns CAs
+reach the step's N at a width k' >= k, ties going to the earlier entry; empty on a derived line), and since 2026-11-28 lb, lb_rule and lb_reference (the proven lower bound at the line's own k, the rule that proves it and its reference ids, as in `table/lower_bounds.csv`; not a bound for the smaller k of the step, for which `table/lower_bounds.csv` gives every k up to the largest of the table and the frame), earliest_known_source (section 9), and since 2026-12 rebuild_from (on a row line, where the table says how the array is made: the family in `table/certificates/` or `table/cphf_families/` when the table holds one, else the HOW.md of the submission the row came from, else empty; empty on a derived line). The five columns CAs
 reads (t, v, k, N, construction) keep their names and meaning here too. It is generated, never edited
 by hand (`tools/build_frame.py`; after every merge to main, `tools/consistency.py` in table-page.yml
 compares it with a fresh build),
