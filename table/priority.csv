@@ -260,6 +260,7 @@ smolen-2026-11-wks-t6-k51-71,2026-11-28T23:32:13Z,pull_request,https://github.co
 smolen-2026-11-zerosum-t6,2026-11-28T23:25:27Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/96,
 smolen-2026-12-t5-signed-orbit,2026-12-05T02:29:00Z,pushed,commit 6e67cf56f155,
 smolen-2026-12-t6-orbit-cover,2026-12-01T18:01:46Z,pushed,commit 65c022cae03b,
+smolen-2026-12-t7-signed-orbit,2026-12-05T04:33:50Z,pushed,commit 859b787e6208,
 starter-lcdst2012,2012-03-31,paper,"doi:10.1016/j.disc.2011.10.026, Crossref published-print, month only, last day of the month used",
 tabu-n2004,2004-03-31,paper,"doi:10.1016/S0166-218X(03)00291-9, Crossref published-print, month only, last day of the month used",
 tabu-wc2009,2009-01-31,paper,"doi:10.1016/j.jspi.2008.05.020, Crossref published-print, month only, last day of the month used",
