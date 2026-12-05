@@ -6,7 +6,7 @@ Cells (both smaller than the table at commit `35de174ce89b4c3ab5991b08f1dea1a899
 - `CA(20709376; 6, 18, 16)` (`885,522,432` bytes / `844.50 MiB` as canonical text; `ca_frame.csv`: `24137567` at `(6, 18, 16)`).
 - `CA(11640625; 5, 27, 25)` (`817,265,625` bytes / `779.41 MiB` as canonical text; `ca_frame.csv`: `14348903` at `(5, 27, 25)`).
 
-Both files exceed the 50 MiB limit per file, so they are named in `external.csv` and kept as attachments of a GitHub release of our repository (`lin2d-extern-2026-12`). In `ca-tools`, both arrays fit the exact `ca_count` plan (1 shard, 4 threads, <= 2.25 GiB RAM), so neither is merely SCREENED. No claim of priority or improved asymptotics for `CAN(t, q + 2, q)` is made; the statements apply to these two cells.
+Both files exceed the 50 MiB limit per file, so they are named in `external.csv` and kept on Zenodo (doi:10.5281/zenodo.24857967; the GitHub release `lin2d-extern-2026-12` of our repository stays as a mirror). In `ca-tools`, both arrays fit the exact `ca_count` plan (1 shard, 4 threads, <= 2.25 GiB RAM), so neither is merely SCREENED. No claim of priority or improved asymptotics for `CAN(t, q + 2, q)` is made; the statements apply to these two cells.
 
 Built from: nothing as starting arrays or ingredients (built from scratch over `GF(16)` and `GF(25)`; no table arrays used). Published foundations:
 - Bush (1952, `oa-bush1952`): orthogonal arrays `OA(q^t; t, q + 1, q)` by polynomial evaluation over `GF(q)`.
@@ -24,7 +24,7 @@ Program: Repository https://github.com/Justus42/covering-arrays-theory pinned at
 - Commands (each prints `uncovered pairs = 0` for `M(R)` and writes canonical form directly):
   - `python3 phase7_lift.py --q 16 --reps R_q16_lin_m316.txt --check-m --t 6 --out CA_20709376_6_18_16.txt` (SHA-256 `d3434f138db8aaf300de6fa2a026fdb2014c84c93d8fee3358c6b76d70972f93`)
   - `python3 phase7_lift.py --q 25 --reps R_q25_lin_m745.txt --check-m --t 5 --out CA_11640625_5_27_25.txt` (SHA-256 `5603a35e39af6e9da895b05c52d57d802a9621165a801d952f7fece167f14726`)
-- Deposit: https://github.com/Justus42/covering-arrays-theory/releases/tag/lin2d-extern-2026-12
+- Deposit: Zenodo, https://doi.org/10.5281/zenodo.24857967 (since 5 December 2026; the GitHub release lin2d-extern-2026-12 stays as a mirror)
 
 AI tools used: yes
 Extent of AI use: The mathematical analysis, the Python scripts, the verification runs, and the text of this submission were produced by AI systems (Gemini via Antigravity, with independent review by Claude; the representative list family was originally found by Codex in 3D, transferred to 2D by Gemini, and proved generally by Codex). The submitter has no formal training in combinatorics. He directed the project, approved each step, and takes responsibility for the submission.
