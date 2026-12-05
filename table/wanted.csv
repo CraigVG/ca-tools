@@ -5424,9 +5424,9 @@ t,v,k,best_N,smallest_array_N,proven_floor,status
 4,3,7,123,123,100,beat_best
 4,3,8,127,127,111,beat_best
 4,3,9,135,135,111,beat_best
-4,3,11,159,300,120,array_above_best
-4,3,12,189,300,126,array_above_best
-4,3,13,212,300,135,array_above_best
+4,3,11,156,156,120,beat_best
+4,3,12,168,168,126,beat_best
+4,3,13,195,195,135,beat_best
 4,3,15,231,300,135,array_above_best
 4,3,16,237,300,135,array_above_best
 4,3,17,237,300,135,array_above_best
