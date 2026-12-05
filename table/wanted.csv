@@ -5493,10 +5493,10 @@ t,v,k,best_N,smallest_array_N,proven_floor,status
 4,3,230,687,687,153,beat_best
 4,3,272,813,813,162,beat_best
 4,3,278,831,831,162,beat_best
-4,3,433,868,1051,162,array_above_best
-4,3,487,974,1051,180,array_above_best
-4,3,499,999,1051,180,array_above_best
-4,3,523,1026,1051,180,array_above_best
+4,3,433,868,868,162,beat_best
+4,3,487,974,974,180,beat_best
+4,3,499,999,1046,180,array_above_best
+4,3,523,1026,1046,180,array_above_best
 4,3,1051,1051,1051,189,beat_best
 4,3,1069,1069,1069,189,beat_best
 4,3,1087,1087,1087,189,beat_best
