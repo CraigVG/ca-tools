@@ -21,15 +21,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Consistency (and append-only against the target branch)
-        # compare with the commit the pull request branched from (the merge base of
-        # the checked-out commit and the base branch), never with a newer main: rows
-        # that main gained after the branch was cut are not rows the PR removed
+      - name: Bring in the current base branch (pull requests)
+        # GitHub's prepared merge of a pull request (refs/pull/<n>/merge) can be built on an
+        # old tip of the base branch, and reruns and reopening keep it. Merge the base branch
+        # as it is now, so the checks run the current tools on what the merge would give today.
+        if: github.event_name == 'pull_request'
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
-          if [ -n "$PR_BASE" ]; then
-            base=$(git merge-base HEAD "$PR_BASE" 2>/dev/null || echo "$PR_BASE")
+          git fetch -q origin "$BASE_REF"
+          git rev-parse FETCH_HEAD > "$RUNNER_TEMP/base_tip"
+          if ! git -c user.name=ci -c user.email=ci@localhost merge -q --no-edit FETCH_HEAD; then
+            echo "The pull request does not merge cleanly with the current $BASE_REF." >&2
+            exit 1
+          fi
+          echo "base branch $BASE_REF at $(cat "$RUNNER_TEMP/base_tip")"
+      - name: Consistency (and append-only against the target branch)
+        # a pull request: compare with the current tip of the base branch, which the step above
+        # merged in, so the comparison holds exactly the pull request's own changes; a branch
+        # push: compare with where it left main
+        run: |
+          if [ -f "$RUNNER_TEMP/base_tip" ]; then
+            base=$(cat "$RUNNER_TEMP/base_tip")
           else
             base=$(git merge-base HEAD origin/main)
           fi
