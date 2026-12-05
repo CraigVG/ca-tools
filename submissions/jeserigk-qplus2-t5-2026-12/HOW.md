@@ -18,7 +18,7 @@ Program: Repository https://github.com/Justus42/covering-arrays-theory pinned at
 - Representative list: https://github.com/Justus42/covering-arrays-theory/blob/452be3c935f9f691c27dfd7326a89bd2fde63c78/data/phase8_linear2d/R_q16_lin_m316.txt
 - Coset lifter: https://github.com/Justus42/covering-arrays-theory/blob/452be3c935f9f691c27dfd7326a89bd2fde63c78/scripts/phase7_lift.py, with the finite field module https://github.com/Justus42/covering-arrays-theory/blob/452be3c935f9f691c27dfd7326a89bd2fde63c78/scripts/gen_general_tqv.py in the same directory
 - Command: `python3 phase7_lift.py --q 16 --reps R_q16_lin_m316.txt --check-m --t 5 --out CA_1294336_5_18_16.txt` (prints `uncovered pairs = 0` for `M(R)`; output SHA-256 `fdccb49f04a7d3a615720bdc004e28d35245b918aec3e6c54222fb886ada3118`, already in canonical form)
-- Deposit: https://github.com/Justus42/covering-arrays-theory/releases/tag/p8-pilot-lin316-2026-12
+- Deposit: Zenodo, https://doi.org/10.5281/zenodo.24857967 (since 5 December 2026; the GitHub release p8-pilot-lin316-2026-12 stays as a mirror)
 
 AI tools used: yes
 Extent of AI use: The mathematical analysis, the Python scripts, the verification runs, and the text of this submission were produced by AI systems (Gemini, Claude, Codex, and Antigravity). The list was found by Codex (a three-dimensional version) and transferred to this model by Gemini; Claude rebuilt and checked it. The submitter has no formal training in combinatorics. He directed the project, approved each step, and takes responsibility for the submission.
