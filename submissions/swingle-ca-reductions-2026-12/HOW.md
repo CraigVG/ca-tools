@@ -41,13 +41,13 @@ The 1,620-row starting array uses the construction in
 [Covering arrays from surjections over finite abelian groups](https://github.com/chrispbsmolen/ca-tools/blob/d89d7bcc46729e1b04be2a377ab5494c38dca798/submissions/ozbudak-potapov-2026-11/HOW.md)
 by Ferruh Ozbudak and Vladimir N. Potapov.
 
-Program: The reducer is `labs/algo-lab/projects/covering_arrays/ca_fast_reduce.c` in
-Scott Swingle's lab workspace (SHA-256 `1cabe025d0c30bdc9eb6b7004f62ce07dd6277f35a4041f4be7cdb788d63d182`). The search below
-requires a copy of that source. From the pinned ca-tools checkout,
+Program: The reducer is `ca_fast_reduce.c`, published at
+https://gist.github.com/biobootloader/a93121682a016091fbd73eb0378d7238
+(SHA-256 `1cabe025d0c30bdc9eb6b7004f62ce07dd6277f35a4041f4be7cdb788d63d182`). Download it, then from the pinned ca-tools checkout,
 build the reducer and run it on the table starting file:
 
 ```sh
-gcc -O3 -march=native -fopenmp -o ca_fast_reduce /path/to/ca_fast_reduce.c -lm
+gcc -O3 -march=native -fopenmp -o ca_fast_reduce ca_fast_reduce.c -lm
 nice -n 10 ./ca_fast_reduce table/arrays/START.txt T V 0 60 3 OUT START_N
 ```
 
