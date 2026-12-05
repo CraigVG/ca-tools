@@ -34,8 +34,8 @@ a { color: inherit; }
 @media (max-width: 480px) { body { font-size:15px; } table { font-size:.82rem; } th, td { padding:.25rem .2rem; } }
 </style></head><body><main>
 <h1>Sizes that follow by published constructions</h1>
-<p>Each line is a size that follows from the <a href="index.html">counted table</a> (cited and verified entries) by a published construction, and is smaller than the counted value at that point. These are computed sizes, not arrays in hand; the counted table does not include them. The list is recomputed from scratch on every change by <a href="https://github.com/chrispbsmolen/ca-tools/blob/main/tools/derive_table.py">tools/derive_table.py</a> and checked line by line, independently of that program, by tools/consistency.py. Every ingredient is written CAN(t,k,v)=N, the value of the lookup (counted or derived) at that point, so each line can be followed back to table entries. Stair-step as in the table: a line (t, v, k, N) gives N for up to k columns. 1181 lines, 2026-12-05.</p>
-<p>Past the baseline's column range (k = 20,000 at strength 2, 10,000 above), the table holds only arrays added to it, so the same constructions are also evaluated at a fixed ladder of widths up to k = 100,000 (543 lines). Where the table has no entry that wide, the counted column reads <i>none</i>: the line is the smallest size these constructions give from the table, a yardstick for any array added there, not a survey of the literature.</p>
+<p>Each line is a size that follows from the <a href="index.html">counted table</a> (cited and verified entries) by a published construction, and is smaller than the counted value at that point. These are computed sizes, not arrays in hand; the counted table does not include them. The list is recomputed from scratch on every change by <a href="https://github.com/chrispbsmolen/ca-tools/blob/main/tools/derive_table.py">tools/derive_table.py</a> and checked line by line, independently of that program, by tools/consistency.py. Every ingredient is written CAN(t,k,v)=N, the value of the lookup (counted or derived) at that point, so each line can be followed back to table entries. Stair-step as in the table: a line (t, v, k, N) gives N for up to k columns. 1192 lines, 2026-12-05.</p>
+<p>Past the baseline's column range (k = 20,000 at strength 2, 10,000 above), the table holds only arrays added to it, so the same constructions are also evaluated at a fixed ladder of widths up to k = 100,000 (547 lines). Where the table has no entry that wide, the counted column reads <i>none</i>: the line is the smallest size these constructions give from the table, a yardstick for any array added there, not a survey of the literature.</p>
 <p>Constructions: <b>fuse</b> fusing symbols (Colbourn, Kéri, Rivas Soriano, Schlage-Puchta 2010, Lemma 3.1); <b>derive</b> deriving a strength (CKRS 2010, (7)); <b>add1</b> adding one column (CKRS 2010, Theorem 3.2); <b>comp</b> composition (CKRS 2010, (3)); <b>CK</b> Chateauneuf-Kreher doubling (Cohen, Colbourn, Ling 2008, Thm 2); <b>CMTW34</b> Colbourn, Martirosyan, Trung, Walker 2006, Thm 3.4; <b>kRoux</b> k-ary Roux (CMTW 2006, Thm 3.3; DCAN values of Yin 2003); <b>PCT</b> Power CT (Colbourn and Zhou 2012, Thm 2.1 with Lemma 2.4; Colbourn and Torres-Jimenez 2013); <b>DP2</b> direct product (Colbourn and Torres-Jimenez 2013, Cor 4.3); <b>OD</b> ordered design (Cohen, Colbourn, Ling 2008, Construction 1); <b>SM</b> Shokri and Moura (J. Combin. Des. 2025).</p>
 <details class=sub><summary>t = 2, v = 3 (7)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
 <tr><td class=n>10840</td><td class=n>40</td><td class=n>41</td><td class=n>2.44%</td><td>DP2</td><td class=ev>CAN(2,52,3)=18 + CAN(2,209,3)=24 - 2</td></tr>
@@ -925,7 +925,8 @@ a { color: inherit; }
 <tr><td class=n>50000</td><td class=n>103995738</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,37,19)=4952179 - 1), q=37, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>153517518</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=31 x (CAN(5,31,19)=4952179 - 1), q=31, e=4, p=0</td></tr>
 </tbody></table></details>
-<details class=sub><summary>t = 5, v = 20 (14)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<details class=sub><summary>t = 5, v = 20 (16)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<tr><td class=n>27</td><td class=n>11640615</td><td class=n>12687420</td><td class=n>8.25%</td><td>fuse</td><td class=ev>CAN(5,27,21)=11640617 - 2x1</td></tr>
 <tr><td class=n>32</td><td class=n>12592839</td><td class=n>18817164</td><td class=n>33.08%</td><td>fuse</td><td class=ev>CAN(5,32,21)=12592841 - 2x1</td></tr>
 <tr><td class=n>48</td><td class=n>12872657</td><td class=n>19308977</td><td class=n>33.33%</td><td>fuse</td><td class=ev>CAN(5,48,21)=12872659 - 2x1</td></tr>
 <tr><td class=n>52</td><td class=n>19531215</td><td class=n>25185661</td><td class=n>22.45%</td><td>fuse</td><td class=ev>CAN(5,52,21)=19531217 - 2x1</td></tr>
@@ -938,10 +939,12 @@ a { color: inherit; }
 <tr><td class=n>10000</td><td class=n>109417457</td><td class=n>134723455</td><td class=n>18.78%</td><td>fuse</td><td class=ev>CAN(5,10000,21)=109417459 - 2x1</td></tr>
 <tr><td class=n>11000</td><td class=n>135163056</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,23,20)=6436337 - 1), q=23, e=3, p=0</td></tr>
 <tr><td class=n>15000</td><td class=n>184985913</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,25,20)=8808854 - 1), q=25, e=3, p=0</td></tr>
+<tr><td class=n>17500</td><td class=n>244452894</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,27,20)=11640615 - 1), q=27, e=3, p=0</td></tr>
 <tr><td class=n>30000</td><td class=n>264449598</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,32,20)=12592839 - 1), q=32, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>270325776</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,47,20)=12872657 - 1), q=47, e=3, p=0</td></tr>
 </tbody></table></details>
-<details class=sub><summary>t = 5, v = 21 (14)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<details class=sub><summary>t = 5, v = 21 (16)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<tr><td class=n>27</td><td class=n>11640617</td><td class=n>14348895</td><td class=n>18.87%</td><td>fuse</td><td class=ev>CAN(5,27,22)=11640619 - 2x1</td></tr>
 <tr><td class=n>32</td><td class=n>12592841</td><td class=n>19029161</td><td class=n>33.82%</td><td>fuse</td><td class=ev>CAN(5,32,22)=12592843 - 2x1</td></tr>
 <tr><td class=n>48</td><td class=n>12872659</td><td class=n>19308979</td><td class=n>33.33%</td><td>fuse</td><td class=ev>CAN(5,48,22)=12872661 - 2x1</td></tr>
 <tr><td class=n>52</td><td class=n>19531217</td><td class=n>25185663</td><td class=n>22.45%</td><td>fuse</td><td class=ev>CAN(5,52,22)=19531219 - 2x1</td></tr>
@@ -954,10 +957,12 @@ a { color: inherit; }
 <tr><td class=n>10000</td><td class=n>109417459</td><td class=n>135162739</td><td class=n>19.05%</td><td>fuse</td><td class=ev>CAN(5,10000,22)=109417461 - 2x1</td></tr>
 <tr><td class=n>11000</td><td class=n>135163098</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,23,21)=6436339 - 1), q=23, e=3, p=0</td></tr>
 <tr><td class=n>15000</td><td class=n>190862868</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,25,21)=9088709 - 1), q=25, e=3, p=0</td></tr>
+<tr><td class=n>17500</td><td class=n>244452936</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,27,21)=11640617 - 1), q=27, e=3, p=0</td></tr>
 <tr><td class=n>30000</td><td class=n>264449640</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,32,21)=12592841 - 1), q=32, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>270325818</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,47,21)=12872659 - 1), q=47, e=3, p=0</td></tr>
 </tbody></table></details>
-<details class=sub><summary>t = 5, v = 22 (13)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<details class=sub><summary>t = 5, v = 22 (15)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<tr><td class=n>27</td><td class=n>11640619</td><td class=n>14348897</td><td class=n>18.87%</td><td>fuse</td><td class=ev>CAN(5,27,23)=11640621 - 2x1</td></tr>
 <tr><td class=n>32</td><td class=n>12592843</td><td class=n>19029163</td><td class=n>33.82%</td><td>fuse</td><td class=ev>CAN(5,32,23)=12592845 - 2x1</td></tr>
 <tr><td class=n>48</td><td class=n>12872661</td><td class=n>19308981</td><td class=n>33.33%</td><td>fuse</td><td class=ev>CAN(5,48,23)=12872663 - 2x1</td></tr>
 <tr><td class=n>52</td><td class=n>19531219</td><td class=n>25185665</td><td class=n>22.45%</td><td>fuse</td><td class=ev>CAN(5,52,23)=19531221 - 2x1</td></tr>
@@ -969,10 +974,12 @@ a { color: inherit; }
 <tr><td class=n>10000</td><td class=n>109417461</td><td class=n>135162741</td><td class=n>19.05%</td><td>fuse</td><td class=ev>CAN(5,10000,23)=109417463 - 2x1</td></tr>
 <tr><td class=n>11000</td><td class=n>135163140</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,23,22)=6436341 - 1), q=23, e=3, p=0</td></tr>
 <tr><td class=n>15000</td><td class=n>196739907</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,25,22)=9368568 - 1), q=25, e=3, p=0</td></tr>
+<tr><td class=n>17500</td><td class=n>244452978</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,27,22)=11640619 - 1), q=27, e=3, p=0</td></tr>
 <tr><td class=n>30000</td><td class=n>264449682</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,32,22)=12592843 - 1), q=32, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>270325860</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,47,22)=12872661 - 1), q=47, e=3, p=0</td></tr>
 </tbody></table></details>
-<details class=sub><summary>t = 5, v = 23 (9)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<details class=sub><summary>t = 5, v = 23 (11)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<tr><td class=n>27</td><td class=n>11640621</td><td class=n>12872663</td><td class=n>9.57%</td><td>fuse</td><td class=ev>CAN(5,27,24)=11640623 - 2x1</td></tr>
 <tr><td class=n>32</td><td class=n>12592845</td><td class=n>12872663</td><td class=n>2.17%</td><td>derive</td><td class=ev>floor(CAN(6,33,23)=289635435 / 23)</td></tr>
 <tr><td class=n>52</td><td class=n>19531221</td><td class=n>25185667</td><td class=n>22.45%</td><td>fuse</td><td class=ev>CAN(5,52,24)=19531223 - 2x1</td></tr>
 <tr><td class=n>1005</td><td class=n>68365177</td><td class=n>109417463</td><td class=n>37.52%</td><td>add1</td><td class=ev>CAN(5,1004,23)=45054263 + 23x(23-1)xCAN(3,1003,23)=46069</td></tr>
@@ -980,10 +987,12 @@ a { color: inherit; }
 <tr><td class=n>4999</td><td class=n>96545131</td><td class=n>109417463</td><td class=n>11.76%</td><td>derive</td><td class=ev>floor(CAN(6,5000,23)=2220538013 / 23)</td></tr>
 <tr><td class=n>11000</td><td class=n>135163182</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,23,23)=6436343 - 1), q=23, e=3, p=0</td></tr>
 <tr><td class=n>15000</td><td class=n>205078020</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,25,23)=9765621 - 1), q=25, e=3, p=0</td></tr>
+<tr><td class=n>17500</td><td class=n>244453020</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,27,23)=11640621 - 1), q=27, e=3, p=0</td></tr>
 <tr><td class=n>30000</td><td class=n>264449724</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,32,23)=12592845 - 1), q=32, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>270325902</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,47,23)=12872663 - 1), q=47, e=3, p=0</td></tr>
 </tbody></table></details>
-<details class=sub><summary>t = 5, v = 24 (12)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<details class=sub><summary>t = 5, v = 24 (13)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<tr><td class=n>27</td><td class=n>11640623</td><td class=n>14249976</td><td class=n>18.31%</td><td>fuse</td><td class=ev>CAN(5,27,25)=11640625 - 2x1</td></tr>
 <tr><td class=n>36</td><td class=n>19140623</td><td class=n>28906223</td><td class=n>33.78%</td><td>fuse</td><td class=ev>CAN(5,36,25)=19140625 - 2x1</td></tr>
 <tr><td class=n>52</td><td class=n>19531223</td><td class=n>29296871</td><td class=n>33.33%</td><td>fuse</td><td class=ev>CAN(5,52,25)=19531225 - 2x1</td></tr>
 <tr><td class=n>536</td><td class=n>58593623</td><td class=n>67578023</td><td class=n>13.29%</td><td>fuse</td><td class=ev>CAN(5,536,25)=58593625 - 2x1</td></tr>
@@ -993,7 +1002,7 @@ a { color: inherit; }
 <tr><td class=n>4999</td><td class=n>146484359</td><td class=n>204349437</td><td class=n>28.32%</td><td>fuse</td><td class=ev>CAN(5,4999,25)=146484361 - 2x1</td></tr>
 <tr><td class=n>10000</td><td class=n>166015223</td><td class=n>205078062</td><td class=n>19.05%</td><td>fuse</td><td class=ev>CAN(5,10000,25)=166015225 - 2x1</td></tr>
 <tr><td class=n>15000</td><td class=n>205078062</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,25,24)=9765623 - 1), q=25, e=3, p=0</td></tr>
-<tr><td class=n>17500</td><td class=n>299249475</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,27,24)=14249976 - 1), q=27, e=3, p=0</td></tr>
+<tr><td class=n>17500</td><td class=n>244453062</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,27,24)=11640623 - 1), q=27, e=3, p=0</td></tr>
 <tr><td class=n>30000</td><td class=n>401953062</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,32,24)=19140623 - 1), q=32, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>410155662</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,47,24)=19531223 - 1), q=47, e=3, p=0</td></tr>
 </tbody></table></details>
@@ -1002,7 +1011,7 @@ a { color: inherit; }
 <tr><td class=n>2999</td><td class=n>126953113</td><td class=n>166015225</td><td class=n>23.53%</td><td>derive</td><td class=ev>floor(CAN(6,3000,25)=3173827825 / 25)</td></tr>
 <tr><td class=n>4999</td><td class=n>146484361</td><td class=n>166015225</td><td class=n>11.76%</td><td>derive</td><td class=ev>floor(CAN(6,5000,25)=3662109025 / 25)</td></tr>
 <tr><td class=n>15000</td><td class=n>205078104</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,25,25)=9765625 - 1), q=25, e=3, p=0</td></tr>
-<tr><td class=n>17500</td><td class=n>301326942</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,27,25)=14348903 - 1), q=27, e=3, p=0</td></tr>
+<tr><td class=n>17500</td><td class=n>244453104</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,27,25)=11640625 - 1), q=27, e=3, p=0</td></tr>
 <tr><td class=n>30000</td><td class=n>401953104</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,32,25)=19140625 - 1), q=32, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>410155704</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=21 x (CAN(5,47,25)=19531225 - 1), q=47, e=3, p=0</td></tr>
 </tbody></table></details>
@@ -1218,7 +1227,8 @@ a { color: inherit; }
 <tr><td class=n>60000</td><td class=n>725134392</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=31 x (CAN(6,41,13)=23391433 - 1), q=41, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>736644072</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=31 x (CAN(6,47,13)=23762713 - 1), q=47, e=3, p=0</td></tr>
 </tbody></table></details>
-<details class=sub><summary>t = 6, v = 14 (19)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<details class=sub><summary>t = 6, v = 14 (20)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<tr><td class=n>18</td><td class=n>20709372</td><td class=n>24137563</td><td class=n>14.20%</td><td>fuse</td><td class=ev>CAN(6,18,15)=20709374 - 2x1</td></tr>
 <tr><td class=n>25</td><td class=n>32505852</td><td class=n>50266092</td><td class=n>35.33%</td><td>fuse</td><td class=ev>CAN(6,25,15)=32505854 - 2x1</td></tr>
 <tr><td class=n>26</td><td class=n>46855275</td><td class=n>50331612</td><td class=n>6.91%</td><td>fuse</td><td class=ev>CAN(6,26,15)=46855277 - 2x1</td></tr>
 <tr><td class=n>237</td><td class=n>181918356</td><td class=n>189401468</td><td class=n>3.95%</td><td>add1</td><td class=ev>CAN(6,236,14)=134217612 + 14x(14-1)xCAN(4,235,14)=262092</td></tr>
@@ -1239,7 +1249,8 @@ a { color: inherit; }
 <tr><td class=n>70000</td><td class=n>2080374536</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=31 x (CAN(6,43,14)=67108857 - 1), q=43, e=3, p=0</td></tr>
 <tr><td class=n>100000</td><td class=n>2535455621</td><td class=n><i>none</i></td><td class=n></td><td>PCT</td><td class=ev>M=31 x (CAN(6,47,14)=81788892 - 1), q=47, e=3, p=0</td></tr>
 </tbody></table></details>
-<details class=sub><summary>t = 6, v = 15 (18)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<details class=sub><summary>t = 6, v = 15 (19)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
+<tr><td class=n>18</td><td class=n>20709374</td><td class=n>24137565</td><td class=n>14.20%</td><td>fuse</td><td class=ev>CAN(6,18,16)=20709376 - 2x1</td></tr>
 <tr><td class=n>25</td><td class=n>32505854</td><td class=n>50266094</td><td class=n>35.33%</td><td>fuse</td><td class=ev>CAN(6,25,16)=32505856 - 2x1</td></tr>
 <tr><td class=n>26</td><td class=n>46855277</td><td class=n>50331614</td><td class=n>6.91%</td><td>fuse</td><td class=ev>CAN(6,26,16)=46855279 - 2x1</td></tr>
 <tr><td class=n>237</td><td class=n>189257354</td><td class=n>193100429</td><td class=n>1.99%</td><td>add1</td><td class=ev>CAN(6,236,15)=134217614 + 15x(15-1)xCAN(4,235,15)=262094</td></tr>
@@ -1400,7 +1411,7 @@ a { color: inherit; }
 </tbody></table></details>
 <details class=sub><summary>t = 7, v = 2 (12)</summary><table><thead><tr><th>k</th><th>N</th><th>counted</th><th>gain</th><th>construction</th><th>arithmetic</th></tr></thead><tbody>
 <tr><td class=n>17</td><td class=n>414</td><td class=n>687</td><td class=n>39.74%</td><td>add1</td><td class=ev>CAN(7,16,2)=256 + 2x(2-1)xCAN(5,15,2)=79</td></tr>
-<tr><td class=n>18</td><td class=n>606</td><td class=n>687</td><td class=n>11.79%</td><td>add1</td><td class=ev>CAN(7,17,2)=414 + 2x(2-1)xCAN(5,16,2)=96</td></tr>
+<tr><td class=n>18</td><td class=n>582</td><td class=n>687</td><td class=n>15.28%</td><td>add1</td><td class=ev>CAN(7,17,2)=414 + 2x(2-1)xCAN(5,16,2)=84</td></tr>
 <tr><td class=n>20</td><td class=n>885</td><td class=n>906</td><td class=n>2.32%</td><td>add1</td><td class=ev>CAN(7,19,2)=687 + 2x(2-1)xCAN(5,18,2)=99</td></tr>
 <tr><td class=n>24</td><td class=n>1128</td><td class=n>4048</td><td class=n>72.13%</td><td>add1</td><td class=ev>CAN(7,23,2)=906 + 2x(2-1)xCAN(5,22,2)=111</td></tr>
 <tr><td class=n>25</td><td class=n>1356</td><td class=n>4600</td><td class=n>70.52%</td><td>add1</td><td class=ev>CAN(7,24,2)=1128 + 2x(2-1)xCAN(5,23,2)=114</td></tr>
