@@ -9,12 +9,13 @@ AI tools used: no
 
 Program: was built with an early prototype of the future function
 `cycshiftCA` of R package CAs; one will obtain these arrays via
-`cycshiftCA(t, k, v)`; the 6-level arrays are very large and are
-temporarily available at
-`https://www.data2intelligence.de/ColbournTables/CYCSHIFT6/<fn>`, where
+`cycshiftCA(t, k, v)`; the arrays are temporarily available at
+`https://www.data2intelligence.de/ColbournTables/CYCSHIFT/<fn>`, where
 `<fn>` is the file name, e.g., `ca24172.4.6043.6.txt`. They will be
 removed as soon as the function `cycshiftCA` becomes available in the R
-package CAs.
+package CAs. The six 3-level arrays are in this submission. The seven
+6-level arrays will follow once `cycshiftCA` is available. The files on the server
+start with a column of R row numbers; in the files here it is removed.
 
 The arrays have not been found in publications by the authors stated in
 the Colbourn tables. Based on personal communication with Charles
