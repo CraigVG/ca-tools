@@ -23,13 +23,13 @@ The table covers strengths 2 to 6 with at most 25 symbols, binary arrays at stre
 - [submissions/README.md](https://github.com/chrispbsmolen/ca-tools/blob/main/submissions/README.md): the file format, claims.csv, HOW.md and the rules. Open a pull request that adds a folder under submissions/. The check runs on the pull request.
 - An array that ties the best size enters as VERIFIED with the submitter's name. A smaller one becomes the new best known size. A larger checked array is recorded as verified but is not a record.
 - Arrays withdrawn from the table cannot be submitted or used as a start or an ingredient. The check compares every submission against them.
-- Before opening a pull request, check: Name, Email and Affiliation lines for a real person in the pull request text; one new folder under submissions/ and nothing else changed; HOW.md names every starting array and its maker and gives the recipe; builds_on cites the published method followed, even if found independently, and the citations of any table array used as a start; `new` only for a truly new method; arrays over 1 MiB are stored as table/arrays/CA_N_t_k_v.txt.gz, so a recipe gunzips them first; array files are plain text of at most 50 MiB; and python3 tools/check_submission.py submissions/<slug> passes locally.
+- Before opening a pull request, check: Name, Email and Affiliation lines for a real person in the pull request text; one new folder under submissions/ and nothing else changed; HOW.md names every starting array and its maker and gives the recipe; builds_on cites the published method followed, even if found independently, and the citations of any table array used as a start; `new` only for a truly new method; arrays over 1 MiB are stored as table/arrays/CA_N_t_k_v.txt.gz, so a recipe gunzips them first; array files are plain text of at most 50 MiB, and a larger array goes in a public deposit named in external.csv, preferably a Zenodo record since the table keeps no copy (a GitHub release is accepted); and python3 tools/check_submission.py submissions/<slug> passes locally.
 - The table takes arrays and certificates, not code.
 
 ## Rules for agents
 
 - A named person with an email and affiliation answers for every submission, never an AI alone.
-- HOW.md says how the arrays were built and has the line "AI tools used: yes" or "AI tools used: no". Naming the AI system is welcome. The line fills the table's ai_tools column from 2026-12-25 (CHANGES.md).
+- HOW.md says how the arrays were built and has the line "AI tools used: yes" or "AI tools used: no". Just yes or no. It is a record field like the others, and no explanation is needed. The line fills the table's ai_tools column from 2026-12-25 (CHANGES.md).
 - Submit only arrays the named person built or may submit, and credit whoever actually built each one.
 - Sizes and arrays from the table belong to the authors their rows name. Never present them as new results.
 - Read the tiers as written. A CITED size has no array here. A SCREENED array is not yet proven and does not count as best known. A size is optimal only where the best known size equals its proven floor and a checked array is on file.

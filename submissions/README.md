@@ -32,8 +32,13 @@ rule the check enforces or a reason a pull request is sent back.
 - Don't start from or include the arrays withdrawn from the table
   (`../table/withdrawn_files.csv`). The check refuses them (rule 6),
   and the table has a replacement at almost every withdrawn size.
+- In `HOW.md`, add the line `AI tools used: yes` or
+  `AI tools used: no`. It is a record field like the others; nothing
+  more is needed.
 - Submit each array file as plain text of at most 50 MiB. A larger
-  array goes in a public deposit (see "Which route to use").
+  array goes in a public deposit (see "Which route to use"). Zenodo is
+  the best home for it, since the table keeps no copy of a deposited
+  array; a GitHub release is also accepted.
 - Run the check on your own machine before opening the pull request
   (see "Checking locally before you submit").
 
@@ -161,7 +166,8 @@ arrays:
 
     AI tools used: yes, or no
 
-Which tools is not needed. The line fills the table's `ai_tools`
+Just yes or no. It is a record field like the others, and no
+explanation is needed. The line fills the table's `ai_tools`
 column (`../CHANGES.md`, from 2026-12-25). It is asked of submissions
 opened after 2026-11-24; the check does not fail a submission without
 it yet.
@@ -320,7 +326,11 @@ machine.
 An array too large for these limits can still enter the table. It stays
 in a public deposit, a Zenodo record or a GitHub release (the location
 must be on zenodo.org or github.com), and the submission names it in
-`submissions/<slug>/external.csv` instead of adding the file:
+`submissions/<slug>/external.csv` instead of adding the file.
+Zenodo is preferred. The table does not keep its own copy of a
+deposited array, so the array's home should be permanent, and a
+Zenodo record is. A GitHub release is accepted too. `external.csv`
+has these columns:
 
     t,v,k,N,location,sha256,source_detail,construction,builds_on,credit,notes
 
