@@ -753,7 +753,8 @@ def test_submission_paths():
             os.makedirs("docs")
             open("submissions/x/HOW.md", "w").write(
                 "Program: `tools/theirs.py` and `tools/old.py`, then run tools/theirs2.py OUT.\n"
-                "Start: `table/arrays/CA_9_2_3_2.txt`.\n")
+                "Start: `table/arrays/CA_9_2_3_2.txt`.\n"
+                "Run `./reduce table/arrays/START.txt T V` on table/arrays/FILE.txt.\n")
             open("docs/A.md", "w").write("See `tools/theirs.py`.\n")
             subprocess.run(g + ["add", "-A"], check=True)
             subprocess.run(g + ["commit", "-q", "-m", "b"], check=True)
@@ -775,6 +776,8 @@ def test_submission_paths():
     check(has("submissions/x/HOW.md: names `table/arrays/CA_9_2_3_2.txt`"),
           "a missing table/ path in a submission is still reported")
     check(has("docs/A.md: names `tools/theirs.py`"), "outside submissions every missing path is reported")
+    check(not has("START.txt") and not has("FILE.txt"),
+          "a placeholder under table/arrays/ (not a CA_N_t_k_v.txt name) is not reported")
 
 
 def main():

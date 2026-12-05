@@ -1570,6 +1570,19 @@ def report_missing(doc, ref):
         base = os.path.dirname(base)
 
 
+TABLE_ARRAY = re.compile(r"^CA_\d+_\d+_\d+_\d+(_[0-9a-f]+)?\.txt(\.gz)?$")
+
+
+def placeholder(ref):
+    """A missing path under table/arrays/ whose name is not a table file name (CA_N_t_k_v.txt) is a
+    placeholder in a recipe, such as table/arrays/START.txt, not a reference to a file."""
+    ref = ref.split("#", 1)[0].rstrip("/")
+    if not ref.startswith("table/arrays/"):
+        return False
+    name = ref[len("table/arrays/"):]
+    return bool(name) and "/" not in name and not TABLE_ARRAY.match(name)
+
+
 def gz_hint(doc, ref):
     """For a path that does not exist but whose .gz does (arrays over 1 MiB are stored gzipped in
     table/arrays), the fix to add to the message."""
@@ -1588,7 +1601,7 @@ def check_links():
             ref = m.group(1)
             if re.match(r"^[a-z]+:", ref) or ref.startswith("#"):
                 continue
-            if not resolves(doc, ref) and report_missing(doc, ref):
+            if not resolves(doc, ref) and report_missing(doc, ref) and not placeholder(ref):
                 problem("%s: link to %s, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
         for m in CODE.finditer(text):
             ref = m.group(1)
@@ -1596,11 +1609,11 @@ def check_links():
                 continue
             if "<" in ref or "*" in ref:
                 continue
-            if not resolves(doc, ref) and report_missing(doc, ref):
+            if not resolves(doc, ref) and report_missing(doc, ref) and not placeholder(ref):
                 problem("%s: names `%s`, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
         for m in PLAIN.finditer(text):
             ref = m.group(1)
-            if not resolves(doc, ref) and report_missing(doc, ref):
+            if not resolves(doc, ref) and report_missing(doc, ref) and not placeholder(ref):
                 problem("%s: names %s, which does not exist%s" % (doc, ref, gz_hint(doc, ref)))
 
 
