@@ -18,6 +18,7 @@ REPO_URL = "https://github.com/chrispbsmolen/ca-tools"
 MAINTAINER = "Christopher Smolen"
 RAW = "https://raw.githubusercontent.com/chrispbsmolen/ca-tools/main/"
 CONTACT = "contact@coveringarraytools.org"
+SUBMIT_FORM = "https://docs.google.com/forms/d/e/1FAIpQLScR9VKT-RVhKo6Am0VK1ZH_rmKO85-2WV6lZHH9uuwq1sUQeg/viewform"
 SNAPSHOT_DATE = "2026-08-23"
 SERIF = "Charter,'Bitstream Charter','Iowan Old Style',Georgia,serif"
 NAV = [("Table", ""), ("Lower bounds", "bounds/"), ("Methods", "methods/"), ("Library", "library/"),
@@ -1822,16 +1823,16 @@ nb.forEach(function(n,i){J('t'+n[1]+'/v'+n[3]+'.json').then(function(dd){var y=r
     sub = ('<div class=pageh><div class=in><div><h1>Submit</h1><p>The table grows by submission. Every array is checked before it goes in, exactly or, when it is too large for the time the public check has, on random column windows until its exact check passes. Every entry is credited to the people who built it.</p></div></div></div>'
            '<main class=wrapw><div class=two2>'
            '<div class=card><span class=lab>Arrays</span><h2>I have arrays</h2><p class=lead>An array that ties or beats the best known size enters the table under your name.</p>'
-           '<div class=step><span class=no>1</span><div><b>Email them</b><span>Send the array files to <a href="mailto:%s">%s</a> with the name to credit and where you work, how you built them, and whether you used AI tools (just yes or no). Any plain text layout is fine, R output included.</span></div></div>'
+           '<div class=step><span class=no>1</span><div><b>Send them with the form</b><span>Upload the array files on <a href="%s">the submission form</a> and say who to credit and how you built them. It needs a Google sign-in. Without one, email the same things to <a href="mailto:%s">%s</a>. Any plain text layout is fine, R output included.</span></div></div>'
            '<div class=step><span class=no>2</span><div><b>Or open a pull request</b><span>If you use GitHub, add one folder in your browser. No command line needed, and <a href="%s/blob/main/submissions/README.md">the guide</a> walks through it.</span></div></div>'
            '<div class=step><span class=no>3</span><div><b>The check runs</b><span>Every array is checked either way, and you hear what the check found.</span></div></div>'
-           '<div class=cta><a href="mailto:%s?subject=Covering%%20arrays%%20for%%20the%%20table">Email your arrays</a><span class=s>Too big to attach? Zip it, or put it on Zenodo and email the link.</span></div></div>'
+           '<div class=cta><a href="%s">Open the submission form</a><span class=s>Too big to upload? Put it on Zenodo and email the link.</span></div></div>'
            '<div class=card><span class=lab>Papers</span><h2>I published a size</h2><p class=lead>A size from a paper needs no array. It enters as a cited row with credit to its authors.</p>'
            '<div class=step><span class=no>1</span><div><b>Give the paper</b><span>The DOI or arXiv link, and the theorem or table the size comes from.</span></div></div>'
            '<div class=step><span class=no>2</span><div><b>List the sizes</b><span>As CA(N; t, k, v). The same form corrects a credit that is wrong.</span></div></div>'
            '<div class=step><span class=no>3</span><div><b>It is reviewed</b><span>The maintainer checks the paper and enters it, and the paper joins the library.</span></div></div>'
            '<div class=cta><a href="%s/issues/new?template=published-bound.md">Report a published size</a><span class=s>Opens a form on GitHub, or email the paper and sizes to <a href="mailto:%s">%s</a></span></div></div></div>'
-           '<div class=strip><div><b>A question, or something else?</b><br><span class=mute>Write any time.</span></div><a href="mailto:%s">%s</a></div></main>') % (CONTACT, CONTACT, REPO_URL, CONTACT, REPO_URL, CONTACT, CONTACT, CONTACT, CONTACT)
+           '<div class=strip><div><b>A question, or something else?</b><br><span class=mute>Write any time.</span></div><a href="mailto:%s">%s</a></div></main>') % (SUBMIT_FORM, CONTACT, CONTACT, REPO_URL, SUBMIT_FORM, REPO_URL, CONTACT, CONTACT, CONTACT, CONTACT)
     site.page("submit/index.html", "Submit covering arrays or published sizes", "How to submit covering arrays, published sizes or credit corrections to the table.", sub, "Submit")
 
 

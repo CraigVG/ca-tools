@@ -53,7 +53,8 @@ array and the published methods it builds on.
 
 ## Contributing
 
-The simplest way to submit is to email the array files to
+The simplest way to submit is the submission form linked from the site's
+Submit page (it needs a Google sign-in), or an email of the array files to
 contact@coveringarraytools.org with the name to credit and where you work, how
 you built them, and whether you used AI tools (just yes or no). They are
 checked and entered under your name, the same as a pull request.
