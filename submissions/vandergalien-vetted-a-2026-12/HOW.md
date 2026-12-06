@@ -27,11 +27,9 @@ python3 replay_rows.py edits/CA_279831_4_14_22.json.gz "$out/CA_279839_4_24_22_6
 python3 replay_rows.py edits/CA_390617_4_14_24.json.gz "$out/CA_390623_4_26_24_7f149488354f.txt" "$out/CA_390617_4_14_24.txt"
 python3 replay_rows.py edits/CA_130312_4_15_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130312_4_15_18.txt"
 python3 replay_rows.py edits/CA_279835_4_15_22.json.gz "$out/CA_279839_4_24_22_6b2c5c3535de.txt" "$out/CA_279835_4_15_22.txt"
-python3 replay_rows.py edits/CA_390621_4_15_24.json.gz "$out/CA_390623_4_26_24_7f149488354f.txt" "$out/CA_390621_4_15_24.txt"
 python3 replay_rows.py edits/CA_130316_4_16_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130316_4_16_18.txt"
 unzip -p "$out/24271941-arrays_t4.zip" CA_279837_4_24_21.txt > "$out/CA_279837_4_24_21_4b907d41770f.txt"
 python3 replay_rows.py edits/CA_279739_4_16_21.json.gz "$out/CA_279837_4_24_21_4b907d41770f.txt" "$out/CA_279739_4_16_21.txt"
-python3 replay_rows.py edits/CA_130318_4_17_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130318_4_17_18.txt"
 python3 replay_rows.py edits/CA_279770_4_17_21.json.gz "$out/CA_279837_4_24_21_4b907d41770f.txt" "$out/CA_279770_4_17_21.txt"
 curl -fsSL https://zenodo.org/records/24787123/files/CA_106063_4_19_15.zip -o "$out/24787123-CA_106063_4_19_15.zip"
 unzip -p "$out/24787123-CA_106063_4_19_15.zip" CA_106063_4_19_15.txt > "$out/CA_106063_4_19_15_6db6dbf97f4b.txt"
@@ -41,9 +39,7 @@ unzip -p "$out/23787055-arrays_t4.zip" arrays/CA_43919_4_61_10.txt > "$out/CA_43
 python3 replay_rows.py edits/CA_43897_4_54_10.json.gz "$out/CA_43919_4_61_10.txt" "$out/CA_43897_4_54_10.txt"
 curl -fsSL https://zenodo.org/records/23787055/files/arrays_t6.zip -o "$out/23787055-arrays_t6.zip"
 unzip -p "$out/23787055-arrays_t6.zip" arrays/CA_223223_6_14_6.txt > "$out/CA_223223_6_14_6_a3762166a641.txt"
-python3 replay_rows.py edits/CA_222923_6_14_6.json.gz "$out/CA_223223_6_14_6_a3762166a641.txt" "$out/CA_222923_6_14_6.txt"
 unzip -p "$out/23787055-arrays_t6.zip" arrays/CA_229013_6_15_6.txt > "$out/CA_229013_6_15_6_3de2a6ce33be.txt"
-python3 replay_rows.py edits/CA_228713_6_15_6.json.gz "$out/CA_229013_6_15_6_3de2a6ce33be.txt" "$out/CA_228713_6_15_6.txt"
 python3 replay_rows.py edits/CA_887_7_23_2.json.gz "$repo/table/arrays/CA_906_7_23_2.txt" "$out/CA_887_7_23_2.txt"
 python3 replay_rows.py edits/CA_1260_7_30_2.json.gz "$repo/table/arrays/CA_906_7_23_2.txt" "$out/CA_1260_7_30_2.txt"
 python3 replay_rows.py edits/CA_1304_7_31_2.json.gz "$repo/table/arrays/CA_906_7_23_2.txt" "$out/CA_1304_7_31_2.txt"
@@ -133,10 +129,6 @@ Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b61680
 
 Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_279839_4_24_22_6b2c5c3535de.txt.gz. Projection or column extension with local row repair. ca_verify (0.51s,8t) & indep (0.64s) PASS (279835/279835 essential, min_priv=70, 0 dups); check_submission PASS. beats live 279839 and 104-cell LOO 279839; floor=279,839 (proj); diff=-634/+630.
 
-## CA_390621_4_15_24.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_390623_4_26_24_7f149488354f.txt.gz. Projection or column extension with local row repair. ca_verify (0.78s,8t) & indep (0.86s) PASS (390621/390621 essential, min_priv=70, 0 dups); check_submission PASS. beats live 390623 and 104-cell LOO 390623; floor=390,623 (proj); diff=-391/+389.
-
 ## CA_130316_4_16_18.txt
 
 Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b616809a11be.txt.gz. Projection or column extension with local row repair. ca_verify (0.19s,8t) & indep (0.34s) PASS (130316/130316 essential, min_priv=125, 0 dups); check_submission PASS. beats live 130319 and 104-cell LOO 130318; floor=130,319 (proj); diff=-502/+499.
@@ -144,10 +136,6 @@ Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b61680
 ## CA_279739_4_16_21.txt
 
 Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_279837_4_24_21_4b907d41770f.txt.gz. Projection or column extension with local row repair. ca_verify (0.58s,8t) & indep (0.79s) PASS (279739/279739 essential, min_priv=69, 0 dups); check_submission PASS. beats live 279832 and 104-cell LOO 279770; floor=279,837 (proj); diff=-5,145/+5,047.
-
-## CA_130318_4_17_18.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b616809a11be.txt.gz. Projection or column extension with local row repair. ca_verify (0.25s,8t) & indep (0.46s) PASS (130318/130318 essential, min_priv=210, 0 dups); check_submission PASS. beats live 130319 and 104-cell LOO 130319; floor=130,319 (proj); diff=-223/+222.
 
 ## CA_279770_4_17_21.txt
 
@@ -160,14 +148,6 @@ Justus Jeserigk. Parent CA_106063_4_19_15_6db6dbf97f4b.txt.gz. Projection or col
 ## CA_43897_4_54_10.txt
 
 Kianoosh Shokri, Lucia Moura and Brett Stevens (arXiv 2510.13122, Theorem 5.1), and Bai XunDi (Zenodo 23787055). Parent CA_43919_4_61_10.txt. Projection or column extension with local row repair. ca_verify (1.17s,8t) & indep (6.92s) PASS (43897/43897 essential, min_priv=138, 0 dups); check_submission PASS. beats live 43919 and 104-cell LOO 43899; floor=43,919 (proj); diff=-4,630/+4,608.
-
-## CA_222923_6_14_6.txt
-
-Bai XunDi. Parent CA_223223_6_14_6_a3762166a641.txt.gz. Projection or column extension with local row repair. ca_verify (4.04s,8t) & indep (0.71s) PASS (222923/222923 essential, min_priv=1, 0 dups); check_submission PASS. beats live 222949 and 104-cell LOO 222949; floor=223,223; diff=-575/+275.  The starting array was Bai XunDi’s. T. N. Sitjar held the live incumbent with 222949 rows.
-
-## CA_228713_6_15_6.txt
-
-Bai XunDi. Parent CA_229013_6_15_6_3de2a6ce33be.txt.gz. Projection or column extension with local row repair. ca_verify (6.09s,8t) & indep (1.09s) PASS (228713/228713 essential, min_priv=1, 0 dups); check_submission PASS. beats live 228773 and 104-cell LOO 228773; floor=229,013; diff=-589/+289.  The starting array was Bai XunDi’s. T. N. Sitjar held the live incumbent with 228773 rows.
 
 ## CA_887_7_23_2.txt
 
