@@ -115,6 +115,7 @@ laverdi-2026-11,2026-11-24T04:14:54Z,pull_request,https://github.com/chrispbsmol
 lehmann-2026-11-ca73,2026-11-26T18:33:10Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/90,
 lfsr-rms2014,2013-09-08,paper,"doi:10.1007/s10623-013-9835-2, Crossref published-online, exact day",
 lfsr-sm2025,2025-02-14,paper,"doi:10.1002/jcd.21963, J. Combin. Des. (Crossref published-online 2025-02-14)",
+matsuda-2026-12-ca19-53,2026-12-06T04:46:32Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/178,
 mipog-yz2011,2011-12-31,paper,"doi:10.7763/IJCTE.2011.V3.337, Crossref published-print, year only, last day of the year used",
 mobius-sms2025,2025-10-16,paper,"arXiv:2510.13122v1, submitted 16 Oct 2025, the first version; its abstract already gives CA(3q^4 - 2; 4, (q^2+1)/2, q) and CA(5q^4 - 4q^3 - q^2 + 2q; 4, q^2+1, q), the families of every cited size (arXiv submission history; the earliest version that contains the size, CONVENTIONS section 9)",
 nilsson-ai-covering-arrays-2026-12,2026-11-30T16:37:56Z,email,"email to the maintainer with the nine binary arrays, 2026-11-30 16:37 UTC",0220f1f3b18ab819cc413cf9b9c4fcc23e9321c985921a15fab0408027280900;1287dbb2be4a03b36507a92fb9546d9a034676461d19b98ba124b544d5c0892e;29c39b50fa35ebf38455ee959a3cfbdcf50f3d72743654d0b36e7e2cce2b1b50;2b53bac8c5623ca7156fa803b595089955e87f6372483ba9fdf29cd0c8fc2f86;82635c7371797e9f6139468a8337e3e460600ed56929e767227667e4e6b8aae3;c670ae29e7f254701feae989ce8a0e1864b13a437f9f471d5d0d409b788ecc2b;d3d8552d4b4f0f12c19c2a8dd024af76d8c760a82a1154b02b87fc1e00fb7b77;d4145235d18711d897d2f14698caf809d2b872f7644dca8f5674ae2edbe6ef18;e646aada0f327b1e90823e663e95598b675630ce5ae66092921ca09b85d9941e
@@ -270,6 +271,10 @@ tabu-z2006,2006-12-31,paper,"doi:10.20381/ruor-12082, M.Sc. thesis, University o
 tang-binary-t3-23x35,2026-11-30T18:30:22Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/125,
 tower-tikk2015,2015-08-31,paper,"doi:10.1016/j.dam.2015.03.010, Discrete Appl. Math. issue of August 2015 (Crossref published-print 2015-08; last day of the month)",
 twostage-sc2019,2019-04-17,paper,"doi:10.1002/jcd.21657, Crossref published-online, exact day",
+vandergalien-family-r4-group-1,2026-12-06T09:57:51Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/183,
+vandergalien-family-r4-group-2,2026-12-06T09:58:33Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/184,
+vandergalien-family-r4-group-3,2026-12-06T09:59:10Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/185,
+vandergalien-family-r5-g1a,2026-12-06T10:56:42Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/186,
 vandergalien-orbit-t3-t6-2026-12,2026-12-05T22:18:25Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/172,
 vandergalien-orbit-t4-t6-2026-12,2026-12-06T03:23:42Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/176,
 vandergalien-t4-k10-13-v3-2026-12,2026-12-05T18:08:14Z,pull_request,https://github.com/chrispbsmolen/ca-tools/pull/167,
