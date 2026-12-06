@@ -1,5 +1,16 @@
 # Family round five
 
+Construction: Per-witness methods, including punctured finite-field orbits and symbol reassignment, appear below.
+Built from: Each entry names its field construction, array or certificate and credits the authors.
+Program: The replay directory contains the construction routines and the recorded generator matrices, random seeds and parameters. From this submission directory run the following with Python 3, NumPy and a C++17 compiler on Linux. Replace MATRIX.txt with a filename listed below.
+
+    sh replay/build.sh
+    python3 replay/rebuild.py MATRIX.txt /tmp/MATRIX.txt
+
+The program finds table ingredients in this ca-tools checkout and checks the rebuilt SHA-256. For the conditioned Bai XunDi archive parent, extract arrays/CA_307461_5_18_11.txt from arrays_t5.zip in doi:10.5281/zenodo.23787055 and set CA_ARCHIVE_PARENT to its extracted path.
+
+AI tools used: yes
+
 The files contain one row per line with space-separated symbols. Run the upstream submission checker from the repository root. Compare the SHA-256 of each matrix with the digest below.
 
 ## CA_24138_3_54_20.txt
