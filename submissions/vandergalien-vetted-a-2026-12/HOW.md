@@ -51,9 +51,7 @@ python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(
 python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_1395_5_30_3.json "$out/CA_1395_5_30_3.txt"
 python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_1488_5_33_3.json "$out/CA_1488_5_33_3.txt"
 python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_1722_5_42_3.json "$out/CA_1722_5_42_3.txt"
-python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_1803_5_44_3.json "$out/CA_1803_5_44_3.txt"
 python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_4680_6_27_3.json "$out/CA_4680_6_27_3.txt"
-python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_5076_6_28_3.json "$out/CA_5076_6_28_3.txt"
 ```
 
 Parent CA_130319_4_20_18_b616809a11be.txt.gz: https://zenodo.org/records/24271941/files/arrays_t4.zip (member CA_130319_4_20_18.txt).
@@ -180,21 +178,15 @@ Craig Vander Galien. Independently searched starters. group orbit. See CA_1488_5
 
 Craig Vander Galien. Independently searched starters. group orbit. See CA_1722_5_42_3.json.
 
-## CA_1803_5_44_3.txt
 
-Craig Vander Galien. Independently searched starters. group orbit. See CA_1803_5_44_3.json.
 
-## CPHF_4_16_4_6.txt
 
-Craig Vander Galien. Independently searched starters. aligned cphf. See CA_15868_6_16_4.json. Uses the CPHF expansion of Sherwood, Martirosyan and Colbourn, subspace restrictions of Colbourn and Lanus, and restricted entries of Torres-Jiménez and Izquierdo-Márquez. Degree-four 19-point arcs in PG(2,8) were reported in 2012.
 
 ## CA_4680_6_27_3.txt
 
 Craig Vander Galien. Independently searched starters. group orbit. See CA_4680_6_27_3.json.
 
-## CA_5076_6_28_3.txt
 
-Craig Vander Galien. Independently searched starters. group orbit. See CA_5076_6_28_3.json.
 
 ## Group development and CPHF antecedents
 
