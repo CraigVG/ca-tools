@@ -1,23 +1,68 @@
 # Submitting covering arrays to the table
 
-This directory is how anyone adds an explicit covering array to the
-provenance table in `table/`. You open a pull request, the repository
-checks your arrays itself and reports on the pull request, and when
-it is merged the table gains the rows that record them, with your
-credit. A maintainer reviews and merges the pull request, but nobody
-has to check the arrays by hand for them to enter. The table is
-published at https://coveringarraytools.org, built by
-`tools/build_site.py` and deployed by `.github/workflows/site.yml`
-after every change to `main`.
+This is how anyone adds a covering array to the table at
+https://coveringarraytools.org. Every array is checked automatically and
+entered with your name on it. You can send it by email or by pull
+request, whichever is easier.
 
-## Before you start: a short checklist
+## Two ways to submit
 
-Read this first, or have your AI assistant read it. Each line is a
-rule the check enforces or a reason a pull request is sent back.
+**By the form or email.** The submission form at
+https://docs.google.com/forms/d/e/1FAIpQLScR9VKT-RVhKo6Am0VK1ZH_rmKO85-2WV6lZHH9uuwq1sUQeg/viewform
+takes the files and the details below (it needs a Google sign-in). Or
+send the array files to contact@coveringarraytools.org with the name
+to credit and where you work ("independent" is fine), how you built
+them (the construction or search, and any array you started from), and
+whether you used AI tools (just yes or no). Sending them means they can
+go in the table under CC BY 4.0, like every entry. Any plain text
+layout is fine, including what R's `write.table` or `write.csv` writes.
+The maintainer makes the folder below for you, and the arrays are
+checked and entered under your name exactly as a pull request would be.
+You don't need a GitHub account, and you don't need to read the rest of
+this file. A file too big to attach can be zipped, or put on Zenodo
+with the link in your email.
+
+**By pull request.** Everything below is for this route. It can all be
+done in the browser:
+
+1. Fork https://github.com/chrispbsmolen/ca-tools (the Fork button).
+2. On your computer, make a folder with a short name for your
+   submission, like `smith-t4-v3-2026-12` (letters, digits, dots,
+   hyphens and underscores), holding your array files, a `claims.csv`
+   and a `HOW.md`. The easiest start is the example. Open
+   `submissions/example/` on GitHub, download `claims.csv` and `HOW.md`
+   (each file has a download button), and change them for your arrays.
+3. In your fork, open the `submissions` folder, choose Add file, then
+   Upload files, and drag your whole folder onto the page. Dragging
+   keeps the folder; the "choose your files" button can't pick one. The
+   browser takes files up to 25 MB each. A bigger file (up to 50 MiB)
+   needs git, or send it by email. Click Commit changes, leaving it on
+   "Commit directly to the main branch".
+4. Go back to your fork's main page and choose Contribute, then Open
+   pull request. Fill in the `Name:`, `Email:` and `Affiliation:` lines
+   the form shows, then click Create pull request. That text is public,
+   so use an email you're happy to show.
+
+The check runs on the pull request and posts what it found, usually
+within minutes. On your first pull request it waits until the
+maintainer starts it. If something needs fixing it says what. Upload
+the fixed file to the same folder in your fork (or edit it there with
+the pencil icon) and the check runs again.
+
+The check is forgiving about layout where the meaning is clear. An array
+file may have a first line of column names, a first column of row
+numbers 1 to N, quotes or semicolons, and `claims.csv` may come from
+R or Excel, with the columns in any order.
+If your array files are named `CA_N_t_k_v.txt`, the `file` column can be
+left out. The report lists anything it adjusted.
+
+## Checklist for a pull request
+
+If you're emailing, skip this; the maintainer handles it. Each line is
+a rule the check enforces or a reason a pull request is sent back.
 
 - Fill in `Name:`, `Email:` and `Affiliation:` in the pull request
-  text, for a real person (rule 5). An AI system can be named
-  alongside a person, never instead of one.
+  text, for a real person (rule 5).
 - Add one folder, `submissions/<slug>/`, with `claims.csv`, the array
   files and `HOW.md`, and change nothing else (rule 7).
 - In `HOW.md`, name every starting array or ingredient and who made
@@ -25,22 +70,25 @@ rule the check enforces or a reason a pull request is sent back.
 - In `builds_on`, cite the published method you followed, even if you
   worked it out on your own, and carry over the citations of any
   table array you started from. Write `new` only for a method that is
-  truly new.
+  truly new. If you don't know the ids, describe the method in words
+  and the maintainer fills them in.
 - Arrays over 1 MiB are stored in `table/arrays/` gzipped
   (`CA_N_t_k_v.txt.gz`). If your recipe starts from one, name the
-  `.gz` file and add `gunzip -c table/arrays/<file>.gz > <file>` first.
+  `.gz` file and say to unzip it first (`gunzip -c table/arrays/<file>.gz > <file>`).
 - Don't start from or include the arrays withdrawn from the table
   (`../table/withdrawn_files.csv`). The check refuses them (rule 6),
   and the table has a replacement at almost every withdrawn size.
 - In `HOW.md`, add the line `AI tools used: yes` or
   `AI tools used: no`. It is a record field like the others; nothing
   more is needed.
-- Submit each array file as plain text of at most 50 MiB. A larger
+- Send each array file as plain text, at most 50 MiB (25 MB if you
+  upload in the browser). A larger
   array goes in a public deposit (see "Which route to use"). Zenodo is
   the best home for it, since the table keeps no copy of a deposited
   array; a GitHub release is also accepted.
-- Run the check on your own machine before opening the pull request
-  (see "Checking locally before you submit").
+- If you like, run the check on your own machine first (see "Checking
+  locally before you submit"). It isn't required, since the same check
+  runs on the pull request.
 
 ## What the table covers
 
@@ -76,7 +124,7 @@ family, an array kept in a public deposit, a construction certificate
 (`constructions.csv`), and a request to check a SCREENED entry exactly
 (`upgrade.csv`).
 
-`claims.csv` has exactly this header and one row per array:
+`claims.csv` has this header and one row per array:
 
     t,v,k,N,file,source_detail,construction,builds_on,credit,notes
 
@@ -97,11 +145,13 @@ needs in order to know how the array can be used as an ingredient
 2026-11-04): an array whose construction cannot be named is not
 entered. `builds_on` names the published work the array rests on. List
 the id of every method used, from `../table/references.csv`, separated
-by semicolons (for example `cphf-smc2006;fuse-ckrs2010`). An id that
-is not in that file fails the claim, and so does an empty field. If a
-method you used is not there, name it in your pull request. The
-maintainer adds it to `references.csv`, and the claim passes on your
-next push. If the construction is your own, write `new` followed
+by semicolons (for example `cphf-smc2006;fuse-ckrs2010`). If you don't
+know the ids, or a method you used is not there, describe the method in
+words in `builds_on`. The check notes it and suggests ids from your
+`construction` text, and the maintainer puts the ids in before the
+merge. (Words here are fine since 2026-12-05; before, they failed the
+claim.) An empty field still fails, and so does `new` without a link
+after it. If the construction is your own, write `new` followed
 by a link to where it is described, such as a paper, preprint or code
 repository. The link starts with `https://`, `http://`, `doi:` or
 `arXiv:` (`new https://arxiv.org/abs/...`, `new doi:...`). A new method
@@ -127,15 +177,27 @@ who uses an array also sees, and can cite, the papers behind it.
 is free text and may be empty; the check already records the
 previous best, so there is no need to repeat it here. Fields that contain
 commas must be enclosed in double quotes, as in any CSV file, and no
-field may contain a line break.
+field may contain a line break. A `claims.csv` written by R or Excel is
+read as it is: an empty first column of row numbers is dropped, the
+columns may be in any order, and `NA` in any field counts as empty, as
+R writes an empty cell (so `NA` in a required field fails). It
+has to be UTF-8 with commas between the fields. In R, use
+`write.csv(..., fileEncoding = "UTF-8")`. Excel's "CSV UTF-8" works,
+but in some countries Excel puts in semicolons, and the check will say
+so. If that happens, or it's just a hassle, email the arrays instead. The `file` column may be left out when each claim has
+exactly one array file named for it, `CA_N_t_k_v.txt` or
+`caN.t.k.v.txt` (since 2026-12-05). `HOW.md` may also be named `How.md` or `how.md`.
 
 Each array file is plain text with one run per line. Entries are
-separated by spaces, tabs or commas. Symbols are either `0` to `v-1`
-or `1` to `v`; the check detects which. A don't-care entry, an entry
-that may take any value, is written `NA`, `-`, `*`, `x` or `-1`.
-These are the conventions of `ca_verify.c`, except that the check is
-stricter about anything else: a header line, a comment or any other
-token is an error rather than being skipped. The file must have
+separated by spaces, tabs, commas or semicolons, and may be in double
+quotes. Symbols are either `0` to `v-1` or `1` to `v`; the check
+detects which. A don't-care entry, an entry that may take any value, is
+written `NA`, `-`, `*`, `x` or `-1`. A first line made only of column names (such as R's `V1 V2 ...`) is
+skipped, and a first column that is exactly the row numbers 1 to N (as
+R writes them) is dropped, since a column with N different values can't
+be a column of symbols. The report says when it did either (since
+2026-12-05). Anything else, a comment or any other token, is an error
+rather than being skipped. After those adjustments the file must have
 exactly `N` non-blank lines of exactly `k` entries each.
 
 The directory `submissions/example/` is a complete worked example:

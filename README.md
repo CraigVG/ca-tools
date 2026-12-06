@@ -53,7 +53,13 @@ array and the published methods it builds on.
 
 ## Contributing
 
-A submission is a pull request that adds one folder, `submissions/<slug>/`,
+The simplest way to submit is the submission form linked from the site's
+Submit page (it needs a Google sign-in), or an email of the array files to
+contact@coveringarraytools.org with the name to credit and where you work, how
+you built them, and whether you used AI tools (just yes or no). They are
+checked and entered under your name, the same as a pull request.
+
+On GitHub, a submission is a pull request that adds one folder, `submissions/<slug>/`,
 with the array files, a `claims.csv` and a `HOW.md` saying how they were
 built. Every submission names a person responsible for it, and its HOW.md says
 whether AI tools were used. The check posts its report on the pull request
@@ -82,7 +88,7 @@ should be cited to them.
 
 A new release, with its own DOI, is made every month. If you need a citable
 release that includes your entry before the next monthly one, for example for a
-paper, ask the maintainer at chrispbsmolen@gmail.com.
+paper, ask the maintainer at contact@coveringarraytools.org.
 
 ## The tools
 
@@ -145,7 +151,7 @@ r/livingtable/
 ## Contact and license
 
 Questions, suggestions and corrections are welcome, as a GitHub issue or by
-email to the maintainer, Christopher Smolen, chrispbsmolen@gmail.com.
+email to the maintainer, Christopher Smolen, contact@coveringarraytools.org.
 
 The code is under the MIT license (LICENSE), except r/cafast and
 r/countkernel, which follow code of the CAs package (GPL-3, by Ulrike

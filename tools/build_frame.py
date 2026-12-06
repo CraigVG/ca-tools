@@ -262,8 +262,11 @@ class Context:
             return "table/cphf_families/" + f["file"]
         repo = os.path.dirname(os.path.abspath(self.dir))
         for slug in priority.slugs_in(r.get("notes") or "", self.slugs):
-            if os.path.isfile(os.path.join(repo, "submissions", slug, "HOW.md")):
-                return "submissions/%s/HOW.md" % slug
+            d = os.path.join(repo, "submissions", slug)
+            how = sorted(n for n in (os.listdir(d) if os.path.isdir(d) else [])
+                         if n.lower() == "how.md" and n.endswith(".md"))   # HOW.md, How.md, how.md
+            if how:
+                return "submissions/%s/%s" % (slug, how[0])
         return ""
 
     def get_of(self, r):
