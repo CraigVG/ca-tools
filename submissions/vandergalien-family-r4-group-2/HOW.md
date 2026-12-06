@@ -19,16 +19,12 @@ For a compressed parent, use `gunzip -c NAME.txt.gz > NAME.txt` to inspect its c
 | CA_18023_3_27_24.txt | Justus Jeserigk. Root: CA_18625_3_27_25.txt.gz. |  |
 | CA_8118_3_49_14.txt | Colbourn, Ingalls, Jedwab, Saaltink, Smith & Stevens 2024 (construction); T. N. Sitjar (array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_8125_3_55_14.txt | Colbourn, Ingalls, Jedwab, Saaltink, Smith & Stevens 2024 (construction); T. N. Sitjar (array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_8168_3_64_15.txt | Colbourn, Ingalls, Jedwab, Saaltink, Smith & Stevens 2024 (construction); T. N. Sitjar (array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_237_3_85_4.txt | Christophe Duvillard (extending Shokri & Moura 2025 / Bai XunDi CA_232_3_84_4.txt). Root: CA_245_3_86_4.txt. |  |
 | CA_8171_3_245_14.txt | Colbourn, Ingalls, Jedwab, Saaltink, Smith & Stevens 2024 (construction); T. N. Sitjar (array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_14239_4_10_10.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_11_4. |  |
 | CA_390100_4_10_24.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_25_4. |  |
 | CA_64899_4_16_14.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_16_4. |  |
-| CA_390621_4_16_24.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_25_4. |  |
 | CA_130318_4_20_18.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_19_4. |  |
-| CA_279830_4_21_21.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_23_4. |  |
-| CA_279835_4_23_21.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_23_4. |  |
 | CA_390622_4_24_24.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_25_4. |  |
 | CA_390599_4_25_23.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_25_4. |  |
 | CA_362615_5_10_12.txt | K. A. Bush; R. C. Bose (field orthogonal array). Root: Bush_13_5. |  |
