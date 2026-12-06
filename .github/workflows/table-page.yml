@@ -112,6 +112,12 @@ jobs:
             [ -n "$added" ] && pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$added/pulls" --jq '.[0].number' 2>/dev/null || true)
             case "$pr" in ''|*[!0-9]*) pr="" ;; esac
             left=$(( TOTAL_BUDGET_MINUTES - ($(date +%s) - start) / 60 ))
+            if [ "$left" -lt "$BUDGET_MINUTES" ]; then
+              # out of time for this run: leave it (and the rest) for the next run, unmarked
+              echo "::notice::time budget used up; $slug and any later submissions wait for the next run"
+              echo "$slug" >> deferred.txt
+              continue
+            fi
             if python3 tools/check_submission.py "submissions/$slug" \
                  --table-dir table --ca-verify ./ca_verify --threads "$THREADS" \
                  --budget-minutes "$BUDGET_MINUTES" --total-budget-minutes "$left" \
@@ -119,6 +125,11 @@ jobs:
                  --out "out/$slug" --apply > /dev/null; then
               echo "$slug" >> applied.txt
               msg="Merged and added to the table: \`$slug\` (checked again on main at $stamp)."
+            elif grep -q "total time budget exhausted" "out/$slug/report.md" 2>/dev/null; then
+              # ran out of run time part way through: not a failure, so no NOT_APPLIED.md; the next run tries again
+              echo "::notice::$slug ran out of run time; it waits for the next run"
+              echo "$slug" >> deferred.txt
+              continue
             else
               echo "::warning::submission $slug did not pass on main and was not added; see the run summary"
               msg="Merged, but \`$slug\` did not pass when checked again on main at $stamp, so nothing was added to the table. Report below."
@@ -432,3 +443,13 @@ jobs:
             sleep 10
           done
           exit 1
+      - name: Start another run for submissions left over for lack of time
+        if: success()
+        run: |
+          # a push made with GITHUB_TOKEN starts no workflow, so without this the deferred
+          # submissions would wait for the next merge
+          if [ -s deferred.txt ]; then
+            echo "Left for the next run: $(tr '\n' ' ' < deferred.txt)"
+            gh workflow run table-page.yml --repo "$GITHUB_REPOSITORY" --ref main \
+              || echo "::warning::could not start the next run; start Table page by hand (Run workflow)"
+          fi
