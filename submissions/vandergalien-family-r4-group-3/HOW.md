@@ -17,9 +17,6 @@ For a compressed parent, use `gunzip -c NAME.txt.gz > NAME.txt` to inspect its c
 | Witness | Published or algebraic root | Reduction details |
 |---|---|---|
 | CA_2658_3_121_10.txt | Christopher Smolen (Raaphorst-Moura-Stevens LFSR array). Root: CA_2661_3_133_11.txt. |  |
-| CA_8088_3_38_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_8091_3_39_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_8096_3_40_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_8099_3_48_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_8122_3_50_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_8126_3_62_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
@@ -31,22 +28,12 @@ For a compressed parent, use `gunzip -c NAME.txt.gz > NAME.txt` to inspect its c
 | CA_8168_3_147_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_8169_3_184_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_8170_3_218_14.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_8147_3_40_15.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_8149_3_46_15.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_8150_3_48_15.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_8167_3_59_15.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_8172_3_107_15.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith & B. Stevens (2024); T. N. Sitjar (explicit array). Root: CA_8176_3_258_16.txt.gz. |  |
-| CA_12164_3_21_22.txt | Christopher Smolen (Bush/Bose OA(23^3; 3, 24, 23)). Root: CA_12167_3_24_23.txt. |  |
-| CA_15622_3_21_24.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_25_3. |  |
 | CA_56744_4_23_12.txt | T. N. Sitjar (tns-research v1.9, doi:10.5281/zenodo.24141927); Bai XunDi (doi:10.5281/zenodo.23787055). Root: CA_56755_4_27_12.txt.gz. |  |
 | CA_65140_4_17_14.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_16_4. |  |
 | CA_126719_4_25_14.txt | T. N. Sitjar (tns-research v1.8, doi:10.5281/zenodo.24060956); Bai XunDi (doi:10.5281/zenodo.23787055). Root: CA_126935_4_25_14.txt. |  The canonical root SHA-256 is 792673e1e45d52f66fa7d78f9034c53d007d42a04eee2cf9064ca0e6b8fc16b7. |
 | CA_129239_4_9_18.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_19_5 (family witness 99a2fa3e72f8). |  |
 | CA_275086_4_10_21.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_23_4 (family witness cd968d3fb7a2). |  |
 | CA_276638_4_11_21.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_23_4 (family witness cd968d3fb7a2). |  |
-| CA_279783_4_18_21.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_23_4. |  |
-| CA_279812_4_19_21.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_23_4. |  |
-| CA_279834_4_22_21.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_23_4. |  |
 | CA_277541_4_8_22.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_23_4. |  |
 | CA_388100_4_8_24.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_25_4. |  |
 | CA_389476_4_9_24.txt | K. A. Bush (1952) & R. C. Bose (1938) (algebraic field OA). Root: Bush_25_4. |  |
