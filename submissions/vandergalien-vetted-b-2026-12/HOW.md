@@ -24,19 +24,15 @@ unzip -p "$out/input.zip" CA_279839_4_24_22.txt > "$out/CA_279839_4_24_22_6b2c5c
 python3 replay_rows.py edits/CA_279614_4_10_22.json.gz "$out/CA_279839_4_24_22_6b2c5c3535de.txt" "$out/CA_279614_4_10_22.txt"
 curl -fsSL https://zenodo.org/records/24271941/files/arrays_t4.zip -o "$out/input.zip"
 unzip -p "$out/input.zip" CA_130319_4_20_18.txt > "$out/CA_130319_4_20_18_b616809a11be.txt"
-python3 replay_rows.py edits/CA_130225_4_11_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130225_4_11_18.txt"
 curl -fsSL https://zenodo.org/records/24271941/files/arrays_t4.zip -o "$out/input.zip"
 unzip -p "$out/input.zip" CA_279839_4_24_22.txt > "$out/CA_279839_4_24_22_6b2c5c3535de.txt"
-python3 replay_rows.py edits/CA_279762_4_11_22.json.gz "$out/CA_279839_4_24_22_6b2c5c3535de.txt" "$out/CA_279762_4_11_22.txt"
 curl -fsSL https://zenodo.org/records/24271941/files/arrays_t4.zip -o "$out/input.zip"
 unzip -p "$out/input.zip" CA_390623_4_26_24.txt > "$out/CA_390623_4_26_24_7f149488354f.txt"
-python3 replay_rows.py edits/CA_390553_4_11_24.json.gz "$out/CA_390623_4_26_24_7f149488354f.txt" "$out/CA_390553_4_11_24.txt"
 curl -fsSL https://zenodo.org/records/24271941/files/arrays_t4.zip -o "$out/input.zip"
 unzip -p "$out/input.zip" CA_279837_4_24_21.txt > "$out/CA_279837_4_24_21_4b907d41770f.txt"
 python3 replay_rows.py edits/CA_278748_4_12_21.json.gz "$out/CA_279837_4_24_21_4b907d41770f.txt" "$out/CA_278748_4_12_21.txt"
 curl -fsSL https://zenodo.org/records/24271941/files/arrays_t4.zip -o "$out/input.zip"
 unzip -p "$out/input.zip" CA_279839_4_24_22.txt > "$out/CA_279839_4_24_22_6b2c5c3535de.txt"
-python3 replay_rows.py edits/CA_279798_4_12_22.json.gz "$out/CA_279839_4_24_22_6b2c5c3535de.txt" "$out/CA_279798_4_12_22.txt"
 curl -fsSL https://zenodo.org/records/24271941/files/arrays_t4.zip -o "$out/input.zip"
 unzip -p "$out/input.zip" CA_279837_4_24_21.txt > "$out/CA_279837_4_24_21_4b907d41770f.txt"
 python3 replay_rows.py edits/CA_279288_4_13_21.json.gz "$out/CA_279837_4_24_21_4b907d41770f.txt" "$out/CA_279288_4_13_21.txt"
@@ -45,7 +41,6 @@ unzip -p "$out/input.zip" CA_279837_4_24_21.txt > "$out/CA_279837_4_24_21_4b907d
 python3 replay_rows.py edits/CA_279559_4_14_21.json.gz "$out/CA_279837_4_24_21_4b907d41770f.txt" "$out/CA_279559_4_14_21.txt"
 curl -fsSL https://zenodo.org/records/24271941/files/arrays_t4.zip -o "$out/input.zip"
 unzip -p "$out/input.zip" CA_279837_4_24_21.txt > "$out/CA_279837_4_24_21_4b907d41770f.txt"
-python3 replay_rows.py edits/CA_279704_4_15_21.json.gz "$out/CA_279837_4_24_21_4b907d41770f.txt" "$out/CA_279704_4_15_21.txt"
 gunzip -c "$repo/table/arrays/CA_99416_4_19_14.txt.gz" > "$out/CA_99416_4_19_14.txt"
 python3 replay_rows.py edits/CA_99187_4_19_14.json.gz "$out/CA_99416_4_19_14.txt" "$out/CA_99187_4_19_14.txt"
 python3 family_replay.py R3_253780_4_27_18.json "$repo" "$out/CA_253780_4_27_18.txt"
@@ -83,25 +78,9 @@ Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s 
 
 Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s original (Zenodo 24271941, CC BY 4.0). Parent CA_279839_4_24_22_6b2c5c3535de.txt.gz. compatible row pairs with a protected witness for each tuple. Parent floor 279739. Parent row difference -250/+125.
 
-## CA_130225_4_11_18.txt
-
-Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s original (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b616809a11be.txt.gz. compatible row pairs with a protected witness for each tuple. Parent floor 130226. Parent row difference -2/+1.
-
-## CA_279762_4_11_22.txt
-
-Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s original (Zenodo 24271941, CC BY 4.0). Parent CA_279839_4_24_22_6b2c5c3535de.txt.gz. compatible row pairs with a protected witness for each tuple. Parent floor 279774. Parent row difference -24/+12.
-
-## CA_390553_4_11_24.txt
-
-Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s original (Zenodo 24271941, CC BY 4.0). Parent CA_390623_4_26_24_7f149488354f.txt.gz. compatible row pairs with a protected witness for each tuple. Parent floor 390566. Parent row difference -26/+13.
-
 ## CA_278748_4_12_21.txt
 
 Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s original (Zenodo 24271941, CC BY 4.0). Parent CA_279837_4_24_21_4b907d41770f.txt.gz. compatible row pairs with a protected witness for each tuple. Parent floor 279737. Parent row difference -1978/+989.
-
-## CA_279798_4_12_22.txt
-
-Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s original (Zenodo 24271941, CC BY 4.0). Parent CA_279839_4_24_22_6b2c5c3535de.txt.gz. compatible row pairs with a protected witness for each tuple. Parent floor 279799. Parent row difference -2/+1.
 
 ## CA_279288_4_13_21.txt
 
@@ -110,10 +89,6 @@ Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s 
 ## CA_279559_4_14_21.txt
 
 Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s original (Zenodo 24271941, CC BY 4.0). Parent CA_279837_4_24_21_4b907d41770f.txt.gz. compatible row pairs with a protected witness for each tuple. Parent floor 279637. Parent row difference -156/+78.
-
-## CA_279704_4_15_21.txt
-
-Craig Vander Galien, refining the batch_06 projection of Christopher Smolen’s original (Zenodo 24271941, CC BY 4.0). Parent CA_279837_4_24_21_4b907d41770f.txt.gz. compatible row pairs with a protected witness for each tuple. Parent floor 279737. Parent row difference -66/+33.
 
 ## CA_99187_4_19_14.txt
 
