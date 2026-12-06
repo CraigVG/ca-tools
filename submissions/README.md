@@ -10,10 +10,45 @@ published at https://coveringarraytools.org, built by
 `tools/build_site.py` and deployed by `.github/workflows/site.yml`
 after every change to `main`.
 
+## Two ways to submit
+
+**By email.** Send the array files to contact@coveringarraytools.org
+with a few lines saying how you built them (the construction or search,
+and any array you started from) and the name to credit. Any plain text
+layout is fine, including what R's `write.table` or `write.csv` writes.
+The maintainer makes the folder below for you, and the arrays are
+checked and entered under your name exactly as a pull request would be.
+You don't need a GitHub account, and you don't need to read the rest of
+this file.
+
+**By pull request.** Everything below is for this route. It can all be
+done in the browser:
+
+1. Fork https://github.com/chrispbsmolen/ca-tools (the Fork button).
+2. On your computer, make a folder named for your submission (the
+   slug, below) holding your array files, a `claims.csv` and a
+   `HOW.md`. Copying `submissions/example/` is the easiest start.
+3. In your fork, open the `submissions` folder, choose Add file, then
+   Upload files, and drag the whole folder onto the page. GitHub keeps
+   the folder.
+4. Commit, then choose Contribute, then Open pull request, and fill in
+   `Name:`, `Email:` and `Affiliation:` in the text.
+
+The check runs on the pull request and posts what it found within
+minutes. If something needs fixing it says what, and you can fix it the
+same way.
+
+The check is forgiving about layout where the meaning is clear. An array
+file may have a first line of column names, a first column of row
+numbers 1 to N, quotes or semicolons, and `claims.csv` may come from
+R's `write.csv` or Excel's "CSV UTF-8", with the columns in any order.
+If your array files are named `CA_N_t_k_v.txt`, the `file` column can be
+left out. The report lists anything it adjusted.
+
 ## Before you start: a short checklist
 
-Read this first, or have your AI assistant read it. Each line is a
-rule the check enforces or a reason a pull request is sent back.
+Read this first. Each line is a rule the check enforces or a reason a
+pull request is sent back.
 
 - Fill in `Name:`, `Email:` and `Affiliation:` in the pull request
   text, for a real person (rule 5). An AI system can be named
@@ -39,8 +74,9 @@ rule the check enforces or a reason a pull request is sent back.
   array goes in a public deposit (see "Which route to use"). Zenodo is
   the best home for it, since the table keeps no copy of a deposited
   array; a GitHub release is also accepted.
-- Run the check on your own machine before opening the pull request
-  (see "Checking locally before you submit").
+- If you like, run the check on your own machine first (see "Checking
+  locally before you submit"). It isn't required, since the same check
+  runs on the pull request.
 
 ## What the table covers
 
@@ -76,7 +112,7 @@ family, an array kept in a public deposit, a construction certificate
 (`constructions.csv`), and a request to check a SCREENED entry exactly
 (`upgrade.csv`).
 
-`claims.csv` has exactly this header and one row per array:
+`claims.csv` has this header and one row per array:
 
     t,v,k,N,file,source_detail,construction,builds_on,credit,notes
 
@@ -97,11 +133,11 @@ needs in order to know how the array can be used as an ingredient
 2026-11-04): an array whose construction cannot be named is not
 entered. `builds_on` names the published work the array rests on. List
 the id of every method used, from `../table/references.csv`, separated
-by semicolons (for example `cphf-smc2006;fuse-ckrs2010`). An id that
-is not in that file fails the claim, and so does an empty field. If a
-method you used is not there, name it in your pull request. The
-maintainer adds it to `references.csv`, and the claim passes on your
-next push. If the construction is your own, write `new` followed
+by semicolons (for example `cphf-smc2006;fuse-ckrs2010`). If you don't
+know the ids, or a method you used is not there, describe the method in
+words in `builds_on`. The check notes it and suggests ids from your
+`construction` text, and the maintainer puts the ids in before the
+merge. An empty field still fails (since 2026-12-05; before, such a field failed the claim). If the construction is your own, write `new` followed
 by a link to where it is described, such as a paper, preprint or code
 repository. The link starts with `https://`, `http://`, `doi:` or
 `arXiv:` (`new https://arxiv.org/abs/...`, `new doi:...`). A new method
@@ -127,15 +163,25 @@ who uses an array also sees, and can cite, the papers behind it.
 is free text and may be empty; the check already records the
 previous best, so there is no need to repeat it here. Fields that contain
 commas must be enclosed in double quotes, as in any CSV file, and no
-field may contain a line break.
+field may contain a line break. A `claims.csv` written by R or Excel is
+read as it is: an empty first column of row numbers is dropped, the
+columns may be in any order, and `NA` in `notes` counts as empty. It
+must be UTF-8 with commas between the fields (Excel's "CSV UTF-8", or
+R's `write.csv`). The `file` column may be left out when each claim has
+exactly one array file named for it, `CA_N_t_k_v.txt` or
+`caN.t.k.v.txt` (since 2026-12-05). `HOW.md` may be named in any capitalisation, or
+`HOW.txt`.
 
 Each array file is plain text with one run per line. Entries are
-separated by spaces, tabs or commas. Symbols are either `0` to `v-1`
-or `1` to `v`; the check detects which. A don't-care entry, an entry
-that may take any value, is written `NA`, `-`, `*`, `x` or `-1`.
-These are the conventions of `ca_verify.c`, except that the check is
-stricter about anything else: a header line, a comment or any other
-token is an error rather than being skipped. The file must have
+separated by spaces, tabs, commas or semicolons, and may be in double
+quotes. Symbols are either `0` to `v-1` or `1` to `v`; the check
+detects which. A don't-care entry, an entry that may take any value, is
+written `NA`, `-`, `*`, `x` or `-1`. A first line made only of column names (such as R's `V1 V2 ...`) is
+skipped, and a first column that is exactly the row numbers 1 to N (as
+R writes them) is dropped when N is more than v, so it cannot be a
+column of symbols. The report says when it did either (since
+2026-12-05). Anything else, a comment or any other token, is an error
+rather than being skipped. After those adjustments the file must have
 exactly `N` non-blank lines of exactly `k` entries each.
 
 The directory `submissions/example/` is a complete worked example:

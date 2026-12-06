@@ -44,12 +44,24 @@ def how_exempt():
         return {ln.strip() for ln in f if ln.strip() and not ln.startswith("#")}
 
 
+def how_path(subdir):
+    """The folder's HOW.md, in whatever capitalisation it was named (or How.txt), or None"""
+    names = os.listdir(subdir) if os.path.isdir(subdir) else []
+    found = sorted(n for n in names if n.lower() in (HOW_FILE.lower(), "how.txt"))
+    return os.path.join(subdir, found[0]) if found else None
+
+
 def how_problems(subdir, slug):
     """Problems with HOW.md for a submission folder (an empty list when it is fine or not needed)."""
     names = set(os.listdir(subdir)) if os.path.isdir(subdir) else set()
     if not names.intersection(ADDING) or slug in how_exempt():
         return []                       # an upgrade request adds no array; old submissions exempt
-    path = os.path.join(subdir, HOW_FILE)
+    # HOW.md in any capitalisation (How.md, how.md, HOW.MD), and .txt as well: people name files their way
+    found = sorted(n for n in names if n.lower() in (HOW_FILE.lower(), "how.txt"))
+    if len(found) > 1:
+        return ["the folder has %s; keep one of them (the check reads a single %s)"
+                % (" and ".join(found), HOW_FILE)]
+    path = os.path.join(subdir, found[0] if found else HOW_FILE)
     if not os.path.isfile(path) or os.path.islink(path):
         return ["%s is missing. Every submission that adds arrays says how they were built, so "
                 "that anyone can rebuild them: a %s with the parts %s (see \"How it was built\" in "
@@ -85,7 +97,7 @@ def credit_problem(credit):
     """credit must name real people (submissions/README.md, rule 5): no anonymous or pseudonymous credit
     (since 2026-11-28)"""
     c = (credit or "").strip()
-    if not c:
+    if not c or re.search(r"\bNA\b", c):   # R writes NA for an empty cell; the surname Na is fine
         return "credit is empty; name the person or people responsible, by their real names"
     if ANON.search(c):
         return ("credit %r is anonymous or a pseudonym; credit goes to real people by their real names, and "
@@ -93,7 +105,7 @@ def credit_problem(credit):
     return None
 
 
-ANON = re.compile(r"\b(anonymous|anon|pseudonym\w*|unknown|withheld|not given|n/?a|none|nobody|someone|"
+ANON = re.compile(r"\b(anonymous|anon|pseudonym\w*|unknown|withheld|not given|n/a|none|nobody|someone|"
                   r"identity known to the maintainer)\b", re.I)
 
 

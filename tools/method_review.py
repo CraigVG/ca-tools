@@ -28,6 +28,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import builds_on  # noqa: E402
+import provenance  # noqa: E402
 
 # Published constructions as people describe them without naming them: (pattern, ids to cite, what it is).
 # A hint is given only when none of the ids of its group (or RELATED) is cited already.
@@ -108,7 +109,7 @@ def read_claims(sub):
 
 
 def how_text(sub):
-    p = os.path.join(sub, "HOW.md")
+    p = provenance.how_path(sub) or ""
     if os.path.isfile(p) and not os.path.islink(p):
         with open(p, encoding="utf-8", errors="replace") as f:
             return f.read()

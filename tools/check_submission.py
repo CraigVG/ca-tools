@@ -256,21 +256,130 @@ class ClaimError(Exception):
 
 
 # ---------------------------------------------------------------------------
+# Reading claims.csv
+# ---------------------------------------------------------------------------
+
+ARRAY_NAME_FORMS = (
+    re.compile(r"^CA_(\d+)_(\d+)_(\d+)_(\d+)(?:_[0-9a-f]+)?\.txt(?:\.gz)?$"),   # CA_N_t_k_v.txt
+    re.compile(r"^ca(\d+)\.(\d+)\.(\d+)\.(\d+)\.txt(?:\.gz)?$", re.I),       # caN.t.k.v.txt (CAs)
+)
+
+
+def array_name_params(name):
+    """(N, t, k, v) read from a file name of a known form, or None."""
+    for form in ARRAY_NAME_FORMS:
+        m = form.match(name)
+        if m:
+            return tuple(int(x) for x in m.groups())
+    return None
+
+
+def read_claims_file(cpath, sub):
+    """The header (stripped) and data rows of claims.csv, and a list of the changes made to read
+    it. Forgiving of what spreadsheet programs and R write, where the reading is unambiguous: the
+    columns in any order, R's unnamed first column of row numbers (dropped), the value NA in notes (read as
+    empty), and a missing file column when each claim matches exactly one array file of the
+    folder by its name (CA_N_t_k_v.txt or caN.t.k.v.txt)."""
+    adjusted = []
+    # UTF-8 and commas only: the credit check, the method review and the table workflow read the
+    # file too, by column name, and a second reading here could disagree with theirs
+    raw = open(cpath, "rb").read()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ClaimError("claims.csv is not UTF-8 text; save it as \"CSV UTF-8\" (Excel) or with "
+                         "write.csv(..., fileEncoding = \"UTF-8\") (R), or email the arrays instead")
+    first = text.split("\n", 1)[0]
+    if first.count(";") > first.count(","):
+        raise ClaimError("claims.csv separates its fields with semicolons; save it with commas "
+                         "(in R, write.csv rather than write.csv2), or email the arrays instead")
+    recs = [r for r in csv.reader(io.StringIO(text, newline=""))]
+    if not recs:
+        return [], [], adjusted
+    header = [h.strip() for h in recs[0]]
+    body = recs[1:]
+    data = [r for r in body if any(x.strip() for x in r)]
+    if header and header[0] == "" and data and all(
+            len(r) == len(header) and r[0].strip() == str(i) for i, r in enumerate(data, 1)):
+        header = header[1:]
+        body = [r[1:] if any(x.strip() for x in r) else r for r in body]
+        adjusted.append("dropped R's first column of row numbers in claims.csv")
+    if len(set(header)) != len(header):
+        dup = sorted({h for h in header if header.count(h) > 1})
+        raise ClaimError("claims.csv has the column %s more than once" % ", ".join(dup or ["(empty)"]))
+    want = set(CLAIMS_HEADER)
+    have = set(header)
+    if have == want - {"file"} and len(header) == len(CLAIMS_HEADER) - 1:
+        files = [f for f in sorted(os.listdir(sub)) if array_name_params(f)]
+        filled, ok = [], True
+        for r in body:
+            if not any(x.strip() for x in r):
+                filled.append(r)
+                continue
+            d = dict(zip(header, r))
+            try:
+                key = (int(d["N"]), int(d["t"]), int(d["k"]), int(d["v"]))
+            except (KeyError, ValueError):
+                ok = False
+                break
+            match = [f for f in files if array_name_params(f) == key]
+            if len(match) != 1:
+                ok = False
+                adjusted.append("MISSING_FILE:CA(%d; %d, %d, %d)" % key)
+                break
+            filled.append(r + [match[0]])
+        if ok:
+            header = header + ["file"]
+            body = filled
+            adjusted.append("filled in the file column from the array file names")
+    if set(header) == want and header != CLAIMS_HEADER:
+        idx = [header.index(c) for c in CLAIMS_HEADER]
+        body = [[r[i] for i in idx] if len(r) == len(header) else r for r in body]
+        header = list(CLAIMS_HEADER)
+        adjusted.append("put the claims.csv columns in the standard order")
+    if header == CLAIMS_HEADER:
+        ni = header.index("notes")
+        for r in body:
+            if len(r) == len(header) and r[ni].strip() == "NA":
+                r[ni] = ""
+    return header, body, adjusted
+
+
+# ---------------------------------------------------------------------------
 # Parsing and canonical form
 # ---------------------------------------------------------------------------
 
 WILDCARD_TOKENS = {"-", "*", "x", "X", "-1"}
-TOKEN_SPLIT = re.compile(r"[ \t,\r\n]+")
+TOKEN_SPLIT = re.compile(r"[ \t,;\r\n]+")
+# a submitted array file is plain text of at most 50 MiB (Size limits); the text is read up to that
+MAX_TEXT_BYTES = 50 * 1024 * 1024
+HEADER_NAME = re.compile(r"[A-Za-z_.][A-Za-z0-9_.]*")
 
 
-def parse_array(path, v):
+def open_array_text(path):
+    """A text stream over an array file, with a byte order mark removed. A gzip-compressed file is
+    refused: the 50 MiB limit is on the plain text, and a larger array goes in a deposit."""
+    with open(path, "rb") as f:
+        magic = f.read(2)
+    if magic == b"\x1f\x8b":
+        raise ClaimError("the array file is gzip-compressed; submit it as plain text (at most 50 MiB), "
+                         "or put a larger array in a deposit (see \"Which route to use\")")
+    return open(path, "r", encoding="utf-8-sig", errors="strict")
+
+
+def parse_array(path, v, adjusted=None):
     """Read an array file with the conventions of ca_verify.c.
 
-    Entries are separated by spaces, tabs or commas; blank lines are
+    Entries are separated by spaces, tabs, commas or semicolons; blank lines are
     skipped; NA (any case), '-', '*', 'x', 'X' and -1 are don't-care.
     Symbols are 0..v-1 or 1..v. Unlike ca_verify, any other token is an
     error instead of being skipped. Returns (rows, shifted) with rows a
     list of lists of int (None for don't-care), already 0-based.
+
+    Forgiving of what R and other tools write, where the reading is unambiguous: entries may be in
+    double quotes, a first line of column names (V1 V2 ...) is
+    skipped, and a first column that is exactly 1, 2, ..., N is taken as row numbers and dropped (a
+    symbol column never holds N > v distinct values). Each such change is added to `adjusted`.
     """
     try:
         size = os.path.getsize(path)
@@ -283,10 +392,26 @@ def parse_array(path, v):
     rows = []
     width = None
     lo, hi = None, None
-    with open(path, "r", encoding="utf-8", errors="strict") as f:
+    seen_bytes = 0
+    try:
+        f = open_array_text(path)
+    except OSError as e:
+        raise ClaimError("cannot read array file: %s" % e)
+    with f:
         for lineno, line in enumerate(f, 1):
-            toks = [s for s in TOKEN_SPLIT.split(line) if s]
+            seen_bytes += len(line)
+            if seen_bytes > MAX_TEXT_BYTES:
+                raise ClaimError("array file holds more than %d MiB of text"
+                                 % (MAX_TEXT_BYTES // 1048576))
+            toks = [s.strip('"') for s in TOKEN_SPLIT.split(line) if s]
+            toks = [s for s in toks if s]
             if not toks:
+                continue
+            if not rows and width is None and all(
+                    HEADER_NAME.fullmatch(s) and s.upper() != "NA" and s not in WILDCARD_TOKENS
+                    for s in toks):
+                if adjusted is not None:
+                    adjusted.append("skipped a first line of column names")
                 continue
             row = []
             for tok in toks:
@@ -311,6 +436,12 @@ def parse_array(path, v):
             rows.append(row)
     if not rows:
         raise ClaimError("array file holds no rows")
+    if width >= 2 and len(rows) > v and all(r[0] == i for i, r in enumerate(rows, 1)):
+        rows = [r[1:] for r in rows]
+        vals = [x for r in rows for x in r if x is not None]
+        lo, hi = (min(vals), max(vals)) if vals else (None, None)
+        if adjusted is not None:
+            adjusted.append("dropped a first column of row numbers 1..%d" % len(rows))
     shifted = False
     if lo is None:
         raise ClaimError("every entry of the array is a don't-care")
@@ -828,11 +959,20 @@ def check_claim(cl, ctx, deadline):
                 text=" ".join(raw.get(f) or "" for f in ("construction", "source_detail", "notes")),
                 me=(raw.get("N"), raw.get("t"), raw.get("k"), raw.get("v")), slug=ctx.get("slug"),
                 credit=raw.get("credit"), root=REPO)
-            if errs:
+            hard = [e for e in errs if "is not an id in" not in e and "is neither an id" not in e]
+            if hard:
                 sug = builds_on.suggest(raw["construction"], ctx["references"])
-                raise ClaimError("builds_on: %s%s" % ("; ".join(errs),
+                raise ClaimError("builds_on: %s%s" % ("; ".join(hard),
                                  (" (suggested from the construction text: %s)" % ";".join(sug))
                                  if sug else ""))
+            if errs:
+                # not a failure: people write the method in words; the maintainer picks the ids
+                # and puts them in claims.csv before the merge (--apply refuses until then)
+                cl["builds_on_pending"] = True
+                sug = builds_on.suggest(raw["construction"], ctx["references"])
+                cl["notes_out"].append("builds_on: %s; the maintainer fills in the ids before the merge%s"
+                                       % ("; ".join(errs), (" (suggested from the construction text: %s)"
+                                                            % ";".join(sug)) if sug else ""))
             cl["builds_on"] = norm
             cl["builds_on_ids"] = [x for x in norm.split(";") if x in ctx["references"]]
             cl["builds_on_new"] = links
@@ -870,8 +1010,13 @@ def check_claim(cl, ctx, deadline):
             raise ClaimError("array file %s is missing (or is not a regular file)"
                              % fname)
 
+        for a_ in cl.get("adjusted", []):
+            cl["notes_out"].append("adjusted automatically: " + a_)
         # parse, shape, canonical form, hash
-        rows, shifted = parse_array(path, v)
+        adjusted = []
+        rows, shifted = parse_array(path, v, adjusted)
+        for a in adjusted:
+            cl["notes_out"].append("adjusted automatically: " + a)
         nrow, ncol = len(rows), len(rows[0])
         if nrow != N or ncol != k:
             raise ClaimError("dimension mismatch: the file has %d rows x %d "
@@ -1589,10 +1734,14 @@ def main(argv=None):
         if not others:
             problems.append("claims.csv is missing from submissions/%s/" % slug)
     else:
-        with open(cpath, newline="", encoding="utf-8-sig") as f:
-            reader = csv.reader(f)
-            header = next(reader, [])
-            hdr = [h.strip() for h in header]
+        try:
+            header, body, claims_adjusted = read_claims_file(cpath, sub)
+        except ClaimError as e:
+            problems.append(str(e))
+            header, body, claims_adjusted = [], [], []
+        reader = iter(body)
+        if True:
+            hdr = header
             if hdr == PREV_CLAIMS_HEADER and slug not in exempt_slugs():
                 problems.append("claims.csv needs the builds_on column after construction "
                                 "(%s); see submissions/README.md" % ",".join(CLAIMS_HEADER))
@@ -1600,6 +1749,13 @@ def main(argv=None):
                 problems.append("claims.csv uses the header without the "
                                 "construction column; add it (%s)"
                                 % ",".join(CLAIMS_HEADER))
+            elif hdr not in (CLAIMS_HEADER, PREV_CLAIMS_HEADER) and set(hdr) == set(CLAIMS_HEADER) - {"file"}:
+                miss = [x.split(":", 1)[1] for x in claims_adjusted if x.startswith("MISSING_FILE:")]
+                problems.append("claims.csv has no file column, and %s has no array file in the folder "
+                                "named CA_N_t_k_v.txt; add the file, or add a file column naming each "
+                                "claim's array" % (miss[0] if miss else "one of the claims"))
+            elif not hdr:
+                pass                            # already reported: claims.csv could not be read
             elif hdr not in (CLAIMS_HEADER, PREV_CLAIMS_HEADER):
                 problems.append("claims.csv header must be exactly %s (found %s)"
                                 % (",".join(CLAIMS_HEADER), ",".join(header)))
@@ -1612,6 +1768,10 @@ def main(argv=None):
                                         "expected %d" % (n, len(rec), len(hdr)))
                         continue
                     claims.append(dict(raw=dict(zip(hdr, rec)), line=n))
+        claims_adjusted = [x for x in claims_adjusted if not x.startswith("MISSING_FILE:")]
+        if claims_adjusted:
+            for cl in claims:
+                cl.setdefault("adjusted", []).extend(claims_adjusted)
         if not claims and not problems:
             problems.append("claims.csv has no claims")
 
@@ -1673,6 +1833,12 @@ def main(argv=None):
                                         if c.get("predicted_seconds") is not None else None))
                 for c in claims])
 
+    pending = [c["line"] for c in claims if c.get("builds_on_pending")]
+    if a.apply and rows and pending:
+        print("refusing to apply: builds_on of claims.csv line%s %s is not yet ids from "
+              "table/references.csv" % ("" if len(pending) == 1 else "s", ", ".join(map(str, pending))),
+              file=sys.stderr)
+        return 2
     if a.apply and rows:
         trows, mrows, files = rows
         os.makedirs(adir, exist_ok=True)
