@@ -25,7 +25,6 @@ For a compressed parent, use `gunzip -c NAME.txt.gz > NAME.txt` to inspect its c
 | CA_305843_5_16_10.txt | Bai XunDi (doi:10.5281/zenodo.23787055 arrays_t5.zip/CA_307433_5_18_10.txt; beats T. N. Sitjar live 307,024). Root: CA_307433_5_18_10.txt. | The beaten table incumbent was T. N. Sitjar at 307024 rows. The canonical root SHA-256 is 81a171538a3ec44b42e343f162eef9b7bd566bd057efe566a6aaa2470398374d. Sitjar’s incumbent is listed in doi:10.5281/zenodo.24141927. |
 | CA_279464_4_22_20.txt | K. A. Bush and R. C. Bose. Root: Bush_23_4. |  |
 | CA_369355_5_14_12.txt | K. A. Bush and R. C. Bose. Root: Bush_13_5. |  |
-| CA_279838_4_23_22.txt | K. A. Bush and R. C. Bose. Root: Bush_23_4. |  |
 | CA_368605_5_13_12.txt | K. A. Bush and R. C. Bose. Root: Bush_13_5. |  |
 | CA_279359_4_21_20.txt | K. A. Bush and R. C. Bose. Root: Bush_23_4. |  |
 | CA_6907_5_45_4.txt | Anthony Flowers. Root: CA_6921_5_45_4.txt. |  |
@@ -45,7 +44,6 @@ For a compressed parent, use `gunzip -c NAME.txt.gz > NAME.txt` to inspect its c
 | CA_584_6_48_2.txt | Wagner, Kampel and Simos (2021). Root: CA_599_6_50_2.txt. | Projection and pruning remove 13 rows. Repair removes a further 2 rows. |
 | CA_1911_5_47_3.txt | Anthony Flowers. Root: CA_1915_5_47_3.txt. |  |
 | CA_572_6_46_2.txt | Wagner, Kampel and Simos (2021). Root: CA_581_6_47_2.txt. | Projection and pruning remove 8 rows. Repair removes a further 1 rows. |
-| CA_8162_3_49_15.txt | C. J. Colbourn, C. Ingalls, J. Jedwab, M. Saaltink, K. W. Smith and B. Stevens (2024); T. N. Sitjar (array). Root: CA_8176_3_258_16.txt.gz. |  |
 | CA_551_6_43_2.txt | Wagner, Kampel and Simos (2021). Root: CA_566_6_45_2.txt. | Projection and pruning remove 13 rows. Repair removes a further 2 rows. |
 | CA_1703_5_38_3.txt | Anthony Flowers. Root: CA_1710_5_38_3.txt. |  |
 | CA_526_6_40_2.txt | Wagner, Kampel and Simos (2021). Root: CA_527_6_40_2.txt. | Projection and pruning remove 0 rows. Repair removes a further 1 rows. |
