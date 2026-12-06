@@ -63,9 +63,7 @@ python3 "$pkg/regenerate.py" "$pkg/recipes/CA_55_2_57_5.json" table/arrays/CA_56
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_4081_3_17_15.json" table/arrays/CA_4096_3_18_16.txt "$out/CA_4081_3_17_15.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_4083_3_18_15.json" table/arrays/CA_4096_3_18_16.txt "$out/CA_4083_3_18_15.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_17112_3_27_20.json" "$out/CA_17250_3_27_21.txt" "$out/CA_17112_3_27_20.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_65419_4_11_15.json" "$out/CA_65534_4_17_15.txt" "$out/CA_65419_4_11_15.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_14539_4_12_10.json" table/arrays/CA_14641_4_12_11.txt "$out/CA_14539_4_12_10.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_28387_4_12_12.json" table/arrays/CA_28423_4_14_12.txt "$out/CA_28387_4_12_12.txt"
 python3 "$pkg/fused_witness.py" "$PWD" "$out/cphfcheck" "$pkg/families/FUSE3_11_3_18_95ce2dc4c3.txt" 11 3 "$out/CA_27948_4_18_10.txt" --gap 1
 python3 "$pkg/fused_witness.py" "$PWD" "$out/cphfcheck" "$pkg/families/FUSE3_13_3_20_91391ba065.txt" 13 3 "$out/CA_54922_4_20_12.txt" --gap 1
 "$out/cphfcheck" "$pkg/families/CPHF_2_22_13_4_d3_a23b5fa59.txt" 4 13 full 2
@@ -82,9 +80,7 @@ python3 "$pkg/regenerate.py" "$pkg/recipes/CA_17695_3_27_22.json" "$out/CA_17700
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_498_3_156_5.json" table/arrays/CA_485_3_155_5.txt "$out/CA_498_3_156_5.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_516_3_157_5.json" table/arrays/CA_485_3_155_5.txt "$out/CA_516_3_157_5.txt"
 gunzip -c table/arrays/CA_65534_4_17_15.txt.gz > "$out/CA_65534_4_17_15.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_65283_4_10_15.json" "$out/CA_65534_4_17_15.txt" "$out/CA_65283_4_10_15.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_28313_4_11_12.json" table/arrays/CA_28423_4_14_12.txt "$out/CA_28313_4_11_12.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_65470_4_12_15.json" "$out/CA_65534_4_17_15.txt" "$out/CA_65470_4_12_15.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_18914_4_13_10.json" table/arrays/CA_18997_4_13_10.txt "$out/CA_18914_4_13_10.txt"
 gunzip -c table/arrays/CA_37856_4_15_12.txt.gz > "$out/CA_37856_4_15_12.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_37838_4_15_12.json" "$out/CA_37856_4_15_12.txt" "$out/CA_37838_4_15_12.txt"
