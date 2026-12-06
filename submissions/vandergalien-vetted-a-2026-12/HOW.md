@@ -35,7 +35,6 @@ python3 replay_rows.py edits/CA_2998_8_32_2.json.gz "$repo/table/arrays/CA_2003_
 python3 replay_rows.py edits/CA_3084_8_33_2.json.gz "$repo/table/arrays/CA_2003_8_23_2.txt" "$out/CA_3084_8_33_2.txt"
 python3 replay_rows.py edits/CA_5885_9_29_2.json.gz "$repo/table/arrays/CA_4192_9_23_2.txt" "$out/CA_5885_9_29_2.txt"
 python3 replay_rows.py edits/CA_6112_9_30_2.json.gz "$repo/table/arrays/CA_4192_9_23_2.txt" "$out/CA_6112_9_30_2.txt"
-python3 replay_rows.py edits/CA_6326_9_31_2.json.gz "$repo/table/arrays/CA_4192_9_23_2.txt" "$out/CA_6326_9_31_2.txt"
 python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_595_3_14_7.json "$out/CA_595_3_14_7.txt"
 python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_297_4_27_3.json "$out/CA_297_4_27_3.txt"
 python3 -c 'import json,sys; from orbit_replay import rebuild_from_recipe; open(sys.argv[2],"wb").write(rebuild_from_recipe(json.load(open(sys.argv[1])))[1])' CA_11264_4_27_8.json "$out/CA_11264_4_27_8.txt"
@@ -113,10 +112,6 @@ Willy Nilsson. Parent CA_4192_9_23_2.txt. Projection or column extension with lo
 ## CA_6112_9_30_2.txt
 
 Willy Nilsson. Parent CA_4192_9_23_2.txt. Projection or column extension with local row repair. ca_verify (181.79s,8t) & indep (59.75s) PASS (6112/6112 essential, min_priv=1, 0 dups); check_submission PASS. beats live 54810 and 104-cell LOO 6326; floor=ext +7 col; diff=4,155/4,192 orig pref.
-
-## CA_6326_9_31_2.txt
-
-Willy Nilsson. Parent CA_4192_9_23_2.txt. Projection or column extension with local row repair. ca_verify (247.65s,8t) & indep (90.53s) PASS (6326/6326 essential, min_priv=1, 0 dups); check_submission PASS. beats live 62930 and 104-cell LOO 8556; floor=ext +8 col; diff=4,148/4,192 orig pref.
 
 ## CA_595_3_14_7.txt
 
