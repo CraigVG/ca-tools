@@ -1,6 +1,6 @@
 # Covering arrays from post-optimization, column extensions and restricted hash families
 
-Construction: The submission contains 104 explicit matrices, including five independent group-orbit developments, and three restricted two-row CPHF certificates. The file types and source arrays for individual records are listed below.
+Construction: The submission contains 99 explicit matrices, including five independent group-orbit developments, and three restricted two-row CPHF certificates. The file types and source arrays for individual records are listed below.
 
 Built from: The table identifies the contributors and public starting files at ca-tools commit 3e46b7d381002a440bbdce9f4b1edf0e6263cdd9. Entries that use another submitted array name that sibling. Constructors of the public ingredients retain credit. Row repair follows Nayeri, Colbourn and Konjevod (2013) and Nurmela (2004). Column extension follows Torres-Jiménez, Acevedo-Juárez and Avila-George (2021).
 
@@ -99,7 +99,6 @@ unzip -p "$out/CA_43919_4_61_10.txt.zip" 'arrays/CA_43919_4_61_10.txt' > "$out/C
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43787_4_47_10.json" "$out/CA_43919_4_61_10.txt" "$out/CA_43787_4_47_10.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43853_4_48_10.json" "$out/CA_43919_4_61_10.txt" "$out/CA_43853_4_48_10.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43854_4_49_10.json" "$out/CA_43919_4_61_10.txt" "$out/CA_43854_4_49_10.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43884_4_51_10.json" "$out/CA_43919_4_61_10.txt" "$out/CA_43884_4_51_10.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43891_4_53_10.json" "$out/CA_43919_4_61_10.txt" "$out/CA_43891_4_53_10.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_705_7_20_2.json" table/arrays/CA_592_7_19_2.txt "$out/CA_705_7_20_2.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_780_7_21_2.json" table/arrays/CA_592_7_19_2.txt "$out/CA_780_7_21_2.txt"
@@ -215,7 +214,6 @@ echo "All 104 submitted matrices rebuilt byte-for-byte."
 | 4, 47, 10 | 43,789 | 43,787 | Kianoosh Shokri, Lucia Moura and Brett Stevens 2025 (the ingredient CA(43921; 4, 61, 11), arXiv:2510.13122v2 and v3 Theorem 5.1), Bai XunDi (the derivation). Parent https://zenodo.org/records/23787055/files/arrays_t4.zip::arrays/CA_43919_4_61_10.txt. column deletion + pruning + tabu repair. |
 | 4, 48, 10 | 43,899 | 43,853 | Kianoosh Shokri, Lucia Moura and Brett Stevens 2025 (the ingredient CA(43921; 4, 61, 11), arXiv:2510.13122v2 and v3 Theorem 5.1), Bai XunDi (the derivation). Parent https://zenodo.org/records/23787055/files/arrays_t4.zip::arrays/CA_43919_4_61_10.txt. column deletion + pruning + tabu repair. |
 | 4, 49, 10 | 43,899 | 43,854 | Kianoosh Shokri, Lucia Moura and Brett Stevens 2025 (the ingredient CA(43921; 4, 61, 11), arXiv:2510.13122v2 and v3 Theorem 5.1), Bai XunDi (the derivation). Parent https://zenodo.org/records/23787055/files/arrays_t4.zip::arrays/CA_43919_4_61_10.txt. column deletion + pruning + tabu repair. |
-| 4, 51, 10 | 43,919 | 43,884 | Kianoosh Shokri, Lucia Moura and Brett Stevens 2025 (the ingredient CA(43921; 4, 61, 11), arXiv:2510.13122v2 and v3 Theorem 5.1), Bai XunDi (the derivation). Parent https://zenodo.org/records/23787055/files/arrays_t4.zip::arrays/CA_43919_4_61_10.txt. column deletion + pruning + tabu repair. |
 | 4, 53, 10 | 43,919 | 43,891 | Kianoosh Shokri, Lucia Moura and Brett Stevens 2025 (the ingredient CA(43921; 4, 61, 11), arXiv:2510.13122v2 and v3 Theorem 5.1), Bai XunDi (the derivation). Parent https://zenodo.org/records/23787055/files/arrays_t4.zip::arrays/CA_43919_4_61_10.txt. column deletion + pruning + tabu repair. |
 | 5, 11, 6 | 24,579 | 21,810 | Craig Vander Galien, independent AGL9+2-PGL25 starter-orbit development. |
 | 5, 12, 6 | 27,063 | 25,278 | Craig Vander Galien, independent PSL11-C3wrC2 starter-orbit development. |
