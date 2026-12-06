@@ -54,9 +54,9 @@ array and the published methods it builds on.
 ## Contributing
 
 The simplest way to submit is to email the array files to
-contact@coveringarraytools.org with a few lines on how you built them and the
-name to credit. They are checked and entered under your name, the same as a
-pull request.
+contact@coveringarraytools.org with the name to credit and where you work, how
+you built them, and whether you used AI tools (just yes or no). They are
+checked and entered under your name, the same as a pull request.
 
 On GitHub, a submission is a pull request that adds one folder, `submissions/<slug>/`,
 with the array files, a `claims.csv` and a `HOW.md` saying how they were

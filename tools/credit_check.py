@@ -189,7 +189,7 @@ def known_credits(repo, slug, table_rows):
                 p = os.path.join(sdir, d, name)
                 if not os.path.isfile(p):
                     continue
-                with open(p, newline="", encoding="utf-8") as f:
+                with open(p, newline="", encoding="utf-8-sig") as f:
                     for r in csv.DictReader(f):
                         if r.get("credit"):
                             out.append(r["credit"])

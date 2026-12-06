@@ -7,7 +7,8 @@ as the clean file; a byte-order mark; semicolons; a header line alone; row numbe
 alone. Still refused: a first column of 1..N in a file with N <= v rows (it could be symbols), a header line
 that is not all names, a stray word inside the array, a gzip-compressed file.
 
-Cases, claims.csv: R's empty first column of row numbers is dropped; NA in notes reads as empty; columns in another order are put back in order; a missing file column
+Cases, claims.csv: R's empty first column of row numbers is dropped; NA in notes reads as empty; NA in
+source_detail is empty and fails; columns in another order are put back in order; a missing file column
 is filled when each claim matches one array file by name (CA_N_t_k_v.txt or caN.t.k.v.txt); when a claim has no
 matching file the claim says so. Refused: semicolons as
 the separator, a file that is not UTF-8, a column given twice.
@@ -105,6 +106,9 @@ def arrays(d):
     got, _, err = parse(write(d, "word.txt", clean + "end\n"))
     check("a stray word in the array is refused", got is None, got)
 
+    got, _, err = parse(write(d, "emptyq.txt", "\n".join('%s ""' % " ".join(map(str, r)) for r in rows) + "\n"))
+    check("an empty quoted entry is refused, not dropped", got is None and "empty" in (err or ""), got)
+
 
 def claims(d):
     rows = oa9()
@@ -137,6 +141,13 @@ def claims(d):
     check("a claims.csv that is not UTF-8 is refused", e and "UTF-8" in e, e)
     e = refused(std + ",N\n" + line + "10\n")
     check("a column given twice is refused", e and "more than once" in e, e)
+    e = refused(std.replace(",credit", ", credit") + "\n" + line + "\n")
+    check("spaces around a column name are refused", e and "spaces" in e, e)
+    e = refused(std + "\n" + line + '"' + "x" * 140000 + '"\n')
+    check("an overlong field is a clear error, not a crash", e and "CSV" in e, e)
+
+    h, body, adj = read(std + "\n" + line.replace(",s,", ",NA,") + "\n")
+    check("NA in source_detail reads as empty", body and body[0][5] == "", body)
 
     h, body, adj = read(std + "\n" + line + "NA\n")
     check("NA in notes reads as empty", body and body[0][-1] == "", body)
@@ -165,7 +176,7 @@ def how_and_credit(d):
     os.mkdir(sub)
     write(sub, "How.md", "x")
     check("How.md is found", provenance.how_path(sub) == os.path.join(sub, "How.md"), provenance.how_path(sub))
-    write(sub, "HOW.txt", "x")
+    write(sub, "how.md", "x")
     found = sorted(os.listdir(sub))
     if len(found) == 2:   # a case-insensitive file system would make these one file
         write(sub, "claims.csv", "t\n")
@@ -176,6 +187,19 @@ def how_and_credit(d):
     check("credit NA is empty", "empty" in (provenance.credit_problem("NA") or ""))
     check("credit with NA beside a name is refused", provenance.credit_problem("Jo Smith; NA") is not None)
     check("credit n/a is still refused", provenance.credit_problem("n/a") is not None)
+    for c in ("na", "Na", "nan", "N.A."):
+        check("credit %r alone is refused" % c, provenance.credit_problem(c) is not None)
+
+
+def builds_on_kinds():
+    import builds_on
+    refs = {"oa-bush1952": {}}
+    _, _, errs = builds_on.parse("the affine plane trick", refs)
+    check("builds_on in words is a note for the maintainer", errs and all(isinstance(e, builds_on.Unknown) for e in errs), errs)
+    _, _, errs = builds_on.parse("new is not an id in", refs)
+    check("a malformed new stays a failure, whatever it says", errs and not any(isinstance(e, builds_on.Unknown) for e in errs), errs)
+    _, _, errs = builds_on.parse("", refs)
+    check("an empty builds_on stays a failure", errs and not any(isinstance(e, builds_on.Unknown) for e in errs), errs)
 
 
 def main():
@@ -183,6 +207,7 @@ def main():
         arrays(d)
         claims(d)
         how_and_credit(d)
+        builds_on_kinds()
     print("%d failure%s" % (len(FAILS), "" if len(FAILS) == 1 else "s"))
     sys.exit(1 if FAILS else 0)
 

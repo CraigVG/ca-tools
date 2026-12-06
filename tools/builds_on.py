@@ -42,6 +42,11 @@ def load(table_dir):
     return refs
 
 
+class Unknown(str):
+    """An error that only says a part is not a known id (the method in words, or an id missing from
+    references.csv): the submission check makes it a note for the maintainer, not a failure."""
+
+
 def parse(value, refs):
     """Split a builds_on value. Returns (ids, links, errors): ids known to
     references.csv, links given after 'new', and what is wrong."""
@@ -61,11 +66,11 @@ def parse(value, refs):
             if part not in ids:
                 ids.append(part)
         elif ID_RE.match(part):
-            errors.append("%r is not an id in table/references.csv; if the method is "
-                          "missing there, say so in the pull request and it will be added" % part)
+            errors.append(Unknown("%r is not an id in table/references.csv; if the method is "
+                                  "missing there, the maintainer adds it" % part))
         else:
-            errors.append("%r is neither an id from table/references.csv nor 'new' "
-                          "with a link" % part)
+            errors.append(Unknown("%r is neither an id from table/references.csv nor 'new' "
+                                  "with a link" % part))
     if not ids and not links and not errors:
         errors.append("builds_on is empty: list the ids of the methods used, from "
                       "table/references.csv, or write 'new' and a link")
@@ -161,7 +166,7 @@ def submission_credit(slug, root="."):
     for name in ("claims.csv", "external.csv"):
         p = os.path.join(root, "submissions", slug, name)
         if os.path.isfile(p):
-            with open(p, newline="") as f:
+            with open(p, newline="", encoding="utf-8-sig") as f:
                 out += [r.get("credit", "") for r in csv.DictReader(f)]
     return ";".join(out)
 

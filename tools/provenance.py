@@ -45,9 +45,9 @@ def how_exempt():
 
 
 def how_path(subdir):
-    """The folder's HOW.md, in whatever capitalisation it was named (or How.txt), or None"""
+    """The folder's HOW.md, however its name is capitalised (with the extension .md), or None"""
     names = os.listdir(subdir) if os.path.isdir(subdir) else []
-    found = sorted(n for n in names if n.lower() in (HOW_FILE.lower(), "how.txt"))
+    found = sorted(n for n in names if n.lower() == HOW_FILE.lower() and n.endswith(".md"))
     return os.path.join(subdir, found[0]) if found else None
 
 
@@ -56,8 +56,8 @@ def how_problems(subdir, slug):
     names = set(os.listdir(subdir)) if os.path.isdir(subdir) else set()
     if not names.intersection(ADDING) or slug in how_exempt():
         return []                       # an upgrade request adds no array; old submissions exempt
-    # HOW.md in any capitalisation (How.md, how.md, HOW.MD), and .txt as well: people name files their way
-    found = sorted(n for n in names if n.lower() in (HOW_FILE.lower(), "how.txt"))
+    # HOW.md, How.md or how.md (the link check reads *.md files, so the extension stays .md)
+    found = sorted(n for n in names if n.lower() == HOW_FILE.lower() and n.endswith(".md"))
     if len(found) > 1:
         return ["the folder has %s; keep one of them (the check reads a single %s)"
                 % (" and ".join(found), HOW_FILE)]
@@ -97,7 +97,8 @@ def credit_problem(credit):
     """credit must name real people (submissions/README.md, rule 5): no anonymous or pseudonymous credit
     (since 2026-11-28)"""
     c = (credit or "").strip()
-    if not c or re.search(r"\bNA\b", c):   # R writes NA for an empty cell; the surname Na is fine
+    # R writes NA for an empty cell; the surname Na beside a given name is fine
+    if not c or re.fullmatch(r"(?i)n\.?a\.?|nan|null", c) or re.search(r"\bNA\b", c):
         return "credit is empty; name the person or people responsible, by their real names"
     if ANON.search(c):
         return ("credit %r is anonymous or a pseudonym; credit goes to real people by their real names, and "

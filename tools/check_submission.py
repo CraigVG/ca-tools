@@ -293,10 +293,17 @@ def read_claims_file(cpath, sub):
     if first.count(";") > first.count(","):
         raise ClaimError("claims.csv separates its fields with semicolons; save it with commas "
                          "(in R, write.csv rather than write.csv2), or email the arrays instead")
-    recs = [r for r in csv.reader(io.StringIO(text, newline=""))]
+    try:
+        recs = [r for r in csv.reader(io.StringIO(text, newline=""))]
+    except csv.Error as e:
+        raise ClaimError("claims.csv cannot be read as CSV: %s" % e)
     if not recs:
         return [], [], adjusted
-    header = [h.strip() for h in recs[0]]
+    if any(h != h.strip() for h in recs[0]):
+        # the credit check and the method review read columns by their exact names
+        raise ClaimError("claims.csv header has spaces around a column name (%s); remove them"
+                         % ",".join(recs[0]))
+    header = list(recs[0])
     body = recs[1:]
     data = [r for r in body if any(x.strip() for x in r)]
     if header and header[0] == "" and data and all(
@@ -338,10 +345,12 @@ def read_claims_file(cpath, sub):
         header = list(CLAIMS_HEADER)
         adjusted.append("put the claims.csv columns in the standard order")
     if header == CLAIMS_HEADER:
-        ni = header.index("notes")
+        # R writes NA for an empty cell: read it as empty, so a required field that is NA fails
         for r in body:
-            if len(r) == len(header) and r[ni].strip() == "NA":
-                r[ni] = ""
+            if len(r) == len(header):
+                for i, x in enumerate(r):
+                    if x.strip() == "NA":
+                        r[i] = ""
     return header, body, adjusted
 
 
@@ -403,8 +412,10 @@ def parse_array(path, v, adjusted=None):
             if seen_bytes > MAX_TEXT_BYTES:
                 raise ClaimError("array file holds more than %d MiB of text"
                                  % (MAX_TEXT_BYTES // 1048576))
-            toks = [s.strip('"') for s in TOKEN_SPLIT.split(line) if s]
-            toks = [s for s in toks if s]
+            raw_toks = [s for s in TOKEN_SPLIT.split(line) if s]
+            toks = [s.strip('"') for s in raw_toks]
+            if any(not s for s in toks):
+                raise ClaimError("line %d: an empty quoted entry (\"\"); write a don't-care as NA" % lineno)
             if not toks:
                 continue
             if not rows and width is None and all(
@@ -959,7 +970,7 @@ def check_claim(cl, ctx, deadline):
                 text=" ".join(raw.get(f) or "" for f in ("construction", "source_detail", "notes")),
                 me=(raw.get("N"), raw.get("t"), raw.get("k"), raw.get("v")), slug=ctx.get("slug"),
                 credit=raw.get("credit"), root=REPO)
-            hard = [e for e in errs if "is not an id in" not in e and "is neither an id" not in e]
+            hard = [e for e in errs if not isinstance(e, builds_on.Unknown)]
             if hard:
                 sug = builds_on.suggest(raw["construction"], ctx["references"])
                 raise ClaimError("builds_on: %s%s" % ("; ".join(hard),
@@ -1834,12 +1845,15 @@ def main(argv=None):
                 for c in claims])
 
     pending = [c["line"] for c in claims if c.get("builds_on_pending")]
+    summary["builds_on_pending"] = pending
+    if pending:
+        report += ("\n**builds_on waits for the maintainer** (claims.csv line%s %s): it is written in words, "
+                   "not as ids from `table/references.csv`. The maintainer puts the ids in claims.csv; "
+                   "until then the rows are not added to the table.\n"
+                   % ("" if len(pending) == 1 else "s", ", ".join(map(str, pending))))
     if a.apply and rows and pending:
-        print("refusing to apply: builds_on of claims.csv line%s %s is not yet ids from "
-              "table/references.csv" % ("" if len(pending) == 1 else "s", ", ".join(map(str, pending))),
-              file=sys.stderr)
-        return 2
-    if a.apply and rows:
+        report += "\nNot applied: builds_on is not yet ids (above). Put the ids in claims.csv on main.\n"
+    elif a.apply and rows:
         trows, mrows, files = rows
         os.makedirs(adir, exist_ok=True)
         for name, text in files:
@@ -1869,7 +1883,7 @@ def main(argv=None):
         json.dump(summary, f, indent=1)
         f.write("\n")
     print(report)
-    return 0 if all_pass and cert_ok else 1
+    return 0 if all_pass and cert_ok and not (a.apply and pending) else 1
 
 
 if __name__ == "__main__":

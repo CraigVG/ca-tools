@@ -264,7 +264,7 @@ class Context:
         for slug in priority.slugs_in(r.get("notes") or "", self.slugs):
             d = os.path.join(repo, "submissions", slug)
             how = sorted(n for n in (os.listdir(d) if os.path.isdir(d) else [])
-                         if n.lower() in ("how.md", "how.txt"))   # HOW.md in any capitalisation
+                         if n.lower() == "how.md" and n.endswith(".md"))   # HOW.md, How.md, how.md
             if how:
                 return "submissions/%s/%s" % (slug, how[0])
         return ""
