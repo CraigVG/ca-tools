@@ -15,22 +15,9 @@ out=$(mktemp -d)
 python3 replay_rows.py edits/CA_28224_4_10_12.json.gz "$repo/table/arrays/CA_28423_4_14_12.txt" "$out/CA_28224_4_10_12.txt"
 curl -fsSL https://zenodo.org/records/24271941/files/arrays_t4.zip -o "$out/24271941-arrays_t4.zip"
 unzip -p "$out/24271941-arrays_t4.zip" CA_130319_4_20_18.txt > "$out/CA_130319_4_20_18_b616809a11be.txt"
-python3 replay_rows.py edits/CA_130078_4_10_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130078_4_10_18.txt"
-python3 replay_rows.py edits/CA_130260_4_12_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130260_4_12_18.txt"
 unzip -p "$out/24271941-arrays_t4.zip" CA_390623_4_26_24.txt > "$out/CA_390623_4_26_24_7f149488354f.txt"
-python3 replay_rows.py edits/CA_390589_4_12_24.json.gz "$out/CA_390623_4_26_24_7f149488354f.txt" "$out/CA_390589_4_12_24.txt"
 unzip -p "$out/24271941-arrays_t4.zip" CA_279839_4_24_22.txt > "$out/CA_279839_4_24_22_6b2c5c3535de.txt"
-python3 replay_rows.py edits/CA_279820_4_13_22.json.gz "$out/CA_279839_4_24_22_6b2c5c3535de.txt" "$out/CA_279820_4_13_22.txt"
-python3 replay_rows.py edits/CA_390610_4_13_24.json.gz "$out/CA_390623_4_26_24_7f149488354f.txt" "$out/CA_390610_4_13_24.txt"
-python3 replay_rows.py edits/CA_130306_4_14_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130306_4_14_18.txt"
-python3 replay_rows.py edits/CA_279831_4_14_22.json.gz "$out/CA_279839_4_24_22_6b2c5c3535de.txt" "$out/CA_279831_4_14_22.txt"
-python3 replay_rows.py edits/CA_390617_4_14_24.json.gz "$out/CA_390623_4_26_24_7f149488354f.txt" "$out/CA_390617_4_14_24.txt"
-python3 replay_rows.py edits/CA_130312_4_15_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130312_4_15_18.txt"
-python3 replay_rows.py edits/CA_279835_4_15_22.json.gz "$out/CA_279839_4_24_22_6b2c5c3535de.txt" "$out/CA_279835_4_15_22.txt"
-python3 replay_rows.py edits/CA_130316_4_16_18.json.gz "$out/CA_130319_4_20_18_b616809a11be.txt" "$out/CA_130316_4_16_18.txt"
 unzip -p "$out/24271941-arrays_t4.zip" CA_279837_4_24_21.txt > "$out/CA_279837_4_24_21_4b907d41770f.txt"
-python3 replay_rows.py edits/CA_279739_4_16_21.json.gz "$out/CA_279837_4_24_21_4b907d41770f.txt" "$out/CA_279739_4_16_21.txt"
-python3 replay_rows.py edits/CA_279770_4_17_21.json.gz "$out/CA_279837_4_24_21_4b907d41770f.txt" "$out/CA_279770_4_17_21.txt"
 curl -fsSL https://zenodo.org/records/24787123/files/CA_106063_4_19_15.zip -o "$out/24787123-CA_106063_4_19_15.zip"
 unzip -p "$out/24787123-CA_106063_4_19_15.zip" CA_106063_4_19_15.txt > "$out/CA_106063_4_19_15_6db6dbf97f4b.txt"
 python3 replay_rows.py edits/CA_105975_4_19_15.json.gz "$out/CA_106063_4_19_15_6db6dbf97f4b.txt" "$out/CA_105975_4_19_15.txt"
@@ -88,58 +75,6 @@ Parent CA_229013_6_15_6_3de2a6ce33be.txt.gz: https://zenodo.org/records/23787055
 ## CA_28224_4_10_12.txt
 
 Tianqi Tang. Parent CA_28423_4_14_12.txt. Projection or column extension with local row repair. ca_verify (0.02s,8t) & indep (0.03s) PASS (28224/28224 essential, min_priv=14, 0 dups); check_submission PASS. beats live 28329 and 104-cell LOO 28313; floor=28,423 (proj); diff=-9,759/+9,560.
-
-## CA_130078_4_10_18.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b616809a11be.txt.gz. Projection or column extension with local row repair. ca_verify (0.09s,8t) & indep (0.12s) PASS (130078/130078 essential, min_priv=12, 0 dups); check_submission PASS. beats live 130091 and 104-cell LOO 130091; floor=130,318 (proj); diff=-4,419/+4,178.
-
-## CA_130260_4_12_18.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b616809a11be.txt.gz. Projection or column extension with local row repair. ca_verify (0.13s,8t) & indep (0.17s) PASS (130260/130260 essential, min_priv=17, 0 dups); check_submission PASS. beats live 130280 and 104-cell LOO 130280; floor=130,319 (proj); diff=-2,688/+2,629.
-
-## CA_390589_4_12_24.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_390623_4_26_24_7f149488354f.txt.gz. Projection or column extension with local row repair. ca_verify (0.52s,8t) & indep (0.52s) PASS (390589/390589 essential, min_priv=16, 0 dups); check_submission PASS. beats live 390620 and 104-cell LOO 390610; floor=390,623 (proj); diff=-1,932/+1,898.
-
-## CA_279820_4_13_22.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_279839_4_24_22_6b2c5c3535de.txt.gz. Projection or column extension with local row repair. ca_verify (0.38s,8t) & indep (0.46s) PASS (279820/279820 essential, min_priv=32, 0 dups); check_submission PASS. beats live 279839 and 104-cell LOO 279831; floor=279,839 (proj); diff=-1,903/+1,884.
-
-## CA_390610_4_13_24.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_390623_4_26_24_7f149488354f.txt.gz. Projection or column extension with local row repair. ca_verify (0.59s,8t) & indep (0.60s) PASS (390610/390610 essential, min_priv=34, 0 dups); check_submission PASS. beats live 390623 and 104-cell LOO 390617; floor=390,623 (proj); diff=-1,457/+1,444.
-
-## CA_130306_4_14_18.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b616809a11be.txt.gz. Projection or column extension with local row repair. ca_verify (0.15s,8t) & indep (0.23s) PASS (130306/130306 essential, min_priv=69, 0 dups); check_submission PASS. beats live 130319 and 104-cell LOO 130312; floor=130,319 (proj); diff=-1,263/+1,250.
-
-## CA_279831_4_14_22.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_279839_4_24_22_6b2c5c3535de.txt.gz. Projection or column extension with local row repair. ca_verify (0.42s,8t) & indep (0.54s) PASS (279831/279831 essential, min_priv=69, 0 dups); check_submission PASS. beats live 279839 and 104-cell LOO 279835; floor=279,839 (proj); diff=-922/+914.
-
-## CA_390617_4_14_24.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_390623_4_26_24_7f149488354f.txt.gz. Projection or column extension with local row repair. ca_verify (0.68s,8t) & indep (0.74s) PASS (390617/390617 essential, min_priv=70, 0 dups); check_submission PASS. beats live 390623 and 104-cell LOO 390621; floor=390,623 (proj); diff=-763/+757.
-
-## CA_130312_4_15_18.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b616809a11be.txt.gz. Projection or column extension with local row repair. ca_verify (0.20s,8t) & indep (0.28s) PASS (130312/130312 essential, min_priv=71, 0 dups); check_submission PASS. beats live 130319 and 104-cell LOO 130316; floor=130,319 (proj); diff=-1,012/+1,005.
-
-## CA_279835_4_15_22.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_279839_4_24_22_6b2c5c3535de.txt.gz. Projection or column extension with local row repair. ca_verify (0.51s,8t) & indep (0.64s) PASS (279835/279835 essential, min_priv=70, 0 dups); check_submission PASS. beats live 279839 and 104-cell LOO 279839; floor=279,839 (proj); diff=-634/+630.
-
-## CA_130316_4_16_18.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_130319_4_20_18_b616809a11be.txt.gz. Projection or column extension with local row repair. ca_verify (0.19s,8t) & indep (0.34s) PASS (130316/130316 essential, min_priv=125, 0 dups); check_submission PASS. beats live 130319 and 104-cell LOO 130318; floor=130,319 (proj); diff=-502/+499.
-
-## CA_279739_4_16_21.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_279837_4_24_21_4b907d41770f.txt.gz. Projection or column extension with local row repair. ca_verify (0.58s,8t) & indep (0.79s) PASS (279739/279739 essential, min_priv=69, 0 dups); check_submission PASS. beats live 279832 and 104-cell LOO 279770; floor=279,837 (proj); diff=-5,145/+5,047.
-
-## CA_279770_4_17_21.txt
-
-Christopher Smolen (Zenodo 24271941, CC BY 4.0). Parent CA_279837_4_24_21_4b907d41770f.txt.gz. Projection or column extension with local row repair. ca_verify (0.68s,8t) & indep (0.87s) PASS (279770/279770 essential, min_priv=71, 0 dups); check_submission PASS. beats live 279837 and 104-cell LOO 279837; floor=279,837 (proj); diff=-6,014/+5,947.
 
 ## CA_105975_4_19_15.txt
 
