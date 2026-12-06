@@ -1,6 +1,6 @@
 # Covering arrays from post-optimization, column extensions and restricted hash families
 
-Construction: The submission gives 80 campaign arrays, 11 additional reductions of public arrays, 11 round-three reductions and three translated-fusion arrays and three restricted two-row covering perfect hash families (CPHFs). The file types and source arrays for individual records are listed below.
+Construction: The submission contains 104 explicit matrices, including five independent group-orbit developments, and three restricted two-row CPHF certificates. The file types and source arrays for individual records are listed below.
 
 Built from: The table identifies the contributors and public starting files at ca-tools commit 3e46b7d381002a440bbdce9f4b1edf0e6263cdd9. Entries that use another submitted array name that sibling. Constructors of the public ingredients retain credit. Row repair follows Nayeri, Colbourn and Konjevod (2013) and Nurmela (2004). Column extension follows Torres-Jiménez, Acevedo-Juárez and Avila-George (2021).
 
@@ -26,14 +26,11 @@ gunzip -c table/arrays/CA_35188_4_27_10.txt.gz > "$out/CA_35188_4_27_10.txt"
 gunzip -c table/arrays/CA_35963_4_28_10.txt.gz > "$out/CA_35963_4_28_10.txt"
 gunzip -c table/arrays/CA_36435_4_29_10.txt.gz > "$out/CA_36435_4_29_10.txt"
 gunzip -c table/arrays/CA_42436_5_21_6.txt.gz > "$out/CA_42436_5_21_6.txt"
-gunzip -c table/arrays/CA_130491_6_10_6.txt.gz > "$out/CA_130491_6_10_6.txt"
-gunzip -c table/arrays/CA_178227_6_12_6.txt.gz > "$out/CA_178227_6_12_6.txt"
 gunzip -c table/arrays/CA_23805_3_48_23.txt.gz > "$out/CA_23805_3_48_23.txt"
 gunzip -c table/arrays/CA_17250_3_27_21.txt.gz > "$out/CA_17250_3_27_21.txt"
 gunzip -c table/arrays/CA_65534_4_17_15.txt.gz > "$out/CA_65534_4_17_15.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_1613_4_6_6.json" table/arrays/CA_1615_4_6_6.txt "$out/CA_1613_4_6_6.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_11700_4_6_10.json" table/arrays/CA_11710_4_6_10.txt "$out/CA_11700_4_6_10.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_5081_4_21_6.json" table/arrays/CA_5091_4_21_6.txt "$out/CA_5081_4_21_6.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_28734_4_21_10.json" "$out/CA_28755_4_21_10.txt" "$out/CA_28734_4_21_10.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_28820_4_22_10.json" "$out/CA_28824_4_22_10.txt" "$out/CA_28820_4_22_10.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_28873_4_23_10.json" "$out/CA_28877_4_23_10.txt" "$out/CA_28873_4_23_10.txt"
@@ -108,13 +105,6 @@ python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43853_4_48_10.json" "$out/CA_43919
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43854_4_49_10.json" "$out/CA_43919_4_61_10.txt" "$out/CA_43854_4_49_10.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43884_4_51_10.json" "$out/CA_43919_4_61_10.txt" "$out/CA_43884_4_51_10.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_43891_4_53_10.json" "$out/CA_43919_4_61_10.txt" "$out/CA_43891_4_53_10.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_24294_5_11_6.json" table/arrays/CA_18186_5_10_6.txt "$out/CA_24294_5_11_6.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_26794_5_12_6.json" table/arrays/CA_27222_5_13_6.txt "$out/CA_26794_5_12_6.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_35980_5_17_6.json" table/arrays/CA_30264_5_16_6.txt "$out/CA_35980_5_17_6.txt"
-gunzip -c table/arrays/CA_130491_6_10_6.txt.gz > "$out/CA_130491_6_10_6.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_130461_6_10_6.json" "$out/CA_130491_6_10_6.txt" "$out/CA_130461_6_10_6.txt"
-gunzip -c table/arrays/CA_178227_6_12_6.txt.gz > "$out/CA_178227_6_12_6.txt"
-python3 "$pkg/regenerate.py" "$pkg/recipes/CA_178076_6_12_6.json" "$out/CA_178227_6_12_6.txt" "$out/CA_178076_6_12_6.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_705_7_20_2.json" table/arrays/CA_592_7_19_2.txt "$out/CA_705_7_20_2.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_780_7_21_2.json" table/arrays/CA_592_7_19_2.txt "$out/CA_780_7_21_2.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_834_7_22_2.json" table/arrays/CA_592_7_19_2.txt "$out/CA_834_7_22_2.txt"
@@ -151,17 +141,21 @@ python3 "$pkg/regenerate.py" "$pkg/recipes/CA_5664_10_18_2.json" table/arrays/CA
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_8497_10_22_2.json" table/arrays/CA_6235_10_19_2.txt "$out/CA_8497_10_22_2.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_9222_10_23_2.json" table/arrays/CA_6235_10_19_2.txt "$out/CA_9222_10_23_2.txt"
 python3 "$pkg/regenerate.py" "$pkg/recipes/CA_9868_10_24_2.json" table/arrays/CA_6235_10_19_2.txt "$out/CA_9868_10_24_2.txt"
+python3 "$pkg/orbit_rebuild.py" "$pkg/recipes/CA_21810_5_11_6.recipe.json" "$out/CA_21810_5_11_6.txt"
+python3 "$pkg/orbit_rebuild.py" "$pkg/recipes/CA_25278_5_12_6.recipe.json" "$out/CA_25278_5_12_6.txt"
+python3 "$pkg/orbit_rebuild.py" "$pkg/recipes/CA_34336_5_17_6.recipe.json" "$out/CA_34336_5_17_6.txt"
+python3 "$pkg/orbit_rebuild.py" "$pkg/recipes/CA_124920_6_10_6.recipe.json" "$out/CA_124920_6_10_6.txt"
+python3 "$pkg/orbit_rebuild.py" "$pkg/recipes/CA_161370_6_12_6.recipe.json" "$out/CA_161370_6_12_6.txt"
 for witness in "$pkg"/CA_*.txt; do
     cmp "$witness" "$out/$(basename "$witness")"
 done
-echo "All 105 submitted matrices rebuilt byte-for-byte."
+echo "All 104 submitted matrices rebuilt byte-for-byte."
 ```
 
 | (t, k, v) | Live rows | Submitted rows | Source and construction |
 |---|---:|---:|---|
 | 4, 6, 6 | 1,615 | 1,613 | Scott Swingle, table/arrays/CA_1615_4_6_6.txt. Scott Swingle’s PR #169 reduced the 1,620-row array of Ferruh Özbudak and Vladimir N. Potapov (PR #102) to 1,615 rows. This two-row reduction replaces 53 rows with 51. Row deletion and one-cell tabu repair. Scott Swingle’s PR #169 reduced the 1,620-row array of Ferruh Özbudak and Vladimir N. Potapov (PR #102) to 1,615 rows. This two-row reduction replaces 53 rows with 51. [Source 1](https://github.com/chrispbsmolen/ca-tools/pull/169) [Source 2](https://github.com/chrispbsmolen/ca-tools/pull/102) [Source 3](https://github.com/chrispbsmolen/ca-tools/blob/main/submissions/ozbudak-potapov-2026-11/HOW.md) [Source 4](https://raw.githubusercontent.com/chrispbsmolen/ca-tools/3e46b7d381002a440bbdce9f4b1edf0e6263cdd9/table/arrays/CA_1615_4_6_6.txt) |
 | 4, 6, 10 | 11,710 | 11,700 | T. N. Sitjar, table/arrays/CA_11710_4_6_10.txt. Row deletion and one-cell tabu repair.  [Source 1](https://github.com/chrispbsmolen/ca-tools/pull/20) [Source 2](https://doi.org/10.5281/zenodo.23842218) [Source 3](https://raw.githubusercontent.com/chrispbsmolen/ca-tools/3e46b7d381002a440bbdce9f4b1edf0e6263cdd9/table/arrays/CA_11710_4_6_10.txt) |
-| 4, 21, 6 | 5,091 | 5,081 | Christophe Duvillard, table/arrays/CA_5091_4_21_6.txt. Row deletion and one-cell tabu repair. Duvillard extended Bai XunDi’s 4,414-row array. [Source 1](https://github.com/chrispbsmolen/ca-tools/pull/148) [Source 2](https://doi.org/10.5281/zenodo.23787055) [Source 3](https://raw.githubusercontent.com/chrispbsmolen/ca-tools/3e46b7d381002a440bbdce9f4b1edf0e6263cdd9/table/arrays/CA_5091_4_21_6.txt) |
 | 4, 21, 10 | 28,754 | 28,734 | T. N. Sitjar, table/arrays/CA_28755_4_21_10.txt.gz. Row deletion and one-cell tabu repair. Sitjar started with 28,755 rows in PR #52. The 28,754-row incumbent was his later PR #59 array. Sitjar’s reduction builds on Bai XunDi’s array. [Source 1](https://github.com/chrispbsmolen/ca-tools/pull/52) [Source 2](https://github.com/chrispbsmolen/ca-tools/pull/59) [Source 3](https://doi.org/10.5281/zenodo.23787055) [Source 4](https://raw.githubusercontent.com/chrispbsmolen/ca-tools/3e46b7d381002a440bbdce9f4b1edf0e6263cdd9/table/arrays/CA_28755_4_21_10.txt.gz) |
 | 4, 22, 10 | 28,824 | 28,820 | T. N. Sitjar, table/arrays/CA_28824_4_22_10.txt.gz. Row deletion and one-cell tabu repair. Sitjar’s reduction builds on Bai XunDi’s array. [Source 1](https://github.com/chrispbsmolen/ca-tools/pull/59) [Source 2](https://doi.org/10.5281/zenodo.23787055) [Source 3](https://raw.githubusercontent.com/chrispbsmolen/ca-tools/3e46b7d381002a440bbdce9f4b1edf0e6263cdd9/table/arrays/CA_28824_4_22_10.txt.gz) |
 | 4, 23, 10 | 28,877 | 28,873 | T. N. Sitjar, table/arrays/CA_28877_4_23_10.txt.gz. Row deletion and one-cell tabu repair. Sitjar’s reduction builds on Bai XunDi’s array. [Source 1](https://github.com/chrispbsmolen/ca-tools/pull/59) [Source 2](https://doi.org/10.5281/zenodo.23787055) [Source 3](https://raw.githubusercontent.com/chrispbsmolen/ca-tools/3e46b7d381002a440bbdce9f4b1edf0e6263cdd9/table/arrays/CA_28877_4_23_10.txt.gz) |
@@ -227,11 +221,11 @@ echo "All 105 submitted matrices rebuilt byte-for-byte."
 | 4, 49, 10 | 43,899 | 43,854 | Kianoosh Shokri, Lucia Moura and Brett Stevens 2025 (the ingredient CA(43921; 4, 61, 11), arXiv:2510.13122v2 and v3 Theorem 5.1), Bai XunDi (the derivation). Parent https://zenodo.org/records/23787055/files/arrays_t4.zip::arrays/CA_43919_4_61_10.txt. column deletion + pruning + tabu repair. |
 | 4, 51, 10 | 43,919 | 43,884 | Kianoosh Shokri, Lucia Moura and Brett Stevens 2025 (the ingredient CA(43921; 4, 61, 11), arXiv:2510.13122v2 and v3 Theorem 5.1), Bai XunDi (the derivation). Parent https://zenodo.org/records/23787055/files/arrays_t4.zip::arrays/CA_43919_4_61_10.txt. column deletion + pruning + tabu repair. |
 | 4, 53, 10 | 43,919 | 43,891 | Kianoosh Shokri, Lucia Moura and Brett Stevens 2025 (the ingredient CA(43921; 4, 61, 11), arXiv:2510.13122v2 and v3 Theorem 5.1), Bai XunDi (the derivation). Parent https://zenodo.org/records/23787055/files/arrays_t4.zip::arrays/CA_43919_4_61_10.txt. column deletion + pruning + tabu repair. |
-| 5, 11, 6 | 24,579 | 24,294 | Craig Vander Galien. Parent table/arrays/CA_18186_5_10_6.txt. compatible row pairs with a protected witness for each tuple. |
-| 5, 12, 6 | 27,063 | 26,794 | T. N. Sitjar and Bai XunDi. Parent table/arrays/CA_27222_5_13_6.txt. tabu repair. |
-| 5, 17, 6 | 37,184 | 35,980 | T. N. Sitjar and Bai XunDi. Parent table/arrays/CA_30264_5_16_6.txt. compatible row pairs with a protected witness for each tuple. |
-| 6, 10, 6 | 130,491 | 130,461 | Ferruh Ozbudak and Vladimir N. Potapov. Parent table/arrays/CA_130491_6_10_6.txt.gz. https://github.com/chrispbsmolen/ca-tools/blob/main/submissions/ozbudak-potapov-2026-11/HOW.md compatible row pairs with a protected witness for each tuple. |
-| 6, 12, 6 | 178,227 | 178,076 | Ferruh Ozbudak and Vladimir N. Potapov. Parent table/arrays/CA_178227_6_12_6.txt.gz. https://github.com/chrispbsmolen/ca-tools/blob/main/submissions/ozbudak-potapov-2026-11/HOW.md compatible row pairs with a protected witness for each tuple. |
+| 5, 11, 6 | 24,579 | 21,810 | Craig Vander Galien, independent AGL9+2-PGL25 starter-orbit development. |
+| 5, 12, 6 | 27,063 | 25,278 | Craig Vander Galien, independent PSL11-C3wrC2 starter-orbit development. |
+| 5, 17, 6 | 37,184 | 34,336 | Craig Vander Galien, independent AGL17-PGL25 starter-orbit development. |
+| 6, 10, 6 | 130,491 | 124,920 | Craig Vander Galien, independent PSL8+1-PSL25 starter-orbit development. |
+| 6, 12, 6 | 178,227 | 161,370 | Craig Vander Galien, independent PGL11-PSL25 starter-orbit development. |
 | 7, 20, 2 | 906 | 705 | Christopher Smolen. Parent table/arrays/CA_592_7_19_2.txt. https://github.com/chrispbsmolen/ca-tools/tree/main/submissions/smolen-2026-12-t7-signed-orbit/programs tabu repair. |
 | 7, 21, 2 | 906 | 780 | Christopher Smolen. Parent table/arrays/CA_592_7_19_2.txt. https://github.com/chrispbsmolen/ca-tools/tree/main/submissions/smolen-2026-12-t7-signed-orbit/programs compatible row pairs with a protected witness for each tuple. |
 | 7, 22, 2 | 906 | 834 | Christopher Smolen. Parent table/arrays/CA_592_7_19_2.txt. https://github.com/chrispbsmolen/ca-tools/tree/main/submissions/smolen-2026-12-t7-signed-orbit/programs tabu repair. |
