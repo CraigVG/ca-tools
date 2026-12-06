@@ -14,27 +14,12 @@ repo=$(git rev-parse --show-toplevel)
 out=$(mktemp -d)
 gunzip -c "$repo/table/arrays/CA_8176_3_258_16.txt.gz" > "$out/CA_8176_3_258_16.txt"
 c++ -O2 format.cpp -o format
-python3 family_replay.py R2_279832_4_23_20.json "$repo" "$out/CA_279832_4_23_20.txt"
-python3 family_replay.py R2_279833_4_24_20.json "$repo" "$out/CA_279833_4_24_20.txt"
-python3 family_replay.py R2_279836_4_24_21.json "$repo" "$out/CA_279836_4_24_21.txt"
 python3 family_replay.py R3_531197_4_28_22.json "$repo" "$out/CA_531197_4_28_22.txt"
 python3 family_replay.py R3_1048532_5_12_15.json "$repo" "$out/CA_1048532_5_12_15.txt"
 python3 family_replay.py R3_320768_5_21_10.json "$repo" "$out/CA_320768_5_21_10.txt"
 ```
 
 
-
-## CA_279832_4_23_20.txt
-
-K. A. Bush; R. C. Bose (field orthogonal array). Parent Bush_23_4. column-wise symbol partitions with certified row deletion. Parent floor prior_review_vetted. Parent row difference prior_review_vetted.
-
-## CA_279833_4_24_20.txt
-
-K. A. Bush; R. C. Bose (field orthogonal array). Parent Bush_23_4. column-wise symbol partitions with certified row deletion. Parent floor prior_review_vetted. Parent row difference prior_review_vetted.
-
-## CA_279836_4_24_21.txt
-
-K. A. Bush; R. C. Bose (field orthogonal array). Parent Bush_23_4. column-wise symbol partitions with certified row deletion. Parent floor prior_review_vetted. Parent row difference prior_review_vetted.
 
 ## CA_531197_4_28_22.txt
 
