@@ -33,6 +33,25 @@ def build(p, v, form, g):
     return [[(x + s) % v for x in row] + [s] for s in range(v) for row in X]
 
 
+
+def rebuild_stored_shift_arrays():
+    """Groemping's 3-level cyclotomy shift arrays, stored in table/arrays (stored arrays never change),
+    rebuilt row for row by cyclo-1 with shifts [0, 1] and the smallest primitive root; returns the failures"""
+    import gzip
+    bad = 0
+    arrays = os.path.join(REPO, "table", "arrays")
+    for N, p, const in (("868", 433, [0, 2]), ("974", 487, []), ("1046", 523, [])):
+        fn = os.path.join(arrays, "CA_%s_4_%d_3.txt" % (N, p))
+        op = open if os.path.exists(fn) else gzip.open
+        fn = fn if os.path.exists(fn) else fn + ".gz"
+        stored = sorted(tuple(map(int, l.split())) for l in op(fn, "rt") if l.strip())
+        c = {"p": p, "g": proot(p), "v": 3, "diag": 0, "form": "plain", "shifts": [0, 1], "cols": p, "const": const}
+        ok = sorted(tuple(r) for r in cc.cyclo_rows(c)) == stored
+        print("cyclotomy shift CA(%s; 4, %d, 3) of table/arrays rebuilt row for row: %s"
+              % (N, p, "PASS" if ok else "FAIL"))
+        bad += not ok
+    return bad
+
 def main():
     t0 = time.time(); fails = 0; seen = {True: 0, False: 0}; n = 0
     with tempfile.TemporaryDirectory() as d:
@@ -118,7 +137,7 @@ def main():
         # shifts (since 2026-12-06): the plain array plus s for a subset of Z_v, stacked; the verdict equals
         # ca_verify on the whole array, and the 3-level cyclotomy shift arrays of Groemping in table/arrays
         # are rebuilt row for row with the smallest primitive root
-        import itertools, gzip
+        import itertools
         sseen = {True: 0, False: 0}; sn = 0
         for p in [q for q in range(13, 80) if cc.is_prime(q)]:
             for v in (3, 4, 6):
@@ -145,17 +164,6 @@ def main():
         ok = sseen[True] > 5 and sseen[False] > 5
         print("%d shift-subset arrays agree with ca_verify (%d covering, %d not): %s"
               % (sn, sseen[True], sseen[False], "PASS" if ok else "FAIL")); fails += not ok
-        arrays = os.path.join(REPO, "table", "arrays")
-        for N, p in ((868, 433), (974, 487), (1046, 523)):
-            fn = os.path.join(arrays, "CA_%d_4_%d_3.txt" % (N, p))
-            op = open if os.path.exists(fn) else gzip.open
-            fn = fn if os.path.exists(fn) else fn + ".gz"
-            stored = sorted(tuple(map(int, l.split())) for l in op(fn, "rt") if l.strip())
-            c = {"p": p, "g": proot(p), "v": 3, "diag": 0, "form": "plain", "shifts": [0, 1], "cols": p,
-                 "const": [0, 2] if N == 868 else []}
-            ok = sorted(tuple(r) for r in cc.cyclo_rows(c)) == stored
-            print("cyclotomy shift CA(%d; 4, %d, 3) of table/arrays rebuilt row for row: %s"
-                  % (N, p, "PASS" if ok else "FAIL")); fails += not ok
         try:
             cc.load_cyclo({"format": cc.FORMAT, "construction": "cyclo-1", "t": 4, "v": 3, "p": 13, "g": 2,
                            "form": "shifted", "shifts": [0, 1], "expected": {"N": 26, "k": 13}}, b"x", "c", None)
@@ -167,4 +175,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # rebuild_stored_shift_arrays reads table/arrays, so it runs here, outside main (test_no_live_pins.py)
+    rc = main()
+    bad = rebuild_stored_shift_arrays()
+    sys.exit(1 if (rc or bad) else 0)
